@@ -1087,6 +1087,28 @@ public final class AccountContextImpl: AccountContext {
     }
     
     public func requestCall(peerId: EnginePeer.Id, isVideo: Bool, completion: @escaping () -> Void) {
+        if ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.Calls") as? Bool) ?? true) {
+            // An outgoing call leaves only when the user confirms it here (the confirmation can be turned off in
+            // Settings). Every call entry point in the app asks through this one.
+            let presentationData = self.sharedContext.currentPresentationData.with { $0 }
+            let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+            let title = isVideo ? (ru ? "Начать видеозвонок?" : "Start video call?") : (ru ? "Начать звонок?" : "Start call?")
+            self.sharedContext.mainWindow?.present(textAlertController(context: self, title: title, text: ru ? "Соединение начнётся сразу после подтверждения." : "The call will start once you confirm.", actions: [
+                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {
+                }),
+                TextAlertAction(type: .defaultAction, title: ru ? "Позвонить" : "Call", action: { [weak self] in
+                    guard let strongSelf = self else {
+                        return
+                    }
+                    strongSelf.performRequestCall(peerId: peerId, isVideo: isVideo, completion: completion)
+                })
+            ]), on: .root)
+            return
+        }
+        self.performRequestCall(peerId: peerId, isVideo: isVideo, completion: completion)
+    }
+    
+    private func performRequestCall(peerId: EnginePeer.Id, isVideo: Bool, completion: @escaping () -> Void) {
         guard let callResult = self.sharedContext.callManager?.requestCall(context: self, peerId: peerId, isVideo: isVideo, endCurrentIfAny: false) else {
             return
         }

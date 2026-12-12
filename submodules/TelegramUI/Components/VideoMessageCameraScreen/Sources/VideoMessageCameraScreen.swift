@@ -2086,6 +2086,31 @@ public class VideoMessageCameraScreen: ViewController {
     fileprivate var lastActionTimestamp: Double?
     fileprivate var isSendingImmediately = false
     public func sendVideoRecording(silentPosting: Bool? = nil, scheduleTime: Int32? = nil, repeatPeriod: Int32? = nil, messageEffect: ChatSendMessageEffect? = nil) {
+        // A round video leaves only when the user confirms it here (the confirmation can be turned off in Settings).
+        // Nothing recorded asks nothing: there is nothing to send and the send path closes the screen as it always has.
+        var hasRecordedMedia = true
+        if case .none = self.cameraState.recording, self.node.results.isEmpty {
+            hasRecordedMedia = false
+        }
+        if hasRecordedMedia, ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.RoundVideo") as? Bool) ?? true) {
+            let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
+            let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+            self.present(textAlertController(context: self.context, title: ru ? "Отправить видеосообщение?" : "Send video message?", text: ru ? "Запись будет отправлена в чат." : "The recording will be sent to the chat.", actions: [
+                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {
+                }),
+                TextAlertAction(type: .defaultAction, title: ru ? "Отправить" : "Send", action: { [weak self] in
+                    guard let self else {
+                        return
+                    }
+                    self.performSendVideoRecording(silentPosting: silentPosting, scheduleTime: scheduleTime, repeatPeriod: repeatPeriod, messageEffect: messageEffect)
+                })
+            ]), in: .window(.root))
+            return
+        }
+        self.performSendVideoRecording(silentPosting: silentPosting, scheduleTime: scheduleTime, repeatPeriod: repeatPeriod, messageEffect: messageEffect)
+    }
+    
+    private func performSendVideoRecording(silentPosting: Bool? = nil, scheduleTime: Int32? = nil, repeatPeriod: Int32? = nil, messageEffect: ChatSendMessageEffect? = nil) {
         guard !self.didSend else {
             return
         }

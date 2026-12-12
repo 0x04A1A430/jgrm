@@ -2807,6 +2807,30 @@ extension ChatControllerImpl {
             guard let strongSelf = self else {
                 return
             }
+            if case let .send(viewOnce) = action, strongSelf.audioRecorderValue != nil, strongSelf.presentationInterfaceState.voiceMessagesAvailable, ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.VoiceSend") as? Bool) ?? true) {
+                // A voice message leaves only when the user confirms it here (the confirmation can be turned off in
+                // Settings). The recorder keeps running until the answer: sending sends it, cancelling drops it, as
+                // the trash under the mic does.
+                let presentationData = strongSelf.context.sharedContext.currentPresentationData.with { $0 }
+                let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+                strongSelf.present(textAlertController(context: strongSelf.context, updatedPresentationData: strongSelf.updatedPresentationData, title: ru ? "Отправить голосовое сообщение?" : "Send voice message?", text: ru ? "Запись будет отправлена в этот чат." : "The recording will be sent to this chat.", actions: [
+                    TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: { [weak self] in
+                        guard let strongSelf = self else {
+                            return
+                        }
+                        strongSelf.beginMediaRecordingRequestId += 1
+                        strongSelf.dismissMediaRecorder(.dismiss)
+                    }),
+                    TextAlertAction(type: .defaultAction, title: ru ? "Отправить" : "Send", action: { [weak self] in
+                        guard let strongSelf = self else {
+                            return
+                        }
+                        strongSelf.beginMediaRecordingRequestId += 1
+                        strongSelf.dismissMediaRecorder(.send(viewOnce: viewOnce))
+                    })
+                ]), in: .window(.root))
+                return
+            }
             strongSelf.beginMediaRecordingRequestId += 1
             strongSelf.dismissMediaRecorder(action)
         }, stopMediaRecording: { [weak self] in
