@@ -727,6 +727,14 @@ final class ChatListV2ScreenComponent: Component {
             // from here would run inside the switch, before the caller has placed the outgoing page.
         }
 
+        /// The folder has a code set and this app run has not unlocked it.
+        private func jerkgramFolderLocked(_ id: ChatListV2FolderId) -> Bool {
+            guard let filterId = id.filterId, let component = self.component else {
+                return false
+            }
+            return JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: component.context.account.peerId)
+        }
+
         /// A tab's tap (`ChatListContainerNode.switchToFilter`): the selected tab scrolls to top; another switches with a
         /// 0.35 s spring once its page has rows. `completion` runs once the folder is current, or at once when there is
         /// nothing to switch to; a pending switch that this one replaces has its completion run first, when this one's
@@ -739,6 +747,20 @@ final class ChatListV2ScreenComponent: Component {
             if id == component.shared.selectedFolder {
                 self.scrollToTop()
                 ownCompletion?()
+                return
+            }
+            // A locked folder opens only after Face ID or its code.
+            if let filterId = id.filterId, self.jerkgramFolderLocked(id) {
+                if let screen = self.environment?.controller() as? ChatListV2Screen {
+                    screen.jerkgramPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
+                        guard unlocked else {
+                            return
+                        }
+                        self?.switchToFolder(id, completion: ownCompletion)
+                    })
+                } else {
+                    ownCompletion?()
+                }
                 return
             }
             let replacedCompletion = self.pendingSwitchCompletion
@@ -1132,6 +1154,15 @@ final class ChatListV2ScreenComponent: Component {
                     transition = ComponentTransition(animation: .curve(duration: 0.45, curve: .spring))
                     (self.environment?.controller() as? ChatListV2Screen)?.displayFolderLimit()
                 }
+                // A locked folder's page does not come in under the finger: the swipe stays put (released, it asks for
+                // the code).
+                if !fraction.isZero {
+                    let directionIndex = fraction > 0.0 ? selectedIndex - 1 : selectedIndex + 1
+                    if directionIndex >= 0, directionIndex < order.count, self.jerkgramFolderLocked(order[directionIndex]) {
+                        fraction = 0.0
+                        self.pagerFractionOffset = 0.0
+                    }
+                }
                 self.pagerFraction = fraction + self.pagerFractionOffset
                 // On every change: a neighbour's rows can load or move at any point of the swipe.
                 self.matchNeighbours()
@@ -1162,6 +1193,23 @@ final class ChatListV2ScreenComponent: Component {
                 self.isPagerDragging = false
                 if index != selectedIndex, index < order.count {
                     let id = order[index]
+                    // A locked folder stops the swipe: the pages go back and the code is asked for; the switch runs then.
+                    if self.jerkgramFolderLocked(id), let filterId = id.filterId {
+                        self.pagerFraction = 0.0
+                        self.pagerFractionOffset = 0.0
+                        self.requestUpdate(transition: ComponentTransition(animation: .curve(duration: 0.45, curve: .spring)))
+                        self.headerHost?.tabsView?.updateTabSwitchFraction(fraction: 0.0, isDragging: false, transition: .immediate)
+                        self.pinnedFractionMaybeChanged(transition: .immediate)
+                        if let screen = self.environment?.controller() as? ChatListV2Screen {
+                            screen.jerkgramPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
+                                guard unlocked else {
+                                    return
+                                }
+                                self?.switchToFolder(id)
+                            })
+                        }
+                        return
+                    }
                     if let page = self.pages[id] {
                         self.matchToHeader(page)
                     }

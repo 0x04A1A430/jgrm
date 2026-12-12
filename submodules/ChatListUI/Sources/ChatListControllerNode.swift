@@ -675,6 +675,35 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         return directions
     }
     
+    /// The folder has a code set and this run has not unlocked it.
+    private func jerkgramIsLocked(filterId: Int32) -> Bool {
+        return JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: self.context.account.peerId)
+    }
+
+    /// A swipe cannot open either neighbour: both have a code this run has not unlocked.
+    private func jerkgramSwipeBlockedByLock() -> Bool {
+        guard let selectedIndex = self.availableFilters.firstIndex(where: { $0.id == self.selectedId }) else {
+            return false
+        }
+        var hasNeighbour = false
+        var hasOpenNeighbour = false
+        for offset in [-1, 1] {
+            let index = selectedIndex + offset
+            guard index >= 0, index < self.availableFilters.count else {
+                continue
+            }
+            hasNeighbour = true
+            if case let .filter(filterId) = self.availableFilters[index].id {
+                if !self.jerkgramIsLocked(filterId: filterId) {
+                    hasOpenNeighbour = true
+                }
+            } else {
+                hasOpenNeighbour = true
+            }
+        }
+        return hasNeighbour && !hasOpenNeighbour
+    }
+    
     @objc private func panGesture(_ recognizer: InteractiveTransitionGestureRecognizer) {
         let filtersLimit = self.filtersLimit.flatMap({ $0 + 1 }) ?? Int32(self.availableFilters.count)
         let maxFilterIndex = min(Int(filtersLimit), self.availableFilters.count) - 1
@@ -688,6 +717,13 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         
         switch recognizer.state {
         case .began:
+            // Both neighbours locked this run: the swipe can open neither, so it does not begin (the tabs still ask). The
+            // story camera's pull from the first folder is not a folder swipe and stays.
+            if !canOpenStoryCamera, self.jerkgramSwipeBlockedByLock() {
+                recognizer.isEnabled = false
+                recognizer.isEnabled = true
+                return
+            }
             self.onFilterSwitch?()
             
             self.transitionFractionOffset = 0.0
@@ -782,6 +818,15 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                         self.displayFilterLimit?()
                     }
                 }
+                // A locked folder's page does not come in under the finger: the swipe stays put (released, it asks for
+                // the code).
+                if !transitionFraction.isZero {
+                    let directionIndex = translation.x > 0.0 ? selectedIndex - 1 : selectedIndex + 1
+                    if directionIndex >= 0, directionIndex < self.availableFilters.count, case let .filter(lockFilterId) = self.availableFilters[directionIndex].id, self.jerkgramIsLocked(filterId: lockFilterId) {
+                        transitionFraction = 0.0
+                        self.transitionFractionOffset = 0.0
+                    }
+                }
                 self.transitionFraction = transitionFraction + self.transitionFractionOffset
                 if let currentItemNode = self.currentItemNodeValue {
                     // From the header when it has an offset, so that this and the matching below agree (they differ from
@@ -844,6 +889,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                     return
                 }
                 var applyNodeAsCurrent: ChatListFilterTabEntryId?
+                var lockedFilterToAsk: Int32?
                 
                 if let directionIsToRight = directionIsToRight {
                     var updatedIndex = selectedIndex
@@ -853,7 +899,10 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                         updatedIndex = max(updatedIndex - 1, 0)
                     }
                     let switchToId = self.availableFilters[updatedIndex].id
-                    if switchToId != self.selectedId, let itemNode = self.itemNodes[switchToId] {
+                    if switchToId != self.selectedId, case let .filter(filterId) = switchToId, self.jerkgramIsLocked(filterId: filterId) {
+                        // The swipe does not open a locked folder: it settles back and the code is asked for below.
+                        lockedFilterToAsk = filterId
+                    } else if switchToId != self.selectedId, let itemNode = self.itemNodes[switchToId] {
                         // It may have loaded or reloaded after the last change of the swipe.
                         self.scrollToNavigationBarOffset(itemNode: itemNode)
                         self.selectedId = switchToId
@@ -877,6 +926,17 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                 self.isSwitchingCurrentItemFilterByDragging = false
                 self.currentItemFilterUpdated?(self.currentItemFilter, self.transitionFraction, transition, false)
                 self.pinnedHeaderDisplayFractionUpdated?(transition)
+                
+                if let lockedFilterToAsk, let controller = self.controller {
+                    JerkgramFolderLockFlow.presentUnlock(filterId: lockedFilterToAsk, accountPeerId: self.context.account.peerId, presentationData: controller.presentationData, present: { [weak controller] prompt in
+                        controller?.present(prompt, in: .window(.root))
+                    }, completion: { [weak controller] unlocked in
+                        guard unlocked else {
+                            return
+                        }
+                        controller?.selectTab(id: .filter(lockedFilterToAsk))
+                    })
+                }
             }
         default:
             break

@@ -4021,6 +4021,10 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             
             var selectedEntryId = !strongSelf.initializedFilters ? firstItemEntryId : strongSelf.chatListDisplayNode.mainContainerNode.currentItemFilter
             var resetCurrentEntry = false
+            // A folder with a code is not restored into: the tab asks for it (Face ID or the code) before opening.
+            if case let .filter(lockFilterId) = selectedEntryId, JerkgramFolderLock.isLocked(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
+                selectedEntryId = .all
+            }
             if snapshot.localActive, case let .filter(id) = selectedEntryId, !snapshot.allowedIds.contains(id) {
                 selectedEntryId = .all
                 resetCurrentEntry = true
@@ -4117,6 +4121,21 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     }
     
     func selectTab(id: ChatListFilterTabEntryId, switchToChatsIfNeeded: Bool = true) {
+        // A folder with a code set opens only after Face ID or its code.
+        if case let .filter(filterId) = id {
+            let accountPeerId = self.context.account.peerId
+            if JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: accountPeerId) {
+                JerkgramFolderLockFlow.presentUnlock(filterId: filterId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
+                    self?.present(controller, in: .window(.root))
+                }, completion: { [weak self] unlocked in
+                    guard let self, unlocked else {
+                        return
+                    }
+                    self.selectTab(id: id, switchToChatsIfNeeded: switchToChatsIfNeeded)
+                })
+                return
+            }
+        }
         if self.parent == nil, switchToChatsIfNeeded {
             if let navigationController = self.context.sharedContext.mainWindow?.viewController as? NavigationController {
                 for controller in navigationController.viewControllers {
@@ -4231,6 +4250,19 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     }
     
     public func navigateToFolder(folderId: Int32, completion: @escaping () -> Void) {
+        // A deep link or a notification into a folder with a code asks for it first.
+        let accountPeerId = self.context.account.peerId
+        if JerkgramFolderLock.isLocked(filterId: folderId, accountPeerId: accountPeerId) {
+            JerkgramFolderLockFlow.presentUnlock(filterId: folderId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
+                self?.present(controller, in: .window(.root))
+            }, completion: { [weak self] unlocked in
+                guard let self, unlocked else {
+                    return
+                }
+                self.navigateToFolder(folderId: folderId, completion: completion)
+            })
+            return
+        }
         let _ = (self.chatListDisplayNode.mainContainerNode.availableFiltersSignal
         |> filter { filters in
             return filters.contains(where: { item in

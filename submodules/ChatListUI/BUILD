@@ -12,6 +12,8 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        # CryptoKit and LocalAuthentication for the folder lock (an objc_library: swift_library has no `sdk_frameworks`).
+        "//submodules/ChatListUI/JerkgramFrameworks",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",

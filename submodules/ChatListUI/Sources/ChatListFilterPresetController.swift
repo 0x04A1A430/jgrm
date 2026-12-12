@@ -54,6 +54,9 @@ private final class ChatListFilterPresetControllerArguments {
     let peerContextAction: (EnginePeer, ASDisplayNode, ContextGesture?, CGPoint?) -> Void
     let updateTagColor: (PeerNameColor?) -> Void
     let openTagColorPremium: () -> Void
+    let setLockBiometrics: (Bool) -> Void
+    let setLockCode: () -> Void
+    let removeLockCode: () -> Void
     
     init(
         context: AccountContext,
@@ -77,7 +80,10 @@ private final class ChatListFilterPresetControllerArguments {
         linkContextAction: @escaping (ExportedChatFolderLink?, ASDisplayNode, ContextGesture?) -> Void,
         peerContextAction: @escaping (EnginePeer, ASDisplayNode, ContextGesture?, CGPoint?) -> Void,
         updateTagColor: @escaping (PeerNameColor?) -> Void,
-        openTagColorPremium: @escaping () -> Void
+        openTagColorPremium: @escaping () -> Void,
+        setLockBiometrics: @escaping (Bool) -> Void,
+        setLockCode: @escaping () -> Void,
+        removeLockCode: @escaping () -> Void
     ) {
         self.context = context
         self.updateState = updateState
@@ -101,6 +107,9 @@ private final class ChatListFilterPresetControllerArguments {
         self.peerContextAction = peerContextAction
         self.updateTagColor = updateTagColor
         self.openTagColorPremium = openTagColorPremium
+        self.setLockBiometrics = setLockBiometrics
+        self.setLockCode = setLockCode
+        self.removeLockCode = removeLockCode
     }
 }
 
@@ -111,6 +120,7 @@ private enum ChatListFilterPresetControllerSection: Int32 {
     case excludePeers
     case inviteLinks
     case tagColor
+    case lock
 }
 
 private enum ChatListFilterPresetEntryStableId: Hashable {
@@ -252,6 +262,10 @@ private enum ChatListFilterPresetEntry: ItemListNodeEntry {
     case tagColorHeader(name: ChatFolderTitle, color: PeerNameColors.Colors?, isPremium: Bool)
     case tagColor(colors: PeerNameColors, currentColor: PeerNameColor?, isPremium: Bool)
     case tagColorFooter
+    case lockHeader(String)
+    case lockBiometrics(title: String, value: Bool)
+    case lockCode(title: String)
+    case lockRemoveCode(title: String)
     
     var section: ItemListSectionId {
         switch self {
@@ -267,6 +281,8 @@ private enum ChatListFilterPresetEntry: ItemListNodeEntry {
             return ChatListFilterPresetControllerSection.inviteLinks.rawValue
         case .tagColorHeader, .tagColor, .tagColorFooter:
             return ChatListFilterPresetControllerSection.tagColor.rawValue
+        case .lockHeader, .lockBiometrics, .lockCode, .lockRemoveCode:
+            return ChatListFilterPresetControllerSection.lock.rawValue
         }
     }
     
@@ -316,6 +332,14 @@ private enum ChatListFilterPresetEntry: ItemListNodeEntry {
             return .index(15)
         case .tagColorFooter:
             return .index(16)
+        case .lockHeader:
+            return .index(17)
+        case .lockBiometrics:
+            return .index(18)
+        case .lockCode:
+            return .index(19)
+        case .lockRemoveCode:
+            return .index(20)
         }
     }
     
@@ -365,6 +389,14 @@ private enum ChatListFilterPresetEntry: ItemListNodeEntry {
             return ChatListFilterPresetEntrySortId(section: 12, index: index)
         case .inviteLinkInfo:
             return ChatListFilterPresetEntrySortId(section: 13, index: 0)
+        case .lockHeader:
+            return ChatListFilterPresetEntrySortId(section: 14, index: 0)
+        case .lockBiometrics:
+            return ChatListFilterPresetEntrySortId(section: 14, index: 1)
+        case .lockCode:
+            return ChatListFilterPresetEntrySortId(section: 14, index: 2)
+        case .lockRemoveCode:
+            return ChatListFilterPresetEntrySortId(section: 14, index: 3)
         }
     }
     
@@ -544,6 +576,20 @@ private enum ChatListFilterPresetEntry: ItemListNodeEntry {
             })
         case let .inviteLinkInfo(text):
             return ItemListTextItem(presentationData: presentationData, text: .markdown(text), sectionId: self.section)
+        case let .lockHeader(text):
+            return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+        case let .lockBiometrics(title, value):
+            return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: title, value: value, enableInteractiveChanges: true, enabled: true, displayLocked: false, sectionId: self.section, style: .blocks, updated: { updatedValue in
+                arguments.setLockBiometrics(updatedValue)
+            })
+        case let .lockCode(title):
+            return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Lock"), color: presentationData.theme.list.itemAccentColor), title: title, sectionId: self.section, editing: false, action: {
+                arguments.setLockCode()
+            })
+        case let .lockRemoveCode(title):
+            return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Lock"), color: presentationData.theme.list.itemDestructiveColor), title: title, sectionId: self.section, color: .destructive, editing: false, action: {
+                arguments.removeLockCode()
+            })
         }
     }
 }
@@ -564,6 +610,9 @@ private struct ChatListFilterPresetControllerState: Equatable {
     
     var revealedItemId: ChatListFilterRevealedItemId?
     var expandedSections: Set<FilterSection>
+    /// Bumped when the folder lock changes: the lock lives in UserDefaults, not in this state, so the value only makes
+    /// the state differ and the list re-read it.
+    var lockUpdated: Int = 0
     
     var isComplete: Bool {
         if self.name.text.isEmpty {
@@ -687,6 +736,22 @@ private func chatListFilterPresetControllerEntries(context: AccountContext, pres
     entries.append(.tagColorHeader(name: state.name, color: resolvedColor, isPremium: isPremium))
     entries.append(.tagColor(colors: context.peerNameColors, currentColor: tagColor, isPremium: isPremium))
     entries.append(.tagColorFooter)
+    
+    if let currentPreset {
+        // "Double bottom": the folder's code (a local secret) and Face ID.
+        let accountPeerId = context.account.peerId
+        let filterId = currentPreset.id
+        let hasCode = JerkgramFolderLock.hasLock(filterId: filterId, accountPeerId: accountPeerId)
+        let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+        entries.append(.lockHeader(isRussian ? "Защита" : "Lock"))
+        if hasCode {
+            entries.append(.lockBiometrics(title: "Face ID", value: JerkgramFolderLock.biometricsEnabled(filterId: filterId, accountPeerId: accountPeerId)))
+        }
+        entries.append(.lockCode(title: isRussian ? "Код папки" : "Folder code"))
+        if hasCode {
+            entries.append(.lockRemoveCode(title: isRussian ? "Убрать код" : "Remove code"))
+        }
+    }
     
     if currentPreset?.isJerkgramLocal == true {
         entries.append(.inviteLinkInfo(text: presentationData.strings.jerkgram.localChatFolderInfo))
@@ -2007,6 +2072,47 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
                 controller?.replace(with: c)
             }
             pushControllerImpl?(controller)
+        },
+        setLockBiometrics: { value in
+            guard let initialPreset else {
+                return
+            }
+            JerkgramFolderLock.setBiometrics(value, filterId: initialPreset.id, accountPeerId: context.account.peerId)
+            updateState { current in
+                var state = current
+                state.lockUpdated += 1
+                return state
+            }
+        },
+        setLockCode: {
+            guard let initialPreset else {
+                return
+            }
+            let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+            let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+            let prompt = JerkgramFolderLockPrompt(presentationData: presentationData, title: isRussian ? "Код папки" : "Folder code", allowsBiometrics: false, mode: .setCode, completion: { success, code in
+                guard success, let code else {
+                    return
+                }
+                JerkgramFolderLock.setCode(code, filterId: initialPreset.id, accountPeerId: context.account.peerId)
+                updateState { current in
+                    var state = current
+                    state.lockUpdated += 1
+                    return state
+                }
+            })
+            presentControllerImpl?(prompt, nil)
+        },
+        removeLockCode: {
+            guard let initialPreset else {
+                return
+            }
+            JerkgramFolderLock.setCode(nil, filterId: initialPreset.id, accountPeerId: context.account.peerId)
+            updateState { current in
+                var state = current
+                state.lockUpdated += 1
+                return state
+            }
         }
     )
         

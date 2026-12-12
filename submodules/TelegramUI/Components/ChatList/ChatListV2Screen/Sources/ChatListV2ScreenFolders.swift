@@ -82,7 +82,11 @@ extension ChatListV2Screen {
             }
             let previousOrder = self.shared.folders?.order ?? []
             let wasInitialized = self.shared.folders != nil
-            let selected = chatListV2ResolvedFolderSelection(selected: wasInitialized ? self.shared.selectedFolder : nil, previousOrder: previousOrder, order: order, first: first)
+            var selected = chatListV2ResolvedFolderSelection(selected: wasInitialized ? self.shared.selectedFolder : nil, previousOrder: previousOrder, order: order, first: first)
+            // A folder with a code is not restored into: its tab asks for the code (Face ID or the code) first.
+            if self.jerkgramFolderNeedsUnlock(selected) {
+                selected = .all
+            }
             let selectionChanged = selected != self.shared.selectedFolder
             let folders = ChatListV2FolderState(order: order, filters: filters, tabEntries: tabEntries, limit: filtersLimit)
 
@@ -339,6 +343,15 @@ extension ChatListV2Screen {
         var folderId = ChatListV2FolderId(id)
         if let filterId = folderId.filterId, self.shared.folders?.filters[filterId] == nil {
             folderId = .all
+        }
+        if self.jerkgramFolderNeedsUnlock(folderId), let filterId = folderId.filterId {
+            self.jerkgramPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
+                guard unlocked else {
+                    return
+                }
+                self?.shared.switchToFolder?(folderId, nil)
+            })
+            return
         }
         self.shared.switchToFolder?(folderId, nil)
     }
