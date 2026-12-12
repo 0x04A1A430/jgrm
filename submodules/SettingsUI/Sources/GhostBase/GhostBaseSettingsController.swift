@@ -96,6 +96,7 @@ private enum GhostBaseKey {
     static let settingsTranslucency = "jerkgram.Settings.Translucency"
     static let glassEnabled = "jerkgram.Glass.Enabled"
     static let plainGlass = "jerkgram.Appearance.PlainGlass"
+    static let oledMode = "jerkgram.Appearance.OledMode"
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
@@ -529,6 +530,7 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.settingsTranslucency: .bool(state.settingsTranslucency),
         GhostBaseKey.glassEnabled: .bool(state.glassEnabled),
         GhostBaseKey.plainGlass: .bool(state.plainGlass),
+        GhostBaseKey.oledMode: .bool(state.oledMode),
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
@@ -725,6 +727,7 @@ struct GhostBaseSettingsState: Equatable {
     var settingsTranslucency: Bool
     var glassEnabled: Bool
     var plainGlass: Bool
+    var oledMode: Bool
     var doubleTapEdit: Bool
     var storiesHidden: Bool
     var hideVoiceButton: Bool
@@ -797,6 +800,7 @@ struct GhostBaseSettingsState: Equatable {
             settingsTranslucency: UserDefaults.standard.object(forKey: jerkgramScopedSettingsKey(accountPeerId: accountPeerId, key: GhostBaseKey.settingsTranslucency)) as? Bool ?? false,
             glassEnabled: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.glassEnabled, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             plainGlass: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.plainGlass, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            oledMode: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.oledMode, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
@@ -2553,6 +2557,8 @@ private func ghostBaseSettingsEntries(
             .header(1, strings.interface),
             .toggle(1, 4, GhostBaseKey.settingsTranslucency, strings.translucentSettings, state.settingsTranslucency),
             .toggle(1, 8, GhostBaseKey.plainGlass, strings.languageCode.hasPrefix("ru") ? "Выключить Liquid Glass — простой максимальный блюр" : "Disable Liquid Glass — plain maximum blur", state.plainGlass),
+            .toggle(1, 9, GhostBaseKey.oledMode, strings.languageCode.hasPrefix("ru") ? "OLED-тема — истинно чёрные поверхности" : "OLED theme — true-black surfaces", state.oledMode),
+            .info(1, strings.languageCode.hasPrefix("ru") ? "OLED работает с тёмной темой: фон списков и чатов становится чисто чёрным." : "OLED applies to the dark theme: list and chat backgrounds become pure black."),
             .info(1, strings.languageCode.hasPrefix("ru") ? "Liquid Glass заменяется обычным блюром. Если панели не обновились — перезапустите приложение." : "Liquid Glass is replaced with a plain blur. Restart the app if panels did not update."),
             .toggle(1, 5, GhostBaseKey.messageSeconds, strings.messageSeconds, state.messageSeconds),
             .toggle(1, 6, GhostBaseKey.hideOwnPhone, strings.hideMyPhone, state.hideOwnPhone),
@@ -4094,6 +4100,9 @@ private func ghostBaseSettingsPageController(
             case GhostBaseKey.plainGlass:
                 updated.plainGlass = value
                 JerkgramPlainGlassPolicy.setEnabled(value)
+            case GhostBaseKey.oledMode:
+                updated.oledMode = value
+                JerkgramOledTheme.setEnabled(value)
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
             case GhostBaseKey.storiesHidden:
