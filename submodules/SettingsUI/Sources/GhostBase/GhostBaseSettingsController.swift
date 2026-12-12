@@ -1059,6 +1059,11 @@ private func JerkgramSettingsStatusItem(
 
 
 
+private func jerkgramAppFontRowTitle(strings: JerkgramStrings) -> String {
+    let ru = strings.languageCode.hasPrefix("ru")
+    let name = JerkgramAppFont.family ?? (ru ? "Системный" : "System")
+    return ru ? "Шрифт: \(name)" : "Font: \(name)"
+}
 private let jerkgramTelemetryEnabledKey = "jerkgram.telemetry.anonymous.enabled"
 private func jerkgramTelemetryEnabled() -> Bool {
     let defaults = UserDefaults.standard
@@ -1534,7 +1539,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
                 labelStyle: .text,
                 sectionId: self.section,
                 style: .blocks,
-                disclosureStyle: actionId.hasPrefix("https://") ? .arrow : .none,
+                disclosureStyle: (actionId.hasPrefix("https://") || actionId == "appFontPicker") ? .arrow : .none,
                 action: {
                     arguments.runResearchAction(actionId)
                 }
@@ -2515,11 +2520,16 @@ private func ghostBaseSettingsEntries(
                 state.showRamUnderClock
             ),
             .info(1, strings.hidePhoneHint),
-            .header(2, strings.backdropDiagnostics),
-            .researchAction(2, 1, strings.startBackdropRecording, "performanceStart"),
-            .researchAction(2, 2, strings.stopBackdropRecording, "performanceStop"),
-            .researchAction(2, 3, strings.copyBackdropReport, "performanceCopy"),
-            .researchAction(2, 4, strings.shareBackdropReport, "performanceShare"),
+            .header(2, strings.languageCode.hasPrefix("ru") ? "Шрифт" : "Font"),
+            .researchAction(2, 1, jerkgramAppFontRowTitle(strings: strings), "appFontPicker"),
+            .info(2, strings.languageCode.hasPrefix("ru")
+                ? "Шрифт для всего приложения: встроенный или свой файл .ttf/.otf."
+                : "The app-wide font: a built-in family or your own .ttf/.otf file."),
+            .header(3, strings.backdropDiagnostics),
+            .researchAction(3, 1, strings.startBackdropRecording, "performanceStart"),
+            .researchAction(3, 2, strings.stopBackdropRecording, "performanceStop"),
+            .researchAction(3, 3, strings.copyBackdropReport, "performanceCopy"),
+            .researchAction(3, 4, strings.shareBackdropReport, "performanceShare"),
         ]
     }
 
@@ -3655,6 +3665,10 @@ private func ghostBaseSettingsPageController(
         runResearchAction: { action in
             if action == "settings2Support" { openSupportImpl?(); return }
             if action == "settings2GhostExceptions" { pushController?(jerkgramGhostExceptionsController(context: context)); return }
+            if action == "appFontPicker" {
+                pushController?(jerkgramFontSettingsController(context: context))
+                return
+            }
             if action == "https://t.me/JerkgramApp" || action == "https://t.me/JerkgramCommunity" || action == "https://github.com/jerkgram/Jerkgram-iOS" {
                 openProjectLinkImpl?(action)
                 return

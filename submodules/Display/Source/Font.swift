@@ -155,15 +155,49 @@ public struct Font {
             self.fonts[key] = font
             pthread_rwlock_unlock(&self.lock)
         }
+
+        func removeAll() {
+            pthread_rwlock_wrlock(&self.lock)
+            self.fonts.removeAll()
+            pthread_rwlock_unlock(&self.lock)
+        }
     }
 
     private static let cache = Cache()
-    
+
+    /// Drops every cached face, so a changed app font takes effect immediately.
+    public static func invalidateCache() {
+        self.cache.removeAll()
+    }
+
+    /// The user-chosen app font, if the text's design asks for the regular face.
+    /// Cached like every other face; nil when no custom font is set or the family
+    /// is unavailable, in which case the caller builds the system font.
+    private static func customFont(size: CGFloat, weight: Weight, italic: Bool, monospacedNumbers: Bool) -> UIFont? {
+        guard let family = JerkgramAppFont.family else {
+            return nil
+        }
+        let key = "custom_\(family)_\(size)_\(weight.key)_\(italic)_\(monospacedNumbers)"
+        if let cachedFont = self.cache.get(key) {
+            return cachedFont
+        }
+        guard let font = JerkgramAppFont.resolvedFont(size: size, weight: weight, italic: italic, monospacedNumbers: monospacedNumbers) else {
+            return nil
+        }
+        self.cache.set(font, key: key)
+        return font
+    }
+
     public static func with(size: CGFloat, design: Design = .regular, weight: Weight = .regular, width: Width = .standard, traits: Traits = []) -> UIFont {
-        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)"
+        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)_\(JerkgramAppFont.family ?? "system")"
         
         if let cachedFont = self.cache.get(key) {
             return cachedFont
+        }
+
+        if design == .regular, let customFont = self.customFont(size: size, weight: weight, italic: traits.contains(.italic), monospacedNumbers: traits.contains(.monospacedNumbers)) {
+            self.cache.set(customFont, key: key)
+            return customFont
         }
         if #available(iOS 13.0, *), design != .camera {
             let descriptor: UIFontDescriptor
@@ -289,18 +323,30 @@ public struct Font {
     }
     
     public static func regular(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .regular, italic: false, monospacedNumbers: false) {
+            return font
+        }
         return UIFont.systemFont(ofSize: size)
     }
     
     public static func medium(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .medium, italic: false, monospacedNumbers: false) {
+            return font
+        }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.medium)
     }
     
     public static func semibold(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .semibold, italic: false, monospacedNumbers: false) {
+            return font
+        }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.semibold)
     }
     
     public static func bold(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .bold, italic: false, monospacedNumbers: false) {
+            return font
+        }
         if #available(iOS 8.2, *) {
             return UIFont.boldSystemFont(ofSize: size)
         } else {
@@ -313,10 +359,16 @@ public struct Font {
     }
     
     public static func light(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .light, italic: false, monospacedNumbers: false) {
+            return font
+        }
         return UIFont.systemFont(ofSize: size, weight: UIFont.Weight.light)
     }
     
     public static func semiboldItalic(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .semibold, italic: true, monospacedNumbers: false) {
+            return font
+        }
         if let descriptor = UIFont.systemFont(ofSize: size).fontDescriptor.withSymbolicTraits([.traitBold, .traitItalic]) {
             return UIFont(descriptor: descriptor, size: size)
         } else {
@@ -325,6 +377,9 @@ public struct Font {
     }
     
     public static func mediumItalic(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .medium, italic: true, monospacedNumbers: false) {
+            return font
+        }
         if let descriptor = UIFont.systemFont(ofSize: size, weight: .medium).fontDescriptor.withSymbolicTraits([.traitItalic]) {
             return UIFont(descriptor: descriptor, size: size)
         } else {
@@ -349,6 +404,9 @@ public struct Font {
     }
     
     public static func italic(_ size: CGFloat) -> UIFont {
+        if let font = self.customFont(size: size, weight: .regular, italic: true, monospacedNumbers: false) {
+            return font
+        }
         return UIFont.italicSystemFont(ofSize: size)
     }
 }

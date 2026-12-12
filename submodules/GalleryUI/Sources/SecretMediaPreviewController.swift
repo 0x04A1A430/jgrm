@@ -14,6 +14,7 @@ import LocalizedPeerData
 import TooltipUI
 import TelegramNotices
 import SaveToCameraRoll
+import PresentationDataUtils
 
 private func galleryMediaForMedia(media: Media) -> Media? {
     if let media = media as? TelegramMediaImage {
@@ -158,6 +159,7 @@ public final class SecretMediaPreviewController: ViewController {
     
     private let disposable = MetaDisposable()
     private let markMessageAsConsumedDisposable = MetaDisposable()
+    private let burnDisposable = MetaDisposable()
     
     private var controllerNode: SecretMediaPreviewControllerNode {
         return self.displayNode as! SecretMediaPreviewControllerNode
@@ -229,6 +231,7 @@ public final class SecretMediaPreviewController: ViewController {
     deinit {
         self.disposable.dispose()
         self.markMessageAsConsumedDisposable.dispose()
+        self.burnDisposable.dispose()
         if let hiddenMediaManagerIndex = self.hiddenMediaManagerIndex {
             self.context.sharedContext.mediaManager.galleryHiddenMediaManager.removeSource(hiddenMediaManagerIndex)
         }
@@ -498,6 +501,35 @@ public final class SecretMediaPreviewController: ViewController {
         |> deliverOnMainQueue).startStandalone()
     }
 
+    @objc private func burnCurrentTimedMedia() {
+        guard let message = self.messageView?.message else {
+            return
+        }
+        let ru = self.presentationData.strings.languageCode.hasPrefix("ru")
+        let alert = textAlertController(
+            context: self.context,
+            title: ru ? "Сжечь медиа?" : "Burn this media?",
+            text: ru
+                ? "Медиа будет удалено без возможности восстановления."
+                : "The media will be deleted permanently.",
+            actions: [
+                TextAlertAction(type: .genericAction, title: self.presentationData.strings.Common_Cancel, action: {}),
+                TextAlertAction(type: .destructiveAction, title: ru ? "Сжечь" : "Burn", action: { [weak self] in
+                    guard let self = self else {
+                        return
+                    }
+                    // Your own media and secret chats can be revoked for both
+                    // sides; someone else's media in a cloud chat can only be
+                    // removed locally.
+                    let canRevoke = !message.flags.contains(.Incoming) || message.id.peerId.namespace == Namespaces.Peer.SecretChat
+                    self.burnDisposable.set(self.context.engine.messages.deleteMessagesInteractively(messageIds: [message.id], type: canRevoke ? .forEveryone : .forLocalPeer).start())
+                    self.dismiss(forceAway: true)
+                })
+            ]
+        )
+        self.present(alert, in: .window(.root), with: nil)
+    }
+
     private func dismiss(forceAway: Bool) {
         self.dismissAllTooltips()
         
@@ -539,13 +571,19 @@ public final class SecretMediaPreviewController: ViewController {
             }
         }
         if let message = message {
+            let ru = self.presentationData.strings.languageCode.hasPrefix("ru")
             let ghostBaseTimedPreviewSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
+            var rightBarButtonItems: [UIBarButtonItem] = []
             if ghostBaseTimedPreviewSave, let media = mediaForMessage(message: message) {
                 let saveTitle = media is TelegramMediaFile ? self.presentationData.strings.Gallery_SaveVideo : self.presentationData.strings.Gallery_SaveImage
-                self.navigationItem.rightBarButtonItem = UIBarButtonItem(title: saveTitle, style: .plain, target: self, action: #selector(self.ghostBaseSaveCurrentTimedMedia))
-            } else {
-                self.navigationItem.rightBarButtonItem = nil
+                rightBarButtonItems.append(UIBarButtonItem(title: saveTitle, style: .plain, target: self, action: #selector(self.ghostBaseSaveCurrentTimedMedia)))
             }
+            if message.autoclearAttribute != nil || message.autoremoveAttribute != nil {
+                let burnItem = UIBarButtonItem(title: ru ? "Сжечь" : "Burn", style: .plain, target: self, action: #selector(self.burnCurrentTimedMedia))
+                burnItem.tintColor = .systemRed
+                rightBarButtonItems.append(burnItem)
+            }
+            self.navigationItem.rightBarButtonItems = rightBarButtonItems.isEmpty ? nil : rightBarButtonItems
 
             if self.currentNodeMessageId != message.id {
                 self.currentNodeMessageId = message.id
@@ -629,7 +667,7 @@ public final class SecretMediaPreviewController: ViewController {
                 }
             }
         } else {
-            self.navigationItem.rightBarButtonItem = nil
+            self.navigationItem.rightBarButtonItems = nil
             if !self.didSetReady {
                 self._ready.set(.single(true))
             }
