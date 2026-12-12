@@ -97,6 +97,8 @@ private enum GhostBaseKey {
     static let glassEnabled = "jerkgram.Glass.Enabled"
     static let plainGlass = "jerkgram.Appearance.PlainGlass"
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
+    static let storiesHidden = "jerkgram.Stories.Hidden"
+    static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -526,6 +528,8 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.glassEnabled: .bool(state.glassEnabled),
         GhostBaseKey.plainGlass: .bool(state.plainGlass),
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
+        GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
+        GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -718,6 +722,8 @@ struct GhostBaseSettingsState: Equatable {
     var glassEnabled: Bool
     var plainGlass: Bool
     var doubleTapEdit: Bool
+    var storiesHidden: Bool
+    var hideVoiceButton: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -786,6 +792,8 @@ struct GhostBaseSettingsState: Equatable {
             glassEnabled: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.glassEnabled, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             plainGlass: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.plainGlass, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
+            storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -2473,6 +2481,9 @@ private func ghostBaseSettingsEntries(
             .toggle(5, 1, "settings2.retainedChats", ru ? "Оставлять чаты после исключения" : "Keep Chats After Removal", retainExcluded),
             .header(7, ru ? "Жесты" : "Gestures"),
             .toggle(7, 1, GhostBaseKey.doubleTapEdit, ru ? "Двойной тап — изменение своего сообщения" : "Double tap edits your message", state.doubleTapEdit),
+            .header(8, ru ? "Интерфейс" : "Interface"),
+            .toggle(8, 1, GhostBaseKey.storiesHidden, ru ? "Скрыть истории" : "Hide Stories", state.storiesHidden),
+            .toggle(8, 2, GhostBaseKey.hideVoiceButton, ru ? "Убрать кнопку записи голосовых" : "Hide the voice recording button", state.hideVoiceButton),
             .header(6, strings.blockedUsers),
             .toggle(6, 1, GhostBaseKey.hideBlockedMessages, strings.hideBlockedMessages, state.hideBlockedMessages),
             .toggle(6, 2, GhostBaseKey.hideBlockedReactions, strings.hideBlockedReactions, state.hideBlockedReactions),
@@ -4057,6 +4068,10 @@ private func ghostBaseSettingsPageController(
                 JerkgramPlainGlassPolicy.setEnabled(value)
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
+            case GhostBaseKey.storiesHidden:
+                updated.storiesHidden = value
+            case GhostBaseKey.hideVoiceButton:
+                updated.hideVoiceButton = value
 
             case GhostBaseKey.profileAvatarBlur:
                 updated.profileAvatarBlur = value

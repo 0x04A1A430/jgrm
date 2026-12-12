@@ -614,7 +614,7 @@ private func mappedInsertEntries(context: AccountContext, nodeInteraction: ChatL
                             forumTopicData: forumTopicData,
                             topForumTopicItems: topForumTopicItems,
                             autoremoveTimeout: peerEntry.autoremoveTimeout,
-                            storyState: peerEntry.storyState.flatMap { storyState in
+                            storyState: jerkgramStoriesAreHidden() ? nil : peerEntry.storyState.flatMap { storyState in
                                 return ChatListItemContent.StoryState(
                                     stats: storyState.stats,
                                     hasUnseenCloseFriends: storyState.hasUnseenCloseFriends
@@ -883,7 +883,7 @@ private func mappedInsertEntries(context: AccountContext, nodeInteraction: ChatL
                     unreadCount: groupReferenceEntry.unreadCount,
                     hiddenByDefault: groupReferenceEntry.hiddenByDefault,
                     appearsPinned: groupReferenceEntry.appearsPinned,
-                    storyState: groupReferenceEntry.storyState.flatMap { storyState in
+                    storyState: jerkgramStoriesAreHidden() ? nil : groupReferenceEntry.storyState.flatMap { storyState in
                         return ChatListItemContent.StoryState(
                             stats: storyState.stats,
                             hasUnseenCloseFriends: storyState.hasUnseenCloseFriends
@@ -995,7 +995,7 @@ private func mappedUpdateEntries(context: AccountContext, nodeInteraction: ChatL
                                 forumTopicData: forumTopicData,
                                 topForumTopicItems: topForumTopicItems,
                                 autoremoveTimeout: peerEntry.autoremoveTimeout,
-                                storyState: peerEntry.storyState.flatMap { storyState in
+                                storyState: jerkgramStoriesAreHidden() ? nil : peerEntry.storyState.flatMap { storyState in
                                     return ChatListItemContent.StoryState(
                                         stats: storyState.stats,
                                         hasUnseenCloseFriends: storyState.hasUnseenCloseFriends
@@ -1214,7 +1214,7 @@ private func mappedUpdateEntries(context: AccountContext, nodeInteraction: ChatL
                             unreadCount: groupReferenceEntry.unreadCount,
                             hiddenByDefault: groupReferenceEntry.hiddenByDefault,
                             appearsPinned: groupReferenceEntry.appearsPinned,
-                            storyState: groupReferenceEntry.storyState.flatMap { storyState in
+                            storyState: jerkgramStoriesAreHidden() ? nil : groupReferenceEntry.storyState.flatMap { storyState in
                                 return ChatListItemContent.StoryState(
                                     stats: storyState.stats,
                                     hasUnseenCloseFriends: storyState.hasUnseenCloseFriends
@@ -4528,6 +4528,10 @@ private func statusStringForPeerType(accountPeerId: EnginePeer.Id, strings: Pres
         }
     }
     return (NSAttributedString(string: strings.ChatList_PeerTypeNonContactUser), false, false, nil)
+}
+
+private func jerkgramStoriesAreHidden() -> Bool {
+    return (UserDefaults.standard.object(forKey: "jerkgram.Stories.Hidden") as? Bool) ?? false
 }
 
 public class ChatHistoryListSelectionRecognizer: UIPanGestureRecognizer {

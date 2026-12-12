@@ -475,6 +475,9 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
         // it is dissolved through the glass itself.
         let isRecording = interfaceState.inputTextPanelState.mediaRecordingState != nil
         self.micButtonBackgroundView.update(size: size, cornerRadius: size.height * 0.5, isDark:  interfaceState.theme.overallDarkAppearance, tintColor: defaultGlassTintColor, isInteractive: true, isVisible: !isRecording && !self.hidesMicBackground, transition: ComponentTransition(transition))
+        let hideVoiceButton = (UserDefaults.standard.object(forKey: "jerkgram.Messages.HideVoiceButton") as? Bool) ?? false
+        self.micButton.isHidden = hideVoiceButton
+        self.micButtonBackgroundView.isHidden = hideVoiceButton
         
         transition.updatePosition(layer: self.micButton.layer, position: CGRect(origin: CGPoint(), size: size).center)
         transition.updateBounds(layer: self.micButton.layer, bounds: CGRect(origin: CGPoint(), size: size))
