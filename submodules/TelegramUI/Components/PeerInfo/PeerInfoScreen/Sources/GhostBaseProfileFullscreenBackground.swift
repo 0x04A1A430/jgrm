@@ -16,7 +16,7 @@ import Emoji
 
 // Temporary P0 diagnostics: fixed counters, main-thread timings, lifecycle summaries.
 // No timer, observer, extra renderer, per-frame logging or peer/resource identifiers.
-final class JerkgramProfilePerformanceProbe {
+final class JgrmProfilePerformanceProbe {
     enum Stage: String, CaseIterable {
         case layout, data, background, transition, play, attach, detach, preferences, alpha
         case bgPreferences, bgResolve, bgApply, header, sections, panesAndTail, navigation, scrollHeader, scrollPanes
@@ -61,7 +61,7 @@ final class JerkgramProfilePerformanceProbe {
     }
 
     func begin(_ stage: Stage) -> TimeInterval {
-        guard JerkgramPerformanceDiagnostics.shared.isRecording else { return 0 }
+        guard JgrmPerformanceDiagnostics.shared.isRecording else { return 0 }
         self.samples[stage, default: Sample()].count += 1
         return ProcessInfo.processInfo.systemUptime
     }
@@ -75,18 +75,18 @@ final class JerkgramProfilePerformanceProbe {
         self.samples[stage] = sample
         // Settings-only detail keys keep both contexts plus workers under32.
         if !stage.settingsDetail || self.context == "settings" {
-            JerkgramPerformanceDiagnostics.shared.measure(self.context + "." + stage.rawValue, milliseconds: elapsed, startedAt: started, owner: self.instance)
+            JgrmPerformanceDiagnostics.shared.measure(self.context + "." + stage.rawValue, milliseconds: elapsed, startedAt: started, owner: self.instance)
         }
     }
 
     func summary(_ boundary: String, sourceRetained: Bool, outputRetained: Bool) {
-        guard JerkgramPerformanceDiagnostics.shared.isRecording else { return }
-        JerkgramPerformanceDiagnostics.shared.record("profile id=\(self.instance) output=\(self.outputIdentity) context=\(self.context) \(boundary) live=\(Self.liveInstances) created=\(Self.created) destroyed=\(Self.destroyed) sub=\(self.subscriptions) dispose=\(self.disposals) ready=\(self.ready) readyWallMs=\(Int(self.readyMaxWallMs)) ram=\(self.ramHits) requests=\(self.updateRequests) sourceSlot=\(sourceRetained) outputSlot=\(outputRetained)")
+        guard JgrmPerformanceDiagnostics.shared.isRecording else { return }
+        JgrmPerformanceDiagnostics.shared.record("profile id=\(self.instance) output=\(self.outputIdentity) context=\(self.context) \(boundary) live=\(Self.liveInstances) created=\(Self.created) destroyed=\(Self.destroyed) sub=\(self.subscriptions) dispose=\(self.disposals) ready=\(self.ready) readyWallMs=\(Int(self.readyMaxWallMs)) ram=\(self.ramHits) requests=\(self.updateRequests) sourceSlot=\(sourceRetained) outputSlot=\(outputRetained)")
         let timings = Stage.allCases.map { stage -> String in
             let sample = self.samples[stage] ?? Sample()
             return "\(stage.rawValue)=\(sample.count)/\(Int(sample.maxMs))/\(sample.slow)"
         }.joined(separator: " ")
-        Logger.shared.log("JerkgramProfilePerf", "v1 id=\(self.instance) output=\(self.outputIdentity) context=\(self.context) boundary=\(boundary) created=\(Self.created) destroyed=\(Self.destroyed) live=\(Self.liveInstances) sub=\(self.subscriptions) dispose=\(self.disposals) ready=\(self.ready) readyWallMs=\(Int(self.readyMaxWallMs)) requests=\(self.updateRequests) ram=\(self.ramHits) sourceSlot=\(sourceRetained) outputSlot=\(outputRetained) count/maxMs/slow: \(timings)")
+        Logger.shared.log("JgrmProfilePerf", "v1 id=\(self.instance) output=\(self.outputIdentity) context=\(self.context) boundary=\(boundary) created=\(Self.created) destroyed=\(Self.destroyed) live=\(Self.liveInstances) sub=\(self.subscriptions) dispose=\(self.disposals) ready=\(self.ready) readyWallMs=\(Int(self.readyMaxWallMs)) requests=\(self.updateRequests) ram=\(self.ramHits) sourceSlot=\(sourceRetained) outputSlot=\(outputRetained) count/maxMs/slow: \(timings)")
     }
 }
 
@@ -214,7 +214,7 @@ private enum GhostBaseProfileBackgroundSource {
 
 // JG174 playback session begin
 // One native decoder/timeline; visible descendants only own secondary outputs.
-private final class JerkgramSettingsPlaybackSession {
+private final class JgrmSettingsPlaybackSession {
     private final class WeakLayer {
         weak var value: AVSampleBufferDisplayLayer?
         init(_ value: AVSampleBufferDisplayLayer) { self.value = value }
@@ -238,7 +238,7 @@ private final class JerkgramSettingsPlaybackSession {
 
     deinit {
         for observer in self.observers { NotificationCenter.default.removeObserver(observer) }
-        JerkgramWave1Instrumentation.add("activeVideoOutputLeases", -self.layers.count)
+        JgrmWave1Instrumentation.add("activeVideoOutputLeases", -self.layers.count)
         self.detach()
     }
 
@@ -263,12 +263,12 @@ private final class JerkgramSettingsPlaybackSession {
     func attach(_ layer: AVSampleBufferDisplayLayer) -> Disposable {
         let id = UUID()
         self.layers[id] = WeakLayer(layer)
-        JerkgramWave1Instrumentation.add("activeVideoOutputLeases")
+        JgrmWave1Instrumentation.add("activeVideoOutputLeases")
         self.reconcile()
         return ActionDisposable { [weak self] in
             guard let self else { return }
             self.outputs.removeValue(forKey: id)?.dispose()
-            if self.layers.removeValue(forKey: id) != nil { JerkgramWave1Instrumentation.add("activeVideoOutputLeases", -1) }
+            if self.layers.removeValue(forKey: id) != nil { JgrmWave1Instrumentation.add("activeVideoOutputLeases", -1) }
             self.reconcile()
         }
     }
@@ -283,7 +283,7 @@ private final class JerkgramSettingsPlaybackSession {
     private func reconcile() {
         let previousLayerCount = self.layers.count
         self.layers = self.layers.filter { $0.value.value != nil }
-        JerkgramWave1Instrumentation.add("activeVideoOutputLeases", self.layers.count - previousLayerCount)
+        JgrmWave1Instrumentation.add("activeVideoOutputLeases", self.layers.count - previousLayerCount)
         for id in Array(self.outputs.keys) where self.layers[id] == nil {
             self.outputs.removeValue(forKey: id)?.dispose()
         }
@@ -311,7 +311,7 @@ private final class JerkgramSettingsPlaybackSession {
 }
 // JG174 playback session end
 
-private final class JerkgramChatWallpaperView: UIView {
+private final class JgrmChatWallpaperView: UIView {
     private var node: WallpaperBackgroundNode?
     private var wallpaper: TelegramWallpaper?
 
@@ -350,14 +350,14 @@ private final class JerkgramChatWallpaperView: UIView {
     }
 }
 
-private final class JerkgramSettingsBackdropView: UIView {
+private final class JgrmSettingsBackdropView: UIView {
     let imageView = UIImageView()
-    let chatWallpaperView = JerkgramChatWallpaperView()
+    let chatWallpaperView = JgrmChatWallpaperView()
     let mirrorVideoView = GhostBaseProfileMirrorVideoView(frame: .zero)
     private let blurView = UIVisualEffectView(effect: nil)
     private var blurEffect: UIBlurEffect?
     let tintView = UIView()
-    private var playbackSession: JerkgramSettingsPlaybackSession?
+    private var playbackSession: JgrmSettingsPlaybackSession?
     private var playbackDisposable: Disposable?
 
     override init(frame: CGRect) {
@@ -384,7 +384,7 @@ private final class JerkgramSettingsBackdropView: UIView {
         self.blurView.effect = effect
     }
 
-    func setPlaybackSession(_ session: JerkgramSettingsPlaybackSession?) {
+    func setPlaybackSession(_ session: JgrmSettingsPlaybackSession?) {
         guard self.playbackSession !== session else { return }
         // Register successor output before releasing predecessor. A shared native
         // source therefore never loses its final lease during replacement.
@@ -429,7 +429,7 @@ private final class JerkgramSettingsBackdropView: UIView {
 final class GhostBaseProfileBackgroundView: UIView {
     private static let visualSettingsDidChange =
         Notification.Name(
-            "jerkgram.ProfileVisualSettingsDidChange.V11M"
+            "jgrm.ProfileVisualSettingsDidChange.V11M"
         )
     private static let imageCache: NSCache<NSString, GhostBaseProfileBackgroundCacheEntry> = {
         let cache = NSCache<NSString, GhostBaseProfileBackgroundCacheEntry>()
@@ -480,8 +480,8 @@ final class GhostBaseProfileBackgroundView: UIView {
     private static func ghostBaseLoadAvatarDiskCache(
         identity: String
     ) -> UIImage? {
-        let perfStart = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
-        defer { if let perfStart { JerkgramPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "avatarDiskLoad", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
+        let perfStart = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        defer { if let perfStart { JgrmPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "avatarDiskLoad", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
         self.ghostBaseAvatarDiskCacheLock.lock()
         defer { self.ghostBaseAvatarDiskCacheLock.unlock() }
 
@@ -501,8 +501,8 @@ final class GhostBaseProfileBackgroundView: UIView {
         _ image: UIImage,
         identity: String
     ) {
-        let perfStart = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
-        defer { if let perfStart { JerkgramPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "avatarDiskStore", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
+        let perfStart = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        defer { if let perfStart { JgrmPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "avatarDiskStore", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
         guard let url = self.ghostBaseAvatarDiskCacheURL(identity: identity) else {
             return
         }
@@ -575,10 +575,10 @@ final class GhostBaseProfileBackgroundView: UIView {
     // Actual image resources remain owned/cached by Telegram MediaBox.
     // Only sampled tone is persisted by source identity.
     private static let persistentToneKey =
-        "jerkgram.ProfileVisualTone.V11K"
+        "jgrm.ProfileVisualTone.V11K"
 
     private static let persistentToneOrderKey =
-        "jerkgram.ProfileVisualToneOrder.V11K"
+        "jgrm.ProfileVisualToneOrder.V11K"
 
     private static let persistentToneLock =
         NSLock()
@@ -721,29 +721,29 @@ final class GhostBaseProfileBackgroundView: UIView {
 
     // Exactly one reusable image view, one persistent visual-effect view and
     // one independent tint/dimming view. They are created once in init().
-    private let settingsBackdrops = NSHashTable<JerkgramSettingsBackdropView>.weakObjects()
-    private weak var settingsPlaybackSession: JerkgramSettingsPlaybackSession?
+    private let settingsBackdrops = NSHashTable<JgrmSettingsBackdropView>.weakObjects()
+    private weak var settingsPlaybackSession: JgrmSettingsPlaybackSession?
 
     func makeSettingsBackdropView(existing: UIView? = nil) -> UIView? {
         // Register the retained material before asynchronous source readiness.
         // Source completion updates this weak-set member in place.
         guard !self.bounds.isEmpty else { return nil }
-        let backdrop = (existing as? JerkgramSettingsBackdropView) ?? JerkgramSettingsBackdropView(frame: self.bounds)
+        let backdrop = (existing as? JgrmSettingsBackdropView) ?? JgrmSettingsBackdropView(frame: self.bounds)
         self.settingsBackdrops.add(backdrop)
         self.updateSettingsBackdrop(backdrop)
         return backdrop
     }
 
-    private func updateSettingsBackdrop(_ backdrop: JerkgramSettingsBackdropView) {
+    private func updateSettingsBackdrop(_ backdrop: JgrmSettingsBackdropView) {
         backdrop.setBlurEffect(self.materialEffect)
         backdrop.backgroundColor = self.backgroundColor
         backdrop.imageView.image = self.imageView.image
         backdrop.chatWallpaperView.update(context: self.context, wallpaper: self.renderedChatWallpaper)
         backdrop.tintView.backgroundColor = self.tintView.backgroundColor
         backdrop.tintView.alpha = self.tintView.alpha
-        let session: JerkgramSettingsPlaybackSession?
+        let session: JgrmSettingsPlaybackSession?
         if self.settings.animatedBackgroundEnabled, GhostBaseGlassStyle.allowsVideo, self.desiredVideoIdentity != nil {
-            session = self.settingsPlaybackSession ?? JerkgramSettingsPlaybackSession()
+            session = self.settingsPlaybackSession ?? JgrmSettingsPlaybackSession()
             self.settingsPlaybackSession = session
             session?.updateSource(self.lastAvatarVideoNode)
         } else {
@@ -757,7 +757,7 @@ final class GhostBaseProfileBackgroundView: UIView {
     }
 
     private let imageView: UIImageView
-    private let chatWallpaperView = JerkgramChatWallpaperView()
+    private let chatWallpaperView = JgrmChatWallpaperView()
     private var renderedChatWallpaper: TelegramWallpaper?
     private var pendingWallpaperSurfaceDiagnostic: String?
     private var wallpaperReadyDiagnosticDisposable: Disposable?
@@ -770,12 +770,12 @@ final class GhostBaseProfileBackgroundView: UIView {
         self.wallpaperReadyDiagnosticDisposable?.dispose()
         self.wallpaperReadyDiagnosticDisposable = nil
         self.pendingWallpaperSurfaceDiagnostic = nil
-        guard let wallpaper, JerkgramPerformanceDiagnostics.shared.isRecording else { return }
+        guard let wallpaper, JgrmPerformanceDiagnostics.shared.isRecording else { return }
         self.pendingWallpaperSurfaceDiagnostic = "mounted"
         self.setNeedsLayout()
         guard let ready = self.chatWallpaperView.rendererReady else { return }
         self.wallpaperReadyDiagnosticDisposable = (ready |> filter { $0 } |> take(1) |> deliverOnMainQueue).start(next: { [weak self] _ in
-            guard let self, self.renderedChatWallpaper == wallpaper, JerkgramPerformanceDiagnostics.shared.isRecording else { return }
+            guard let self, self.renderedChatWallpaper == wallpaper, JgrmPerformanceDiagnostics.shared.isRecording else { return }
             self.pendingWallpaperSurfaceDiagnostic = "ready"
             self.setNeedsLayout()
         })
@@ -784,7 +784,7 @@ final class GhostBaseProfileBackgroundView: UIView {
     private func recordWallpaperSurfaces() {
         guard let phase = self.pendingWallpaperSurfaceDiagnostic, !self.bounds.isEmpty else { return }
         self.pendingWallpaperSurfaceDiagnostic = nil
-        let diagnostics = JerkgramPerformanceDiagnostics.shared
+        let diagnostics = JgrmPerformanceDiagnostics.shared
         guard diagnostics.isRecording, let wallpaper = self.renderedChatWallpaper else { return }
 
         let source: String
@@ -816,12 +816,12 @@ final class GhostBaseProfileBackgroundView: UIView {
         self.materialStyle = style
         self.materialEffect = style.map { UIBlurEffect(style: $0) }
         self.blurView.effect = self.materialEffect
-        if style != nil { JerkgramWave1Instrumentation.add("materialEffectCreations") }
+        if style != nil { JgrmWave1Instrumentation.add("materialEffectCreations") }
         self.recordMaterialState("effectChanged")
     }
 
     private func recordMaterialState(_ phase: String) {
-        let diagnostics = JerkgramPerformanceDiagnostics.shared
+        let diagnostics = JgrmPerformanceDiagnostics.shared
         guard diagnostics.isRecording else { return }
         let fadedView = sequence(first: self.blurView as UIView, next: { $0.superview }).first {
             ($0.layer.presentation()?.opacity ?? $0.layer.opacity) < 1.0
@@ -842,7 +842,7 @@ final class GhostBaseProfileBackgroundView: UIView {
 
 
     private let sourceDisposable = MetaDisposable()
-    let performanceProbe = JerkgramProfilePerformanceProbe()
+    let performanceProbe = JgrmProfilePerformanceProbe()
     private var sourceSubscriptionRetained = false
     private var sourceSubscribedAt: TimeInterval?
     private var isSceneActive = false
@@ -935,11 +935,11 @@ final class GhostBaseProfileBackgroundView: UIView {
         self.performanceProbe.summary("deinit", sourceRetained: self.sourceSubscriptionRetained, outputRetained: self.secondaryVideoDisposable != nil)
     }
 
-    func beginPerformanceSpan(_ stage: JerkgramProfilePerformanceProbe.Stage) -> TimeInterval {
+    func beginPerformanceSpan(_ stage: JgrmProfilePerformanceProbe.Stage) -> TimeInterval {
         return self.performanceProbe.begin(stage)
     }
 
-    func endPerformanceSpan(_ stage: JerkgramProfilePerformanceProbe.Stage, _ started: TimeInterval) {
+    func endPerformanceSpan(_ stage: JgrmProfilePerformanceProbe.Stage, _ started: TimeInterval) {
         self.performanceProbe.end(stage, started)
     }
 
@@ -954,7 +954,7 @@ final class GhostBaseProfileBackgroundView: UIView {
     private func recordSourceReady() {
         self.performanceProbe.ready += 1
         if let started = self.sourceSubscribedAt {
-            JerkgramPerformanceDiagnostics.shared.measure(self.performanceProbe.context + ".sourceReadyWall", milliseconds: (ProcessInfo.processInfo.systemUptime - started) * 1000.0)
+            JgrmPerformanceDiagnostics.shared.measure(self.performanceProbe.context + ".sourceReadyWall", milliseconds: (ProcessInfo.processInfo.systemUptime - started) * 1000.0)
             self.performanceProbe.readyMaxWallMs = max(self.performanceProbe.readyMaxWallMs, (ProcessInfo.processInfo.systemUptime - started) * 1000.0)
             self.sourceSubscribedAt = nil
         }
@@ -1925,11 +1925,11 @@ final class GhostBaseProfileBackgroundView: UIView {
         self.expandedAvatarGeneration &+= 1
         let generation = self.expandedAvatarGeneration
         let subscriptions = DisposableSet()
-        subscriptions.add((node.jerkgramBackdropVideo |> deliverOnMainQueue).start(next: { [weak self] video in
+        subscriptions.add((node.jgrmBackdropVideo |> deliverOnMainQueue).start(next: { [weak self] video in
             guard let self, self.currentStateKey == stateKey, self.expandedAvatarGeneration == generation else { return }
             self.refreshAnimatedVideoOwner(video)
         }))
-        subscriptions.add((node.jerkgramBackdropImage
+        subscriptions.add((node.jgrmBackdropImage
         |> distinctUntilChanged(isEqual: { $0 === $1 })
         |> deliverOn(Queue.concurrentDefaultQueue())
         |> map { image -> GhostBaseProfileBackgroundCacheEntry? in
@@ -2049,8 +2049,8 @@ final class GhostBaseProfileBackgroundView: UIView {
     }
 
     private static func generatedGradientImage(colors: [UIColor]) -> UIImage? {
-        let perfStart = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
-        defer { if let perfStart { JerkgramPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "gradientImage", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
+        let perfStart = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        defer { if let perfStart { JgrmPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "gradientImage", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
         let resolved = colors.isEmpty ? [UIColor.black, UIColor.black] : colors
         return generateImage(
             CGSize(width: 64.0, height: 64.0),
@@ -2084,8 +2084,8 @@ final class GhostBaseProfileBackgroundView: UIView {
     }
 
     private static func sampledTint(from image: UIImage, fallback: UIColor) -> UIColor {
-        let perfStart = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
-        defer { if let perfStart { JerkgramPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "sampledTint", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
+        let perfStart = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        defer { if let perfStart { JgrmPerformanceDiagnostics.shared.measure((Thread.isMainThread ? "main." : "worker.") + "sampledTint", milliseconds: (ProcessInfo.processInfo.systemUptime - perfStart) * 1000.0) } }
         guard let cgImage = image.cgImage else {
             return fallback
         }
@@ -2120,11 +2120,11 @@ final class GhostBaseProfileBackgroundView: UIView {
 }
 
 
-public func jerkgramProfileCardTint(isDark: Bool, darkBackgroundAlpha: CGFloat? = nil) -> UIColor {
+public func jgrmProfileCardTint(isDark: Bool, darkBackgroundAlpha: CGFloat? = nil) -> UIColor {
     return UIColor(white: isDark ? 0.0 : 1.0, alpha: isDark ? (darkBackgroundAlpha ?? 0.26) : 0.18)
 }
 
-public final class JerkgramProfileBackdrop {
+public final class JgrmProfileBackdrop {
     private let background: GhostBaseProfileBackgroundView
     private weak var avatarNode: PeerInfoAvatarListItemNode?
     private let avatarVideoDisposable = MetaDisposable()
@@ -2150,14 +2150,14 @@ public final class JerkgramProfileBackdrop {
         if self.avatarNode !== compactNode {
             self.avatarNode = compactNode
             self.avatarVideoDisposable.set(compactNode.map { itemNode in
-                return (itemNode.jerkgramBackdropVideo |> deliverOnMainQueue).start(next: { [weak self, weak itemNode] videoNode in
+                return (itemNode.jgrmBackdropVideo |> deliverOnMainQueue).start(next: { [weak self, weak itemNode] videoNode in
                     guard let self, let itemNode, self.avatarNode === itemNode else { return }
                     self.background.refreshAnimatedVideoOwner(videoNode)
                 })
             })
         }
         if !isAvatarExpanded {
-            self.background.refreshAnimatedVideoOwner(compactNode?.jerkgramBackdropVideoNode)
+            self.background.refreshAnimatedVideoOwner(compactNode?.jgrmBackdropVideoNode)
         }
     }
 

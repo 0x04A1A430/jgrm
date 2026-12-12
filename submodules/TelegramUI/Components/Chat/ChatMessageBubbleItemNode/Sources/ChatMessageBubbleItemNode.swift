@@ -515,7 +515,7 @@ private func contentNodeMessagesAndClassesForItem(_ item: ChatMessageItem) -> ([
         }
     }
     
-    if !reactionsAreInline && !hideAllAdditionalInfo, let reactionsAttribute = jerkgramVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: firstMessage), !reactionsAttribute.reactions.isEmpty {
+    if !reactionsAreInline && !hideAllAdditionalInfo, let reactionsAttribute = jgrmVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: firstMessage), !reactionsAttribute.reactions.isEmpty {
         if result.last?.1 == ChatMessageTextBubbleContentNode.self {
         } else if item.bubbleStyle == .bubblelessCard && result.last?.1 != ChatMessageCommentFooterContentNode.self {
             // Without bubbles a card keeps its reactions under its outline, as a message without a card does.
@@ -2182,7 +2182,7 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
             }
             
             if (item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected() || item.message.containsSecretMedia)
-                && !JerkgramProtectedContentPolicy.allows(.chatForward, for: item.message) {
+                && !JgrmProtectedContentPolicy.allows(.chatForward, for: item.message) {
                 if mayHaveSeparateCommentsButton && hasCommentButton(item: item) {
                 } else {
                     needsShareButton = false
@@ -2304,8 +2304,8 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
             maximumContentWidth = bubblelessColumn.width
             bubblelessSideButtonsX = bubblelessColumn.originX + bubblelessColumn.width + 8.0
         }
-        // Wide channel posts (jerkgram) scale from the style's own media limits, before a bubbleless column widens them.
-        let jerkgramBaseImageMaxDimensions = layoutConstants.image.maxDimensions
+        // Wide channel posts (jgrm) scale from the style's own media limits, before a bubbleless column widens them.
+        let jgrmBaseImageMaxDimensions = layoutConstants.image.maxDimensions
         if let bubblelessColumn, bubbleStyle == .bubbleless, !item.message.media.contains(where: { ($0 as? TelegramMediaFile)?.isDisplayablePass == true }) {
             // Without bubbles media may span the text column, as text does; a wallet pass keeps its size in bubbles.
             layoutConstants.image.maxDimensions = chatMessageBubblelessMediaMaxDimensions(layoutConstants.image.maxDimensions, columnWidth: bubblelessColumn.width, isChannelPost: isBubblelessChannelPost, bubbleMaxWidth: layoutConstants.bubble.maximumWidthFill.widthFor(baseWidth))
@@ -2332,11 +2332,11 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                 break
             }
         }
-        // Wide channel posts (jerkgram): a channel post's media uses the full text column in every bubble style, after
+        // Wide channel posts (jgrm): a channel post's media uses the full text column in every bubble style, after
         // the column itself has settled (joined channels, giveaways and playing instant videos move it).
-        let jerkgramWideChannelPosts = (UserDefaults.standard.object(forKey: "jerkgram.Chat.WideChannelPosts") as? Bool) ?? false
-        if jerkgramWideChannelPosts && isChannelPostForWide {
-            layoutConstants.image.maxDimensions = jerkgramWideChannelPostMediaMaxDimensions(jerkgramBaseImageMaxDimensions, columnWidth: maximumContentWidth, isChannelPost: isChannelPostForWide, enabled: jerkgramWideChannelPosts)
+        let jgrmWideChannelPosts = (UserDefaults.standard.object(forKey: "jgrm.Chat.WideChannelPosts") as? Bool) ?? false
+        if jgrmWideChannelPosts && isChannelPostForWide {
+            layoutConstants.image.maxDimensions = jgrmWideChannelPostMediaMaxDimensions(jgrmBaseImageMaxDimensions, columnWidth: maximumContentWidth, isChannelPost: isChannelPostForWide, enabled: jgrmWideChannelPosts)
         }
         maximumContentWidth = max(0.0, maximumContentWidth)
         
@@ -2696,7 +2696,7 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
         
         let bubbleReactions: ReactionsMessageAttribute
         if needReactions || forceReactionsOutside {
-            bubbleReactions = jerkgramVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message) ?? ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
+            bubbleReactions = jgrmVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message) ?? ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
         } else {
             bubbleReactions = ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
         }
@@ -6730,7 +6730,7 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                 } else if case .tap = gesture {
                     item.controllerInteraction.clickThroughMessage(self.view, location)
                 } else if case .doubleTap = gesture {
-                    let doubleTapEdits = (UserDefaults.standard.object(forKey: "jerkgram.Messages.DoubleTapEdit") as? Bool) ?? true
+                    let doubleTapEdits = (UserDefaults.standard.object(forKey: "jgrm.Messages.DoubleTapEdit") as? Bool) ?? true
                     if doubleTapEdits && !item.message.flags.contains(.Incoming) {
                         item.controllerInteraction.editMessageText(item.message.id)
                     } else if canAddMessageReactions(message: EngineMessage(item.message)) {

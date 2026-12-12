@@ -301,11 +301,11 @@ struct UpdateInterpreter {
                 self.applyReadChannelOutbox(updateReadChannelOutboxData)
             case let .updateChannel(updateChannelData):
                 self.applyChannel(updateChannelData)
-            // MARK: Jerkgram PROFILE_OBSERVER_USER_INVALIDATION_V1
+            // MARK: Jgrm PROFILE_OBSERVER_USER_INVALIDATION_V1
             case let .updateUser(updateUserData):
                 let observedPeerId = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(updateUserData.userId))
-                if jerkgramProfileObserverMightWatch(postbox: self.postbox, accountPeerId: accountPeerId, peerId: observedPeerId) {
-                    updatedState.jerkgramObserverInvalidate(observedPeerId)
+                if jgrmProfileObserverMightWatch(postbox: self.postbox, accountPeerId: accountPeerId, peerId: observedPeerId) {
+                    updatedState.jgrmObserverInvalidate(observedPeerId)
                 }
             case let .updateChat(updateChatData):
                 self.applyChat(updateChatData)

@@ -7,7 +7,7 @@ import SwiftSignalKit
 import TelegramCore
 
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -149,7 +149,7 @@ private func jerkgramResolvedApplicationGroupIdentifier(
 class ShareRootController: UIViewController {
     private var impl: ShareRootControllerImpl?
 
-    private func showJerkgramExtensionDiagnostic(_ message: String) {
+    private func showJgrmExtensionDiagnostic(_ message: String) {
         let label = UILabel()
         label.numberOfLines = 0
         label.textAlignment = .center
@@ -193,8 +193,8 @@ class ShareRootController: UIViewController {
             
             let languagesCategory = "ios"
             
-            let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+            let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "share",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -204,7 +204,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             
             let passcodeConfigured = (try? PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))) != nil
             let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "share",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -213,19 +213,19 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
 )
             
             guard let appGroupUrl = maybeAppGroupUrl, passcodeConfigured else {
-                self.showJerkgramExtensionDiagnostic(
-                    BuildConfig.jerkgramExtensionBoundarySummary(
+                self.showJgrmExtensionDiagnostic(
+                    BuildConfig.jgrmExtensionBoundarySummary(
                         process: "Share", stage: "container", path: nil
                     )
                 )
                 return
             }
-            let classification = BuildConfig.jerkgramExtensionContainerClassification(
+            let classification = BuildConfig.jgrmExtensionContainerClassification(
                 path: appGroupUrl.path
             )
             if classification != "shared" {
-                self.showJerkgramExtensionDiagnostic(
-                    BuildConfig.jerkgramExtensionBoundarySummary(
+                self.showJgrmExtensionDiagnostic(
+                    BuildConfig.jgrmExtensionBoundarySummary(
                         process: "Share", stage: "account", path: appGroupUrl.path
                     )
                 )
@@ -235,17 +235,17 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             let rootPath = appGroupUrl.path + "/telegram-data"
             
             guard let deviceSpecificEncryptionParameters = BuildConfig.deviceSpecificEncryptionParameters(rootPath, baseAppBundleId: baseAppBundleId) else {
-                self.showJerkgramExtensionDiagnostic("Account storage unavailable; existing data was not reset.")
+                self.showJgrmExtensionDiagnostic("Account storage unavailable; existing data was not reset.")
                 return
             }
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "share",
     stage: "root",
     appGroupIdentifier: appGroupName,
     sharedContainerPath: appGroupUrl.path,
     detail: "telegram-data root ready"
 )
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "share",
     stage: "encryption",
     appGroupIdentifier: appGroupName,
@@ -256,7 +256,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             
             let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
             
-            BuildConfig.jerkgramRecordExtensionDiagnostic(
+            BuildConfig.jgrmRecordExtensionDiagnostic(
                 process: "share",
                 stage: "account",
                 appGroupIdentifier: appGroupName,

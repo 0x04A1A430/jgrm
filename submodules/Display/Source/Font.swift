@@ -174,14 +174,14 @@ public struct Font {
     /// Cached like every other face; nil when no custom font is set or the family
     /// is unavailable, in which case the caller builds the system font.
     private static func customFont(size: CGFloat, weight: Weight, italic: Bool, monospacedNumbers: Bool) -> UIFont? {
-        guard let family = JerkgramAppFont.family else {
+        guard let family = JgrmAppFont.family else {
             return nil
         }
         let key = "custom_\(family)_\(size)_\(weight.key)_\(italic)_\(monospacedNumbers)"
         if let cachedFont = self.cache.get(key) {
             return cachedFont
         }
-        guard let font = JerkgramAppFont.resolvedFont(size: size, weight: weight, italic: italic, monospacedNumbers: monospacedNumbers) else {
+        guard let font = JgrmAppFont.resolvedFont(size: size, weight: weight, italic: italic, monospacedNumbers: monospacedNumbers) else {
             return nil
         }
         self.cache.set(font, key: key)
@@ -189,7 +189,7 @@ public struct Font {
     }
 
     public static func with(size: CGFloat, design: Design = .regular, weight: Weight = .regular, width: Width = .standard, traits: Traits = []) -> UIFont {
-        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)_\(JerkgramAppFont.family ?? "system")"
+        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)_\(JgrmAppFont.family ?? "system")"
         
         if let cachedFont = self.cache.get(key) {
             return cachedFont

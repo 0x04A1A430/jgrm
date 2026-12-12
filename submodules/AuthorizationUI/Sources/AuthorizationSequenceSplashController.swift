@@ -11,17 +11,17 @@ import SolidRoundedButtonNode
 import RMIntro
 import AuthorizationUtils
 
-private let ghostBaseSplashSafeLoginEnabledKey = "jerkgram.SafeLogin.GhostModeEnabled"
+private let ghostBaseSplashSafeLoginEnabledKey = "jgrm.SafeLogin.GhostModeEnabled"
 
 private let ghostBaseSplashGhostModeKeys: [String] = [
-    "jerkgram.GhostMode.ReadMessages",
-    "jerkgram.GhostMode.TypingActions",
-    "jerkgram.GhostMode.RecordingActions",
-    "jerkgram.GhostMode.UploadingActions",
-    "jerkgram.GhostMode.StickerActivity",
-    "jerkgram.GhostMode.GameActivity",
-    "jerkgram.GhostMode.EmojiActivity",
-    "jerkgram.GhostMode.Presence"
+    "jgrm.GhostMode.ReadMessages",
+    "jgrm.GhostMode.TypingActions",
+    "jgrm.GhostMode.RecordingActions",
+    "jgrm.GhostMode.UploadingActions",
+    "jgrm.GhostMode.StickerActivity",
+    "jgrm.GhostMode.GameActivity",
+    "jgrm.GhostMode.EmojiActivity",
+    "jgrm.GhostMode.Presence"
 ]
 
 private func ghostBaseSplashSafeLoginInitialEnabled() -> Bool {

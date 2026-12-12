@@ -204,7 +204,7 @@ private final class PeerInfoMembersContextImpl {
                             canAddMembers = true
                         }
                     }
-                    strongSelf.canAddMembers = canAddMembers && !jerkgramIsRetainedExcludedChat(peerViewMainPeer(view))
+                    strongSelf.canAddMembers = canAddMembers && !jgrmIsRetainedExcludedChat(peerViewMainPeer(view))
                     strongSelf.pushState()
                 }
                 
@@ -270,7 +270,7 @@ private final class PeerInfoMembersContextImpl {
                     if !group.hasBannedPermission(.banAddMembers) {
                         canAddMembers = true
                     }
-                    strongSelf.canAddMembers = canAddMembers && !jerkgramIsRetainedExcludedChat(peerViewMainPeer(view))
+                    strongSelf.canAddMembers = canAddMembers && !jgrmIsRetainedExcludedChat(peerViewMainPeer(view))
                 }
                 
                 strongSelf.members = membersSortedByPresence(unsortedMembers, accountPeerId: strongSelf.context.account.peerId)

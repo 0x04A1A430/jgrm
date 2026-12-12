@@ -633,8 +633,8 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                 }
             }
             
-            let jerkgramHideCameraCell = (UserDefaults.standard.object(forKey: "jerkgram.MediaPicker.HideCamera") as? Bool) ?? false
-            if jerkgramHideCameraCell {
+            let jgrmHideCameraCell = (UserDefaults.standard.object(forKey: "jgrm.MediaPicker.HideCamera") as? Bool) ?? false
+            if jgrmHideCameraCell {
                 self.gridHost.cameraHostView.isHidden = true
             } else {
                 self.gridHost.cameraHostView.addSubview(self.cameraWrapperView)

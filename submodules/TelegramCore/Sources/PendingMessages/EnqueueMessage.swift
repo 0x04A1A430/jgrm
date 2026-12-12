@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 import Postbox
-import JerkgramCore
+import JgrmCore
 internal import TelegramApi
 import SwiftSignalKit
 import Emoji
@@ -739,11 +739,11 @@ func forwardSourceId(transaction: Transaction, sourceMessage: Message) -> Messag
 // Deferred deleted-reply materialization. Composer/reply preview stay stock;
 // only the public enqueue boundary converts a locally retained deleted reply.
 private let ghostBaseDeletedPortableRepliesKey =
-    "jerkgram.Messages.DeletedPortableReplies"
+    "jgrm.Messages.DeletedPortableReplies"
 private let ghostBaseSaveDeletedKey =
-    "jerkgram.Messages.SaveDeleted"
+    "jgrm.Messages.SaveDeleted"
 private let ghostBasePreserveDeletedMediaKey =
-    "jerkgram.Messages.PreserveDeletedMedia"
+    "jgrm.Messages.PreserveDeletedMedia"
 
 private func ghostBaseDeletedBool(
     _ key: String,
@@ -756,8 +756,8 @@ private func ghostBaseDeletedBool(
 }
 
 private enum GhostBasePublicPeerNameStore {
-    private static let valuesKey = "jerkgram.PublicPeerNames.V11T"
-    private static let orderKey = "jerkgram.PublicPeerNamesOrder.V11T"
+    private static let valuesKey = "jgrm.PublicPeerNames.V11T"
+    private static let orderKey = "jgrm.PublicPeerNamesOrder.V11T"
     private static let maximumCount = 256
     private static let lock = NSLock()
     private static var values: [String: String]?
@@ -1041,16 +1041,16 @@ private enum GhostBaseDeletedMediaCache {
         messageId: MessageId,
         media: Media
     ) -> String? {
-        guard JerkgramCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox),
+        guard JgrmCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox),
               let spec = self.spec(media: media) else { return nil }
         // This route reconstructs deleted-reply media automatically. A
         // lookup must never turn ordinary completed cache data into a new
         // retained copy, especially after explicit clear or finite expiry.
         // Missing bytes use the existing portable reply text fallback.
         return self.withExclusiveAccess {
-            guard JerkgramCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox) else { return nil }
+            guard JgrmCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox) else { return nil }
             let retained = self.fileURL(mediaBox: mediaBox, messageId: messageId, spec: spec)
-            return JerkgramRetainedMediaReadLookup.existingPath(root: self.root(mediaBox: mediaBox), file: retained)
+            return JgrmRetainedMediaReadLookup.existingPath(root: self.root(mediaBox: mediaBox), file: retained)
         }
     }
 
@@ -1058,7 +1058,7 @@ private enum GhostBaseDeletedMediaCache {
         accountPeerId: Int64,
         mediaBox: MediaBox,
         message: Message,
-        captureTicket: JerkgramArchiveCaptureTicket? = nil,
+        captureTicket: JgrmArchiveCaptureTicket? = nil,
         supplementaryAuthorized: Bool = false
     ) {
         guard ghostBaseDeletedBool(
@@ -1076,7 +1076,7 @@ private enum GhostBaseDeletedMediaCache {
 
         self.queue.async {
             if let captureTicket {
-                guard JerkgramCaptureRecorder.mediaPreservationIsCurrent(captureTicket) else { return }
+                guard JgrmCaptureRecorder.mediaPreservationIsCurrent(captureTicket) else { return }
             } else {
                 guard supplementaryAuthorized else { return }
             }
@@ -1116,8 +1116,8 @@ private enum GhostBaseDeletedMediaCache {
             self.queue.async { self.cleanupIfNeeded(accountPeerId: accountPeerId, mediaBox: mediaBox, force: force) }
             return
         }
-        guard JerkgramCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox),
-              let policy = JerkgramRetentionRuntime.nativeMediaMaintenancePolicy(accountPeerId: accountPeerId) else { return }
+        guard JgrmCaptureRecorder.nativeMediaAccessAllowed(accountPeerId: accountPeerId, mediaOwner: mediaBox),
+              let policy = JgrmRetentionRuntime.nativeMediaMaintenancePolicy(accountPeerId: accountPeerId) else { return }
         let now = Date().timeIntervalSince1970
         let owner = mediaBox.basePath
         self.cleanupLock.lock()
@@ -1126,13 +1126,13 @@ private enum GhostBaseDeletedMediaCache {
             return
         }
         self.cleanupLock.unlock()
-        guard let lease = JerkgramLocalStorageOperations.begin(accountPeerId: accountPeerId) else {
+        guard let lease = JgrmLocalStorageOperations.begin(accountPeerId: accountPeerId) else {
             if force {
                 self.queue.asyncAfter(deadline: .now() + 1.0) { self.cleanupIfNeeded(accountPeerId: accountPeerId, mediaBox: mediaBox, force: true) }
             }
             return
         }
-        defer { JerkgramLocalStorageOperations.end(accountPeerId: accountPeerId, lease: lease) }
+        defer { JgrmLocalStorageOperations.end(accountPeerId: accountPeerId, lease: lease) }
         self.cleanupLock.lock()
         self.lastCleanupTimestamp[owner] = now
         self.cleanupLock.unlock()
@@ -1140,8 +1140,8 @@ private enum GhostBaseDeletedMediaCache {
             accountPolicy: policy.accountPolicy, now: now, removeFile: { url in
                 // Only a metadata unlink under the owner/policy locks, not
                 // the directory enumeration/sort or expensive I/O.
-                try JerkgramCaptureRecorder.withNativeMediaAccess(accountPeerId: accountPeerId, mediaOwner: mediaBox) {
-                    try JerkgramRetentionRuntime.publishNativeMediaMaintenance(policy) {
+                try JgrmCaptureRecorder.withNativeMediaAccess(accountPeerId: accountPeerId, mediaOwner: mediaBox) {
+                    try JgrmRetentionRuntime.publishNativeMediaMaintenance(policy) {
                         try FileManager.default.removeItem(at: url)
                     }
                 }
@@ -1173,16 +1173,16 @@ private enum GhostBaseDeletedMediaCache {
         return try body()
     }
 
-    static func cleanupManually(account: Account, configuration: JerkgramRetentionConfiguration) throws -> Int {
+    static func cleanupManually(account: Account, configuration: JgrmRetentionConfiguration) throws -> Int {
         let accountPeerId = account.peerId.toInt64()
         guard configuration.accountPeerId == accountPeerId else {
-            throw JerkgramCoreError.accountScopeMismatch(expected: accountPeerId, actual: configuration.accountPeerId)
+            throw JgrmCoreError.accountScopeMismatch(expected: accountPeerId, actual: configuration.accountPeerId)
         }
         // Preserve legacy custom days/bytes when the caller passes the current
         // stored configuration; a deliberately different snapshot is explicit.
-        let accountPolicy = configuration == JerkgramRetentionRuntime.configuration(accountPeerId: accountPeerId)
-            ? JerkgramRetentionRuntime.nativeMediaAccountPolicy(accountPeerId: accountPeerId)
-            : JerkgramNativeMediaRetentionPolicy(policy: configuration.accountPolicy)
+        let accountPolicy = configuration == JgrmRetentionRuntime.configuration(accountPeerId: accountPeerId)
+            ? JgrmRetentionRuntime.nativeMediaAccountPolicy(accountPeerId: accountPeerId)
+            : JgrmNativeMediaRetentionPolicy(policy: configuration.accountPolicy)
         return try self.withExclusiveAccess {
             try self.cleanupFiles(
                 mediaBox: account.postbox.mediaBox, configuration: configuration,
@@ -1192,7 +1192,7 @@ private enum GhostBaseDeletedMediaCache {
         }
     }
 
-    private static func cleanupFiles(mediaBox: MediaBox, configuration: JerkgramRetentionConfiguration, accountPolicy: JerkgramNativeMediaRetentionPolicy, now: TimeInterval,
+    private static func cleanupFiles(mediaBox: MediaBox, configuration: JgrmRetentionConfiguration, accountPolicy: JgrmNativeMediaRetentionPolicy, now: TimeInterval,
                                      removeFile: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }) throws -> Int {
         let root = self.root(mediaBox: mediaBox)
         let fm = FileManager.default
@@ -1210,7 +1210,7 @@ private enum GhostBaseDeletedMediaCache {
             return 0
         }
 
-        var files: [JerkgramNativeMediaFile] = []
+        var files: [JgrmNativeMediaFile] = []
         var urls: [String: URL] = [:]
         for case let url as URL in enumerator {
             guard let values = try? url.resourceValues(forKeys: [
@@ -1238,13 +1238,13 @@ private enum GhostBaseDeletedMediaCache {
             guard let size = values.fileSize, size >= 0, let modified = values.contentModificationDate else { continue }
             let milliseconds = modified.timeIntervalSince1970 * 1000.0
             guard milliseconds.isFinite, milliseconds >= 0, milliseconds < Double(Int64.max) else { continue }
-            files.append(JerkgramNativeMediaFile(
+            files.append(JgrmNativeMediaFile(
                 relativePath: relativePath, chatPeerId: chatPeerId,
                 bytes: Int64(size), modifiedAtMs: Int64(milliseconds)
             ))
             urls[relativePath] = url
         }
-        let paths = JerkgramNativeMediaRetentionEngine.cleanupPaths(
+        let paths = JgrmNativeMediaRetentionEngine.cleanupPaths(
             files: files, configuration: configuration, accountPolicy: accountPolicy,
             nowMs: Int64(now * 1000.0)
         )
@@ -1257,7 +1257,7 @@ private enum GhostBaseDeletedMediaCache {
                 removedCount += 1
             } catch {
                 if failure == nil { failure = error }
-                if let coreError = error as? JerkgramCoreError,
+                if let coreError = error as? JgrmCoreError,
                    coreError == .archiveOwnerUnavailable || coreError == .retentionPolicyChanged { break }
             }
         }
@@ -1271,14 +1271,14 @@ private enum GhostBaseDeletedMediaCache {
 
 /// Exact account-native media retention. All I/O runs on the existing
 /// media owner queue, never the main thread or a shared Postbox transaction.
-public func jerkgramRequestNativeMediaMaintenance(account: Account, force: Bool = true) {
-    guard account.jerkgramArchiveAccessAllowed() else { return }
+public func jgrmRequestNativeMediaMaintenance(account: Account, force: Bool = true) {
+    guard account.jgrmArchiveAccessAllowed() else { return }
     GhostBaseDeletedMediaCache.cleanupIfNeeded(accountPeerId: account.peerId.toInt64(), mediaBox: account.postbox.mediaBox, force: force)
 }
 
-func managedJerkgramNativeMediaRetention(account: Account) -> Signal<Never, NoError> {
+func managedJgrmNativeMediaRetention(account: Account) -> Signal<Never, NoError> {
     let poll = Signal<Never, NoError> { [weak account] subscriber in
-        if let account { jerkgramRequestNativeMediaMaintenance(account: account, force: false) }
+        if let account { jgrmRequestNativeMediaMaintenance(account: account, force: false) }
         subscriber.putCompletion()
         return EmptyDisposable
     }
@@ -1287,20 +1287,20 @@ func managedJerkgramNativeMediaRetention(account: Account) -> Signal<Never, NoEr
 
 /// Invoke from a background worker while holding the SettingsUI account operation lease.
 /// Keep Observer/store locks outside this boundary: Observer/store -> native queue only.
-public func jerkgramWithRetainedMediaExclusiveAccess<T>(_ body: () throws -> T) rethrows -> T {
+public func jgrmWithRetainedMediaExclusiveAccess<T>(_ body: () throws -> T) rethrows -> T {
     return try GhostBaseDeletedMediaCache.withExclusiveAccess(body)
 }
 
 /// Pause native preservation through an Observer transaction without moving its
 /// SQL work off the calling session queue. Background callers only; body must
 /// never invoke APIs dispatching to the paused native queue or nest this API.
-public func jerkgramWithRetainedMediaQueuePaused<T>(_ body: () throws -> T) rethrows -> T {
+public func jgrmWithRetainedMediaQueuePaused<T>(_ body: () throws -> T) rethrows -> T {
     return try GhostBaseDeletedMediaCache.withQueuePaused(body)
 }
 
 /// Manual retention cleanup bypasses the automatic five-minute throttle.
 /// Returns the number of removed native files; failures propagate to the caller.
-public func jerkgramCleanupPreservedNativeMedia(account: Account, configuration: JerkgramRetentionConfiguration) throws -> Int {
+public func jgrmCleanupPreservedNativeMedia(account: Account, configuration: JgrmRetentionConfiguration) throws -> Int {
     return try GhostBaseDeletedMediaCache.cleanupManually(account: account, configuration: configuration)
 }
 
@@ -1308,7 +1308,7 @@ func ghostBaseScheduleDeletedMediaPreservation(
     accountPeerId: Int64,
     mediaBox: MediaBox,
     message: Message,
-    captureTicket: JerkgramArchiveCaptureTicket? = nil,
+    captureTicket: JgrmArchiveCaptureTicket? = nil,
     supplementaryAuthorized: Bool = false
 ) {
     GhostBaseDeletedMediaCache.preserve(
@@ -1347,7 +1347,7 @@ private struct GhostBaseDeletedQuoteBody {
 }
 
 private func ghostBaseDeletedMediaLabel(_ message: Message, languageCode: String) -> String? {
-    func label(_ key: JerkgramDeletedReplyLabel) -> String {
+    func label(_ key: JgrmDeletedReplyLabel) -> String {
         return key.text(languageCode: languageCode)
     }
     if message.groupingKey != nil && !message.media.isEmpty {
@@ -1409,7 +1409,7 @@ private func ghostBaseQuoteBody(
                 break
             }
         }
-        let emoji = JerkgramDeletedReplyLabel.sticker.text(languageCode: languageCode) + (association.isEmpty ? "" : " " + association)
+        let emoji = JgrmDeletedReplyLabel.sticker.text(languageCode: languageCode) + (association.isEmpty ? "" : " " + association)
         return GhostBaseDeletedQuoteBody(text: emoji + (sourceText.isEmpty ? "" : "\n" + sourceText), originalTextOffset: sourceText.isEmpty ? nil : (emoji as NSString).length + 1, entities: [])
     }
     let interactiveSnapshot = source.media.first is TelegramMediaPoll || source.media.first is TelegramMediaTodo
@@ -1418,7 +1418,7 @@ private func ghostBaseQuoteBody(
         return GhostBaseDeletedQuoteBody(text: sourceText, originalTextOffset: sourceText.isEmpty ? nil : 0, entities: [])
     }
 
-    var body = JerkgramDeletedReplyText()
+    var body = JgrmDeletedReplyText()
     var entities: [MessageTextEntity] = []
     func append(_ text: String, _ sourceEntities: [MessageTextEntity] = [], prefix: String = "") {
         guard let offset = body.append(text, prefix: prefix) else { return }
@@ -1429,7 +1429,7 @@ private func ghostBaseQuoteBody(
         }
         entities.append(contentsOf: ghostBaseShiftEntities(validEntities, by: offset))
     }
-    func label(_ key: JerkgramDeletedReplyLabel) {
+    func label(_ key: JgrmDeletedReplyLabel) {
         append(key.text(languageCode: languageCode))
     }
 
@@ -1439,14 +1439,14 @@ private func ghostBaseQuoteBody(
         if recoveredMedia {
             label(poll.isClosed ? .pollClosed : .pollOpen)
             if let total = poll.results.totalVoters {
-                append("\(JerkgramDeletedReplyLabel.votes.text(languageCode: languageCode)): \(total)")
+                append("\(JgrmDeletedReplyLabel.votes.text(languageCode: languageCode)): \(total)")
             }
         }
         for option in poll.options {
             append(option.text, option.entities, prefix: "• ")
             if recoveredMedia, let voter = poll.results.voters?.first(where: { $0.opaqueIdentifier == option.opaqueIdentifier }) {
                 if let count = voter.count {
-                    append("\(JerkgramDeletedReplyLabel.votes.text(languageCode: languageCode)): \(count)")
+                    append("\(JgrmDeletedReplyLabel.votes.text(languageCode: languageCode)): \(count)")
                 }
                 if voter.selected { label(.selected) }
             }
@@ -1484,14 +1484,14 @@ private func ghostBaseQuoteBody(
         case let .todoCompletions(completed, incompleted):
             let reply = source.attributes.first(where: { $0 is ReplyMessageAttribute }) as? ReplyMessageAttribute
             let originalTodo = reply.flatMap { source.associatedMessages[$0.messageId]?.media.first as? TelegramMediaTodo }
-            for (ids, key, prefix) in [(completed, JerkgramDeletedReplyLabel.tasksCompleted, "☑ "), (incompleted, .tasksIncomplete, "- ")] where !ids.isEmpty {
+            for (ids, key, prefix) in [(completed, JgrmDeletedReplyLabel.tasksCompleted, "☑ "), (incompleted, .tasksIncomplete, "- ")] where !ids.isEmpty {
                 if let originalTodo {
                     label(key)
                     for id in ids {
                         if let item = originalTodo.items.first(where: { $0.id == id }) {
                             append(item.text, item.entities, prefix: prefix)
                         } else {
-                            append("\(JerkgramDeletedReplyLabel.task.text(languageCode: languageCode)) #\(id)", prefix: prefix)
+                            append("\(JgrmDeletedReplyLabel.task.text(languageCode: languageCode)) #\(id)", prefix: prefix)
                         }
                     }
                 } else {
@@ -1501,7 +1501,7 @@ private func ghostBaseQuoteBody(
             }
             if completed.isEmpty && incompleted.isEmpty { label(.todo) }
         default:
-            append(ghostBaseDeletedMediaLabel(source, languageCode: languageCode) ?? JerkgramDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
+            append(ghostBaseDeletedMediaLabel(source, languageCode: languageCode) ?? JgrmDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
         }
     } else if let contact = source.media.first as? TelegramMediaContact {
         label(.contact)
@@ -1517,21 +1517,21 @@ private func ghostBaseQuoteBody(
     } else if let dice = source.media.first as? TelegramMediaDice {
         append(dice.emoji)
         if let value = dice.value {
-            append("\(JerkgramDeletedReplyLabel.dice.text(languageCode: languageCode)): \(value)")
+            append("\(JgrmDeletedReplyLabel.dice.text(languageCode: languageCode)): \(value)")
         }
     } else if let invoice = source.media.first as? TelegramMediaInvoice {
         label(.invoice)
         append(invoice.title)
         append(invoice.description)
     } else {
-        append(ghostBaseDeletedMediaLabel(source, languageCode: languageCode) ?? JerkgramDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
+        append(ghostBaseDeletedMediaLabel(source, languageCode: languageCode) ?? JgrmDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
         if let file = source.media.first as? TelegramMediaFile {
             append(file.fileName ?? "")
         }
     }
     let originalTextOffset = body.append(sourceText)
     if body.text.isEmpty {
-        _ = body.append(JerkgramDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
+        _ = body.append(JgrmDeletedReplyLabel.deletedMessage.text(languageCode: languageCode))
     }
     return GhostBaseDeletedQuoteBody(text: body.text, originalTextOffset: originalTextOffset, entities: entities)
 }
@@ -1638,7 +1638,7 @@ private func ghostBaseBuildPortableDeletedReply(
 
     let hasMedia = userMediaReference != nil || effectiveRecoveredMedia != nil
     let limit = Int(hasMedia ? limits.maxCaptionLength : limits.maxMessageLength)
-    let fittedQuote = JerkgramDeletedReplyText.fittedQuote(quoteText, reply: userText, limit: limit, languageCode: languageCode)
+    let fittedQuote = JgrmDeletedReplyText.fittedQuote(quoteText, reply: userText, limit: limit, languageCode: languageCode)
     quoteText = fittedQuote.text
     let separator = userText.isEmpty || quoteText.isEmpty ? "" : "\n\n"
     let finalText = quoteText + separator + userText
@@ -1876,13 +1876,13 @@ private func ghostBaseReconstructedMedia(
     // let the existing deleted-media reconstruction path rebuild it.
     // The textual Sticker label remains only as the missing-media fallback.
 
-    guard account.jerkgramArchiveAccessAllowed(),
+    guard account.jgrmArchiveAccessAllowed(),
           let path = GhostBaseDeletedMediaCache.resolvePath(
         accountPeerId: account.peerId.toInt64(),
         mediaBox: account.postbox.mediaBox,
         messageId: source.id,
         media: media
-    ), account.jerkgramArchiveAccessAllowed() else {
+    ), account.jgrmArchiveAccessAllowed() else {
         return nil
     }
 
@@ -2112,7 +2112,7 @@ private func ghostBaseResolveDeletedReplies(
         guard plans.contains(where: { $0.source != nil }) else {
             return .single(messages)
         }
-        return account.jerkgramDeletedReplyLanguageCode()
+        return account.jgrmDeletedReplyLanguageCode()
         |> mapToSignal { languageCode -> Signal<[EnqueueMessage], NoError> in
         return Signal { subscriber in
             DispatchQueue.global(qos: .utility).async {
@@ -2218,13 +2218,13 @@ private func ghostBaseResolveDeletedReplies(
                     // A recovered sticker must stay inside the quoted source context;
                     // attaching it as outgoing media sends a second sticker message.
                     // Preserve the established photo/video/GIF/audio/document and album paths.
-                    let jerkgramStickerReply = source.media.contains { media in
+                    let jgrmStickerReply = source.media.contains { media in
                         guard let file = media as? TelegramMediaFile else {
                             return false
                         }
                         return file.isSticker
                     }
-                    let recovered = jerkgramStickerReply ? nil : recoveredGroup.first
+                    let recovered = jgrmStickerReply ? nil : recoveredGroup.first
 
                     var candidate =
                         ghostBaseBuildPortableDeletedReply(
@@ -2410,14 +2410,14 @@ private func ghostBaseProtectedForwardEnabled(enabled: Bool, chatForward: Bool, 
 
 private func ghostBaseProtectedForwardText(title: String, link: String?, mentionPeerId: PeerId?, body: String, bodyEntities: [MessageTextEntity], hideNames: Bool, limit: Int, languageCode: String) -> (text: String, entities: [MessageTextEntity]) {
     if hideNames {
-        let fitted = JerkgramDeletedReplyText.fittedQuote(body, reply: "", limit: limit, languageCode: languageCode)
+        let fitted = JgrmDeletedReplyText.fittedQuote(body, reply: "", limit: limit, languageCode: languageCode)
         let entities = messageTextEntitiesInRange(entities: bodyEntities, range: NSRange(location: 0, length: fitted.retainedLength), onlyQuoteable: false)
         return (fitted.text, entities)
     }
     let header = title
     let separator = header.isEmpty || body.isEmpty ? "" : "\n"
     let prefix = header + separator
-    let fitted = JerkgramDeletedReplyText.fittedQuote(prefix + body, reply: "", limit: limit, languageCode: languageCode)
+    let fitted = JgrmDeletedReplyText.fittedQuote(prefix + body, reply: "", limit: limit, languageCode: languageCode)
     var entities = ghostBaseShiftEntities(bodyEntities, by: (prefix as NSString).length)
     let titleLength = (header as NSString).length
     if titleLength > 0 {
@@ -2546,7 +2546,7 @@ private func ghostBaseProtectedLocalMedia(account: Account, source: Message, can
 }
 
 private func ghostBaseResolveProtectedForwards(account: Account, peerId: PeerId, messages: [EnqueueMessage]) -> Signal<[EnqueueMessage]?, NoError> {
-    let chatForward = JerkgramProtectedContentPolicy.isEnabled(.chatForward)
+    let chatForward = JgrmProtectedContentPolicy.isEnabled(.chatForward)
     guard (peerId.namespace == Namespaces.Peer.CloudUser || peerId.namespace == Namespaces.Peer.CloudGroup || peerId.namespace == Namespaces.Peer.CloudChannel),
         messages.contains(where: { if case .forward = $0 { return true }; return false }) else { return .single(messages) }
     return account.postbox.transaction { transaction -> [(EnqueueMessage, Message?, Int64?, UserLimitsConfiguration, Bool, Bool, Peer?)] in
@@ -2573,28 +2573,28 @@ private func ghostBaseResolveProtectedForwards(account: Account, peerId: PeerId,
             let sourceChannel = actualPeer as? TelegramChannel
             let channelRestricted = sourceChannel.map { $0.flags.contains(.isScam) || $0.flags.contains(.isFake) } ?? false
             let hideNames = attributes.compactMap { $0 as? ForwardOptionsMessageAttribute }.last?.hideNames == true
-            let mayUseProtectedCopy = JerkgramProtectedContentPolicy.isOrdinaryMessage(source) && (!hideNames || !channelRestricted)
+            let mayUseProtectedCopy = JgrmProtectedContentPolicy.isOrdinaryMessage(source) && (!hideNames || !channelRestricted)
             let protected = mayUseProtectedCopy && ghostBaseProtectedForwardEnabled(enabled: chatForward, chatForward: true,
                 messageProtected: source.isCopyProtected(), peerProtected: actualPeer?.isCopyProtectionEnabled == true,
                 dmProtected: dmProtected, myDmProtected: false, channelRestricted: channelRestricted)
             // Forwarding OUT of retained history uses the existing portable copy transport.
             // Keep the source kicked/removed and send a new message to the chosen target.
             let hasCopyRestriction = source.isCopyProtected() || actualPeer?.isCopyProtectionEnabled == true || dmProtected || channelRestricted
-            let retainedCopy = id.peerId != peerId && jerkgramIsRetainedExcludedChat(actualPeer) && !hasCopyRestriction
+            let retainedCopy = id.peerId != peerId && jgrmIsRetainedExcludedChat(actualPeer) && !hasCopyRestriction
             guard protected || retainedCopy else { return (outgoing, nil, nil, limits, polls, todos, nil) }
             return (outgoing, source, forwardGroupingKey(grouping: grouping, sourceGroupingKey: source.groupingKey, generatedKeys: &groupingKeys), limits, polls, todos, actualPeer)
         }
     }
     |> mapToSignal { plans -> Signal<[EnqueueMessage]?, NoError> in
         guard plans.contains(where: { $0.1 != nil }) else { return .single(messages) }
-        return account.jerkgramDeletedReplyLanguageCode()
+        return account.jgrmDeletedReplyLanguageCode()
         |> mapToSignal { languageCode in
             let signals: [Signal<EnqueueMessage?, NoError>] = plans.map { outgoing, source, grouping, limits, polls, todos, sourcePeer in
                 guard let source else { return .single(outgoing) }
                 if source.media.isEmpty {
                     return .single(ghostBaseBuildProtectedForward(outgoing: outgoing, source: source, mediaReference: nil, groupingKey: grouping, limits: limits, languageCode: languageCode, sourcePeer: sourcePeer))
                 }
-                return ghostBaseProtectedLocalMedia(account: account, source: source, canSendPolls: polls, canSendTodos: todos, localOnly: jerkgramIsRetainedExcludedChat(sourcePeer))
+                return ghostBaseProtectedLocalMedia(account: account, source: source, canSendPolls: polls, canSendTodos: todos, localOnly: jgrmIsRetainedExcludedChat(sourcePeer))
                 |> map { media -> EnqueueMessage? in
                     guard media != nil || ghostBaseProtectedForwardAllowsTextFallback(source.media.first) else { return nil }
                     return ghostBaseBuildProtectedForward(outgoing: outgoing, source: source, mediaReference: media, groupingKey: grouping, limits: limits, languageCode: languageCode, sourcePeer: sourcePeer)
@@ -2616,10 +2616,10 @@ public func enqueueMessages(
     return ghostBaseResolveProtectedForwards(account: account, peerId: peerId, messages: messages)
     |> mapToSignal { protectedMessages -> Signal<[MessageId?], NoError> in
         guard let protectedMessages else {
-            return account.jerkgramDeletedReplyLanguageCode()
+            return account.jgrmDeletedReplyLanguageCode()
             |> take(1)
             |> map { languageCode in
-                account.stateManager.jerkgramDisplayPortableCopyFailure(text: ghostBaseProtectedCopyFailureText(languageCode: languageCode))
+                account.stateManager.jgrmDisplayPortableCopyFailure(text: ghostBaseProtectedCopyFailureText(languageCode: languageCode))
                 return Array<MessageId?>(repeating: nil, count: messages.count)
             }
         }
@@ -2692,7 +2692,7 @@ public func resendMessages(account: Account, messageIds: [MessageId]) -> Signal<
 
 func enqueueMessages(transaction: Transaction, account: Account, peerId: PeerId, messages: [(Bool, EnqueueMessage)], disableAutoremove: Bool = false, transformGroupingKeysWithPeerId: Bool = false) -> [MessageId?] {
     // All callers, including share/forward pickers, must respect the retained target boundary.
-    if jerkgramIsRetainedExcludedChat(transaction.getPeer(peerId)) {
+    if jgrmIsRetainedExcludedChat(transaction.getPeer(peerId)) {
         return Array<MessageId?>(repeating: nil, count: messages.count)
     }
     /**

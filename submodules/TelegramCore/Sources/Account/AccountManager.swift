@@ -1,5 +1,5 @@
 import Foundation
-import JerkgramCore
+import JgrmCore
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
@@ -273,7 +273,7 @@ public func performAppGroupUpgrades(appGroupPath: String, rootPath: String) {
         let root = URL(fileURLWithPath: rootPath, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true, attributes: nil)
         // Preserve Telegram's existing native database/cache backup boundary.
-        // Jerkgram's portable archives are the supported independent transfer,
+        // Jgrm's portable archives are the supported independent transfer,
         // and its app-sandbox durable owners have their own backup policy.
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
@@ -359,7 +359,7 @@ public func currentAccount(allocateIfNotExists: Bool, networkArguments: NetworkI
 public func logoutFromAccount(id: AccountRecordId, accountManager: AccountManager<TelegramAccountManagerTypes>, alreadyLoggedOutRemotely: Bool) -> Signal<Void, NoError> {
     Logger.shared.log("AccountManager", "logoutFromAccount \(id)")
     return Signal { subscriber in
-        JerkgramCaptureRecorder.retireAccount(namespace: accountManager, recordId: id.int64)
+        JgrmCaptureRecorder.retireAccount(namespace: accountManager, recordId: id.int64)
         BotBridgeDiagnosticRegistry.shared.notify(namespace: accountManager, record: id.int64, kind: alreadyLoggedOutRemotely ? .remoteLogout : .localLogout)
         return (accountManager.transaction { transaction -> Void in
         transaction.updateRecord(id, { current in

@@ -1051,7 +1051,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                 }
                 
 
-                let ghostBaseProtectedChatForward = JerkgramProtectedContentPolicy.allows(.chatForward, for: item.message)
+                let ghostBaseProtectedChatForward = JgrmProtectedContentPolicy.allows(.chatForward, for: item.message)
 
                 if (item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected()) && !ghostBaseProtectedChatForward {
                     if hasCommentButton(item: item) {
@@ -1502,7 +1502,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
             if shouldDisplayInlineDateReactions(message: EngineMessage(item.message), isPremium: item.associatedData.isPremium, forceInline: item.associatedData.forceInlineReactions) {
                 reactions = ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
             } else {
-                reactions = jerkgramVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message) ?? ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
+                reactions = jgrmVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message) ?? ReactionsMessageAttribute(canViewList: false, isTags: false, reactions: [], recentPeers: [], topPeers: [])
             }
             var reactionButtonsFinalize: ((CGFloat) -> (CGSize, (_ animation: ListViewItemUpdateAnimation) -> ChatMessageReactionButtonsNode))?
             if !reactions.reactions.isEmpty {

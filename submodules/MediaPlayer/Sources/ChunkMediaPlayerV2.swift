@@ -354,8 +354,8 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
     
     deinit {
         if self.ghostBaseHadSecondaryOutput {
-            JerkgramPerformanceDiagnostics.shared.record("player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
-            Logger.shared.log("JerkgramProfilePerf", "player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
+            JgrmPerformanceDiagnostics.shared.record("player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
+            Logger.shared.log("JgrmProfilePerf", "player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
         }
         self.partsStateDisposable?.dispose()
         self.updateTimer?.invalidate()
@@ -396,8 +396,8 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
                     self.ghostBaseDetachedPlayingTicks += 1
                     if self.ghostBaseDetachedPlayingTicks == 60 && !self.ghostBaseDidLogDetached {
                         self.ghostBaseDidLogDetached = true
-                        JerkgramPerformanceDiagnostics.shared.record("detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls); correlate profile visibility")
-                        Logger.shared.log("JerkgramProfilePerf", "detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) ticks=60 play=\(self.ghostBasePlayCalls) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)); correlate profile visibility before diagnosing leak")
+                        JgrmPerformanceDiagnostics.shared.record("detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls); correlate profile visibility")
+                        Logger.shared.log("JgrmProfilePerf", "detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) ticks=60 play=\(self.ghostBasePlayCalls) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)); correlate profile visibility before diagnosing leak")
                     }
                 } else {
                     self.ghostBaseDetachedPlayingTicks = 0
@@ -416,8 +416,8 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
             if self.ghostBaseHadSecondaryOutput {
                 let elapsed = (ProcessInfo.processInfo.systemUptime - started) * 1000.0
                 let identities = layers.map { String(describing: ObjectIdentifier($0)) }.joined(separator: ",")
-                JerkgramPerformanceDiagnostics.shared.record("secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
-                Logger.shared.log("JerkgramProfilePerf", "secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
+                JgrmPerformanceDiagnostics.shared.record("secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
+                Logger.shared.log("JgrmProfilePerf", "secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
             }
         }
 
@@ -452,8 +452,8 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
 
     // and let normal seek/reset paths flush renderers only when required.
     private func updateInternalState() {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.mediaState)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.mediaState)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         let started = self.ghostBaseHadSecondaryOutput ? ProcessInfo.processInfo.systemUptime : nil
         defer {
             self.updateTimerState()

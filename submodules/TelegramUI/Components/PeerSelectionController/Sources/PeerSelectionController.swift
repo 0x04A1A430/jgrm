@@ -16,7 +16,7 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
     
     private var presentationData: PresentationData
     // Retain the unprojected owner feed so OFF restores the exact original theme.
-    private var jerkgramBasePresentationData: PresentationData
+    private var jgrmBasePresentationData: PresentationData
     private var presentationDataDisposable: Disposable?
     
     private var customTitle: String?
@@ -112,7 +112,7 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
         self.hasContactSelector = params.hasContactSelector
         self.hasGlobalSearch = params.hasGlobalSearch
         let initialPresentationData = params.updatedPresentationData?.initial ?? params.context.sharedContext.currentPresentationData.with { $0 }
-        self.jerkgramBasePresentationData = initialPresentationData
+        self.jgrmBasePresentationData = initialPresentationData
         self.presentationData = initialPresentationData
         self.attemptSelection = params.attemptSelection
         self.createNewGroup = params.createNewGroup
@@ -188,8 +188,8 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
         self.presentationDataDisposable = ((params.updatedPresentationData?.signal ?? self.context.sharedContext.presentationData)
         |> deliverOnMainQueue).start(next: { [weak self] presentationData in
             if let strongSelf = self {
-                strongSelf.jerkgramBasePresentationData = presentationData
-                let presentationData = presentationData.withUpdated(theme: presentationData.theme.jerkgramSettingsSurfaceTheme(enabled: strongSelf.jerkgramSettingsSurfaceActive))
+                strongSelf.jgrmBasePresentationData = presentationData
+                let presentationData = presentationData.withUpdated(theme: presentationData.theme.jgrmSettingsSurfaceTheme(enabled: strongSelf.jgrmSettingsSurfaceActive))
                 let previousTheme = strongSelf.presentationData.theme
                 let previousStrings = strongSelf.presentationData.strings
                 
@@ -274,10 +274,10 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
     
     // Reuse Display.ViewController's existing scoped revision/visibility reconciliation.
     // No picker observer, backdrop renderer or process-wide theme override is added.
-    override public func jerkgramSettingsVisualStateUpdated() {
-        super.jerkgramSettingsVisualStateUpdated()
-        let base = self.jerkgramBasePresentationData
-        self.presentationData = base.withUpdated(theme: base.theme.jerkgramSettingsSurfaceTheme(enabled: self.jerkgramSettingsSurfaceActive))
+    override public func jgrmSettingsVisualStateUpdated() {
+        super.jgrmSettingsVisualStateUpdated()
+        let base = self.jgrmBasePresentationData
+        self.presentationData = base.withUpdated(theme: base.theme.jgrmSettingsSurfaceTheme(enabled: self.jgrmSettingsSurfaceActive))
         if self.isNodeLoaded { self.updateThemeAndStrings() }
     }
 
@@ -573,16 +573,16 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
             let isPremium = peerView.peers[peerView.peerId]?.isPremium
             
             // A folder with a code set stays out of this picker: it has no gate to ask for the code (the chat list's
-            // `JerkgramFolderLockFlow`), so its chats must not be reachable from here until the folder is unlocked.
+            // `JgrmFolderLockFlow`), so its chats must not be reachable from here until the folder is unlocked.
             let accountPeerId = strongSelf.context.account.peerId
             let visibleFilterItems: [(ChatListFilter, Int, Bool)] = countAndFilterItems.1.filter { item in
                 if case let .filter(id, _, _, _) = item.0 {
-                    return !JerkgramFolderLock.isLocked(filterId: id, accountPeerId: accountPeerId)
+                    return !JgrmFolderLock.isLocked(filterId: id, accountPeerId: accountPeerId)
                 }
                 return true
             }
             
-            let (items, filtersLimit) = jerkgramChatFolderTabs(visibleFilterItems, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
+            let (items, filtersLimit) = jgrmChatFolderTabs(visibleFilterItems, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
             var filterItems: [ChatListFilterTabEntry] = []
             
             for (filter, unreadCount, hasUnmutedUnread) in items {

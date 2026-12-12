@@ -130,7 +130,7 @@ func managedSynchronizeConsumeMessageContentOperations(postbox: Postbox, network
 }
 
 private func synchronizeConsumeMessageContents(transaction: Transaction, network: Network, stateManager: AccountStateManager, peerId: PeerId, operation: SynchronizeConsumeMessageContentsOperation, once: SyncCoreOutboxAttempt? = nil) -> Signal<Void, NoError> {
-    let ghostBaseReadGhostExtras = JerkgramGhostModePolicy.shared.shouldSuppress(accountPeerId: stateManager.accountPeerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages)
+    let ghostBaseReadGhostExtras = JgrmGhostModePolicy.shared.shouldSuppress(accountPeerId: stateManager.accountPeerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages)
     if ghostBaseReadGhostExtras && peerId.namespace != Namespaces.Peer.SecretChat {
         return .complete()
     }

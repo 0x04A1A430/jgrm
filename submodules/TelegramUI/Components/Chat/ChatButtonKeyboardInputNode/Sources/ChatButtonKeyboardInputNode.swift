@@ -21,7 +21,7 @@ private final class ChatButtonKeyboardInputButtonNode: HighlightTrackingButtonNo
         
     private let backgroundContainerNode: ASDisplayNode
     private let backgroundView: UIImageView
-    /// The Liquid Glass surface under the tint. Nil while `JerkgramPlainGlassPolicy` asks for the plain look.
+    /// The Liquid Glass surface under the tint. Nil while `JgrmPlainGlassPolicy` asks for the plain look.
     private var glassView: GlassBackgroundView?
     private var icon: ComponentView<Empty>?
     
@@ -131,8 +131,8 @@ private final class ChatButtonKeyboardInputButtonNode: HighlightTrackingButtonNo
         }
         
         // Glass under the tint: the tint keeps the variant colour, the glass gives the surface.
-        // Plain mode (JerkgramPlainGlassPolicy) keeps the old opaque-looking fill only.
-        if !JerkgramPlainGlassPolicy.isEnabled {
+        // Plain mode (JgrmPlainGlassPolicy) keeps the old opaque-looking fill only.
+        if !JgrmPlainGlassPolicy.isEnabled {
             let glassView: GlassBackgroundView
             if let current = self.glassView {
                 glassView = current

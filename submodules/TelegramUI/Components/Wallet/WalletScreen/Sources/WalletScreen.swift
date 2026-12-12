@@ -979,7 +979,7 @@ private final class WalletScreenComponent: Component {
             self.transferMotionObserver = NotificationCenter.default.addObserver(forName: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
                 self?.updatePendingTransferAnimations()
             }
-            for name in [JerkgramLocalGramBalance.changed, Notification.Name("JerkgramSettingsDidImport")] {
+            for name in [JgrmLocalGramBalance.changed, Notification.Name("JgrmSettingsDidImport")] {
                 self.localGramObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
                     self?.refreshLocalGramBalance(notification: notification)
                 })
@@ -1986,7 +1986,7 @@ private final class WalletScreenComponent: Component {
                 guard let changedAccountPeerId = notification.userInfo?["accountPeerId"] as? NSNumber,
                     changedAccountPeerId.int64Value == accountPeerId else { return }
             }
-            self.localGramVisualBalance = JerkgramLocalGramBalance.visualBalance(accountPeerId: accountPeerId)
+            self.localGramVisualBalance = JgrmLocalGramBalance.visualBalance(accountPeerId: accountPeerId)
             if notification != nil {
                 self.componentState?.updated(transition: .immediate)
             }
@@ -3935,7 +3935,7 @@ private final class WalletScreenComponent: Component {
                 self.selectedSection = .transactions
             }
             let hasEmptyTransactions = self.selectedSection == .transactions && transactions.isEmpty
-            let hasEmptyTransactionsSurface = hasEmptyTransactions && (environment.controller()?.jerkgramSettingsSurfaceActive ?? false)
+            let hasEmptyTransactionsSurface = hasEmptyTransactions && (environment.controller()?.jgrmSettingsSurfaceActive ?? false)
             if !hasEmptyTransactionsSurface {
                 self.emptyTransactionsSurfaceView.removeFromSuperview()
             }

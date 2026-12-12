@@ -999,13 +999,13 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
 
         // Use current Saved IDs. Album context and an active batch retain every
         // selected ID; never substitute an original forward or minimum album ID.
-        if JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: context.account.peerId.toInt64()), chatPresentationInterfaceState.chatLocation.peerId == context.account.peerId,
+        if JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: context.account.peerId.toInt64()), chatPresentationInterfaceState.chatLocation.peerId == context.account.peerId,
             chatPresentationInterfaceState.subject != .scheduledMessages {
             let localTagIds = chatPresentationInterfaceState.interfaceState.selectionState.map { Array($0.selectedIds) }
                 ?? (selectAll ? messages.map { $0.id } : [message.id])
-            actions.append(.action(ContextMenuActionItem(text: JerkgramSavedTagsStrings(chatPresentationInterfaceState.strings).title, icon: { _ in nil }, action: { controller, _ in
+            actions.append(.action(ContextMenuActionItem(text: JgrmSavedTagsStrings(chatPresentationInterfaceState.strings).title, icon: { _ in nil }, action: { controller, _ in
                 controller?.dismiss(completion: {
-                    jerkgramPresentSavedTagsController(context: context, selectedMessageIds: localTagIds)
+                    jgrmPresentSavedTagsController(context: context, selectedMessageIds: localTagIds)
                 })
             })))
         }
@@ -1278,25 +1278,25 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             })))
         }
         
-        let ghostBaseShowEditHistory = ((JerkgramHotSettings.object(forKey: "jerkgram.Messages.ShowEditHistory") as? Bool) ?? true)
+        let ghostBaseShowEditHistory = ((JgrmHotSettings.object(forKey: "jgrm.Messages.ShowEditHistory") as? Bool) ?? true)
         let ghostBaseEditHistoryVersions = ghostBaseLoadEditHistoryVersions(message: messages[0])
 
         if ghostBaseShowEditHistory && !ghostBaseEditHistoryVersions.isEmpty {
-            actions.append(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.jerkgram.messageHistory, icon: { theme in
+            actions.append(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.jgrm.messageHistory, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Copy"), color: theme.actionSheet.primaryTextColor)
             }, action: { _, f in
                 let contents = GhostBaseEditHistoryChatContents(baseMessage: messages[0], versions: ghostBaseEditHistoryVersions)
                 let controller = context.sharedContext.makeChatController(context: context, chatLocation: .customChatContents, subject: .customChatContents(contents: contents), botStart: nil, mode: .standard(.previewing), params: nil)
-                controller.title = chatPresentationInterfaceState.strings.jerkgram.messageHistory
+                controller.title = chatPresentationInterfaceState.strings.jgrm.messageHistory
                 controllerInteraction.navigationController()?.pushViewController(controller)
                 f(.default)
             })))
         }
 
-        // for focused single-message actions, with the canonical jerkgram.*
+        // for focused single-message actions, with the canonical jgrm.*
         // key retained only as migration/default fallback.
-        let legacyForwardWithoutAuthorKey = "jerkgram.Messages.ForwardWithoutAuthor"
-        let scopedForwardWithoutAuthorKey = "jerkgram.account.\(context.account.peerId.toInt64()).setting.\(legacyForwardWithoutAuthorKey)"
+        let legacyForwardWithoutAuthorKey = "jgrm.Messages.ForwardWithoutAuthor"
+        let scopedForwardWithoutAuthorKey = "jgrm.account.\(context.account.peerId.toInt64()).setting.\(legacyForwardWithoutAuthorKey)"
         let defaults = UserDefaults.standard
         let ghostBaseForwardWithoutAuthor = (
             defaults.object(forKey: scopedForwardWithoutAuthorKey) as? Bool
@@ -1307,12 +1307,12 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         // Long-pressing one album item must validate that one item. Validating
         // the whole visual message group hid this action when an unrelated
         // neighbour was expired or unsupported.
-        let jerkgramForwardWithoutAuthorTargets = selectAll ? messages : [message]
+        let jgrmForwardWithoutAuthorTargets = selectAll ? messages : [message]
         let protectedContext = chatPresentationInterfaceState.copyProtectionEnabled || chatPresentationInterfaceState.myCopyProtectionEnabled
-            || jerkgramForwardWithoutAuthorTargets.contains(where: { $0.isCopyProtected() })
+            || jgrmForwardWithoutAuthorTargets.contains(where: { $0.isCopyProtected() })
         let canForwardWithoutAuthor = protectedContext
             ? data.messageActions.options.contains(.forwardWithoutAuthor)
-            : jerkgramForwardWithoutAuthorTargets.allSatisfy({ message in
+            : jgrmForwardWithoutAuthorTargets.allSatisfy({ message in
                message.id.peerId.namespace != Namespaces.Peer.SecretChat
                && !message.isCopyProtected()
                && !message.containsSecretMedia
@@ -1325,7 +1325,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
            })
         if ghostBaseForwardWithoutAuthor && canForwardWithoutAuthor {
             actions.append(.action(ContextMenuActionItem(
-                text: chatPresentationInterfaceState.strings.jerkgram.forwardWithoutAuthor,
+                text: chatPresentationInterfaceState.strings.jgrm.forwardWithoutAuthor,
                 icon: { theme in
                     generateTintedImage(
                         image: UIImage(
@@ -1469,7 +1469,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         if !messageText.isEmpty || richMessageMarkdown != nil || (resourceAvailable && isImage) || diceEmoji != nil {
             if !isExpired {
                 if !isPoll {
-                    let ghostBaseProtectedChatCopy = JerkgramProtectedContentPolicy.allows(.chatCopy, for: message)
+                    let ghostBaseProtectedChatCopy = JgrmProtectedContentPolicy.allows(.chatCopy, for: message)
                     if !isCopyProtected || ghostBaseProtectedChatCopy {
                         actions.append(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.Conversation_ContextMenuCopy, icon: { theme in
                             return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Copy"), color: theme.actionSheet.primaryTextColor)
@@ -1637,9 +1637,9 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
-        let ghostBaseProtectedChatSave = JerkgramProtectedContentPolicy.allows(.chatSave, for: message)
+        let ghostBaseProtectedChatSave = JgrmProtectedContentPolicy.allows(.chatSave, for: message)
 
-        let ghostBaseTimedMediaSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
+        let ghostBaseTimedMediaSave = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
 
         let ghostBaseTimedImageMediaSave = ghostBaseTimedMediaSave && message.media.contains(where: { $0 is TelegramMediaImage })
 
@@ -2095,7 +2095,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         }
 
         if data.messageActions.options.contains(.forward) {
-            let ghostBaseProtectedChatForwardMenu = JerkgramProtectedContentPolicy.allows(.chatForward, for: message)
+            let ghostBaseProtectedChatForwardMenu = JgrmProtectedContentPolicy.allows(.chatForward, for: message)
             if !isCopyProtected || ghostBaseProtectedChatForwardMenu {
                 actions.append(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.Conversation_ContextMenuForward, icon: { theme in
                     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.actionSheet.primaryTextColor)
@@ -2731,8 +2731,8 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
         var hadBanPeerId = false
         var disableDelete = false
         var isCopyProtected = false
-        let allowProtectedForwarding = JerkgramProtectedContentPolicy.isEnabled(.chatForward)
-        let allowProtectedSaving = JerkgramProtectedContentPolicy.isEnabled(.chatSave)
+        let allowProtectedForwarding = JgrmProtectedContentPolicy.isEnabled(.chatForward)
+        let allowProtectedSaving = JgrmProtectedContentPolicy.isEnabled(.chatSave)
         
         var setTag = false
         var commonTags: Set<MessageReaction.Reaction>?
@@ -2775,9 +2775,9 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
                 optionsMap[id] = []
             }
             if let message = getMessage(id) {
-                let selectionActions = jerkgramSelectionActions(
+                let selectionActions = jgrmSelectionActions(
                     isCopyProtected: message.isCopyProtected() || message.containsSecretMedia || isPeerCopyProtected(message.id.peerId) == true,
-                    canOverrideProtection: JerkgramProtectedContentPolicy.isOrdinaryMessage(message),
+                    canOverrideProtection: JgrmProtectedContentPolicy.isOrdinaryMessage(message),
                     enabled: true,
                     allowForward: allowProtectedForwarding,
                     allowSave: allowProtectedSaving
@@ -3032,7 +3032,7 @@ func chatAvailableMessageActionsImpl(engine: TelegramEngine, accountPeerId: Engi
                     let protected = message.isCopyProtected() || sourcePeer?.isCopyProtectionEnabled == true
                         || isPeerCopyProtected(id.peerId) == true
                         || channel?.flags.contains(.isScam) == true || channel?.flags.contains(.isFake) == true
-                    if !protected || (allowProtectedForwarding && JerkgramProtectedContentPolicy.isOrdinaryMessage(message)
+                    if !protected || (allowProtectedForwarding && JgrmProtectedContentPolicy.isOrdinaryMessage(message)
                         && channel?.flags.contains(.isScam) != true && channel?.flags.contains(.isFake) != true) {
                         optionsMap[id]!.insert(.forwardWithoutAuthor)
                     }
@@ -4499,7 +4499,7 @@ private final class GhostBaseEditHistoryChatContents: ChatCustomContentsProtocol
 
 // Settings preview bridge: only supplied in-memory attributes are read. No defaults
 // fallback and no Postbox mutation, even if a sample id matches a real message.
-func jerkgramBuildPreviewEditHistoryMessages(message: Message) -> [EngineMessage] {
+func jgrmBuildPreviewEditHistoryMessages(message: Message) -> [EngineMessage] {
     let attribute = message.attributes.compactMap { $0 as? GhostBaseMessageAttribute }.first
     let versions = (attribute?.editHistoryTexts ?? []).enumerated().map { index, text in
         let dates = attribute?.editHistoryDates ?? []

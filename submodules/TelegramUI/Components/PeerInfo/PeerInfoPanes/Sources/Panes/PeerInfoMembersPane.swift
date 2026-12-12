@@ -295,7 +295,7 @@ public final class PeerInfoMembersPaneNode: ASDisplayNode, PeerInfoPaneNode, Pee
     public weak var parentController: ViewController?
     
     private var ghostBaseGlassEnabled: Bool
-    private var jerkgramVisualRevision: UInt64 = 0
+    private var jgrmVisualRevision: UInt64 = 0
     private let listBackgroundView: UIImageView
     /// v2's coloured profile: the island showing the profile's card colours (a portal), over `listBackgroundView`.
     private let islandView = PeerInfoIslandView(cornerRadius: 26.0)
@@ -447,12 +447,12 @@ public final class PeerInfoMembersPaneNode: ASDisplayNode, PeerInfoPaneNode, Pee
         }
     }
     
-    public func updateJerkgramVisualState(glassEnabled: Bool, revision: UInt64) {
-        guard self.ghostBaseGlassEnabled != glassEnabled || self.jerkgramVisualRevision != revision else {
+    public func updateJgrmVisualState(glassEnabled: Bool, revision: UInt64) {
+        guard self.ghostBaseGlassEnabled != glassEnabled || self.jgrmVisualRevision != revision else {
             return
         }
         self.ghostBaseGlassEnabled = glassEnabled
-        self.jerkgramVisualRevision = revision
+        self.jgrmVisualRevision = revision
         self.ghostBaseGlassIsDark = nil
     }
 
@@ -500,7 +500,7 @@ public final class PeerInfoMembersPaneNode: ASDisplayNode, PeerInfoPaneNode, Pee
             if GhostBaseGlassStyle.allowsMaterial {
                 if self.ghostBaseGlassIsDark != isDark {
                     self.ghostBaseGlassIsDark = isDark
-                    JerkgramWave1Instrumentation.add("materialEffectCreations")
+                    JgrmWave1Instrumentation.add("materialEffectCreations")
                     self.ghostBaseGlassEffectView.effect = UIBlurEffect(
                         style: isDark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight
                     )

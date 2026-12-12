@@ -4352,7 +4352,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
         if case .savedMessagesChats = location {
             recentItems = .single(RecentItems(entries: [], isChannelsTabExpanded: nil, recommendedChannelOrder: [], isEmpty: false))
         }
-        if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideRecentSearch") as? Bool) ?? false {
+        if (UserDefaults.standard.object(forKey: "jgrm.ChatList.HideRecentSearch") as? Bool) ?? false {
             recentItems = .single(RecentItems(entries: [], isChannelsTabExpanded: nil, recommendedChannelOrder: [], isEmpty: false))
         }
         if case .channels = key {

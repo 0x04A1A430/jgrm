@@ -312,7 +312,7 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
         // The skeleton is inert: no tap, no long press.
         self.tapButton.isUserInteractionEnabled = !isSkeleton
         
-        self.captureProtected = !JerkgramProtectedContentPolicy.allowsCapture && (interfaceState.copyProtectionEnabled || interfaceState.myCopyProtectionEnabled)
+        self.captureProtected = !JgrmProtectedContentPolicy.allowsCapture && (interfaceState.copyProtectionEnabled || interfaceState.myCopyProtectionEnabled)
         
         self.contextContainer.isGestureEnabled = !isReplyThread && !isSkeleton
         
@@ -596,7 +596,7 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
         }
         
         if currentTranslateToLanguageUpdated || messageUpdated, let message = interfaceState.pinnedMessage?.message {
-            if let translation = message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == translateToLanguage?.toLang, !translation.jerkgramUnavailable, translation.isValidForMessage(message, accountPeerId: self.context.account.peerId.toInt64()) {
+            if let translation = message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == translateToLanguage?.toLang, !translation.jgrmUnavailable, translation.isValidForMessage(message, accountPeerId: self.context.account.peerId.toInt64()) {
             } else if let translateToLanguage {
                 self.translationDisposable.set(translateMessageIds(context: self.context, messageIds: [message.id], fromLang: translateToLanguage.fromLang, toLang: translateToLanguage.toLang).startStrict())
             }

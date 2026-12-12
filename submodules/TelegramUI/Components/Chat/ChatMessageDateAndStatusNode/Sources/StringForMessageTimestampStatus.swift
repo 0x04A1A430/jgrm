@@ -164,8 +164,8 @@ public func stringForMessageTimestampStatus(
     }
     
     let ghostBaseMessageSeconds = (
-        JerkgramHotSettings.object(
-            forKey: "jerkgram.Appearance.MessageSeconds"
+        JgrmHotSettings.object(
+            forKey: "jgrm.Appearance.MessageSeconds"
         ) as? Bool
     ) ?? false
 

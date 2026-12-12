@@ -305,17 +305,17 @@ private final class ContactSyncNode: ASDisplayNode {
     }
 }
 
-private let ghostBaseSafeLoginEnabledKey = "jerkgram.SafeLogin.GhostModeEnabled"
+private let ghostBaseSafeLoginEnabledKey = "jgrm.SafeLogin.GhostModeEnabled"
 
 private let ghostBaseSafeLoginGhostModeKeys: [String] = [
-    "jerkgram.GhostMode.ReadMessages",
-    "jerkgram.GhostMode.TypingActions",
-    "jerkgram.GhostMode.RecordingActions",
-    "jerkgram.GhostMode.UploadingActions",
-    "jerkgram.GhostMode.StickerActivity",
-    "jerkgram.GhostMode.GameActivity",
-    "jerkgram.GhostMode.EmojiActivity",
-    "jerkgram.GhostMode.Presence"
+    "jgrm.GhostMode.ReadMessages",
+    "jgrm.GhostMode.TypingActions",
+    "jgrm.GhostMode.RecordingActions",
+    "jgrm.GhostMode.UploadingActions",
+    "jgrm.GhostMode.StickerActivity",
+    "jgrm.GhostMode.GameActivity",
+    "jgrm.GhostMode.EmojiActivity",
+    "jgrm.GhostMode.Presence"
 ]
 
 private func ghostBaseSafeLoginInitialEnabled() -> Bool {
@@ -333,7 +333,7 @@ private func ghostBaseSafeLoginApply(enabled: Bool) {
 }
 
 private func ghostBaseSafeLoginButtonTitle(_ enabled: Bool, strings: PresentationStrings) -> String {
-    return strings.jerkgram.authGhostModeStatus(enabled: enabled)
+    return strings.jgrm.authGhostModeStatus(enabled: enabled)
 }
 final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     private let sharedContext: SharedAccountContext
@@ -472,14 +472,14 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         self.ghostBaseBotLoginNode = HighlightableButtonNode()
         self.ghostBaseBotLoginNode.setAttributedTitle(
             NSAttributedString(
-                string: strings.jerkgram.botLoginButton,
+                string: strings.jgrm.botLoginButton,
                 font: Font.regular(16.0),
                 textColor: self.theme.list.itemAccentColor,
                 paragraphAlignment: .center
             ),
             for: []
         )
-        self.ghostBaseBotLoginNode.accessibilityLabel = strings.jerkgram.botLoginAccessibility
+        self.ghostBaseBotLoginNode.accessibilityLabel = strings.jgrm.botLoginAccessibility
         self.ghostBaseBotLoginNode.accessibilityTraits = [.button]
         self.ghostBaseBotLoginNode.isHidden = false
 
@@ -490,7 +490,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         self.ghostBaseSafeLoginInfoNode = ImmediateTextNode()
         self.ghostBaseSafeLoginInfoNode.maximumNumberOfLines = 2
         self.ghostBaseSafeLoginInfoNode.textAlignment = .center
-        self.ghostBaseSafeLoginInfoNode.attributedText = NSAttributedString(string: strings.jerkgram.authGhostModeHint, font: Font.regular(13.0), textColor: self.theme.list.itemPrimaryTextColor.withAlphaComponent(0.65))
+        self.ghostBaseSafeLoginInfoNode.attributedText = NSAttributedString(string: strings.jgrm.authGhostModeHint, font: Font.regular(13.0), textColor: self.theme.list.itemPrimaryTextColor.withAlphaComponent(0.65))
 
         self.ghostBaseSafeLoginNode = SolidRoundedButtonNode(title: ghostBaseSafeLoginButtonTitle(ghostBaseInitialSafeLoginEnabled, strings: strings), theme: SolidRoundedButtonTheme(theme: self.theme), glass: false, height: 50.0, cornerRadius: 50.0 * 0.5)
         self.ghostBaseSafeLoginNode.accessibilityIdentifier = "Auth.PhoneEntry.GhostModeButton"
@@ -691,7 +691,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         
         let titleInset: CGFloat = layout.size.width > 320.0 ? 18.0 : 0.0
         let ghostBaseSafeLoginExtraBottomInset: CGFloat = 0.0
-        let jerkgramKeyboardVisible = (layout.inputHeight ?? 0.0) > 0.0
+        let jgrmKeyboardVisible = (layout.inputHeight ?? 0.0) > 0.0
         let additionalBottomInset: CGFloat = (layout.size.width > 320.0 ? 80.0 : 10.0) + ghostBaseSafeLoginExtraBottomInset
         
         self.titleNode.attributedText = NSAttributedString(string: self.account == nil ? self.strings.Login_NewNumber : self.strings.Login_PhoneTitle, font: Font.bold(28.0), textColor: self.theme.list.itemPrimaryTextColor)
@@ -729,7 +729,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         
         if layout.size.width > 320.0 {
             self.proceedNode.isHidden = false
-            if !jerkgramKeyboardVisible {
+            if !jgrmKeyboardVisible {
                 items.insert(AuthorizationLayoutItem(node: self.animationNode, size: animationSize, spacingBefore: AuthorizationLayoutItemSpacing(weight: 10.0, maxValue: 10.0), spacingAfter: AuthorizationLayoutItemSpacing(weight: 0.0, maxValue: 0.0)), at: 0)
                 self.animationNode.isHidden = false
                 self.animationNode.visibility = true
@@ -750,7 +750,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         }
 
         let contactSyncSize = self.contactSyncNode.updateLayout(width: maximumWidth)
-        if self.hasOtherAccounts && !jerkgramKeyboardVisible {
+        if self.hasOtherAccounts && !jgrmKeyboardVisible {
             self.contactSyncNode.isHidden = false
             items.append(AuthorizationLayoutItem(node: self.contactSyncNode, size: contactSyncSize, spacingBefore: AuthorizationLayoutItemSpacing(weight: 14.0, maxValue: 14.0), spacingAfter: AuthorizationLayoutItemSpacing(weight: 0.0, maxValue: 0.0)))
         } else {
@@ -794,7 +794,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             frame: buttonFrame
         )
 
-        self.ghostBaseBotLoginNode.isHidden = jerkgramKeyboardVisible
+        self.ghostBaseBotLoginNode.isHidden = jgrmKeyboardVisible
         transition.updateFrame(
             node: self.ghostBaseBotLoginNode,
             frame: CGRect(
@@ -812,24 +812,24 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         transition.updateFrame(node: self.ghostBaseSafeLoginNode, frame: ghostBaseSafeLoginButtonFrame)
         transition.updateFrame(node: self.ghostBaseSafeLoginInfoNode, frame: ghostBaseSafeLoginInfoFrame)
         // Available for both first authorization and add-account flows.
-        self.ghostBaseSafeLoginNode.isHidden = jerkgramKeyboardVisible
-        self.ghostBaseSafeLoginInfoNode.isHidden = jerkgramKeyboardVisible
+        self.ghostBaseSafeLoginNode.isHidden = jgrmKeyboardVisible
+        self.ghostBaseSafeLoginInfoNode.isHidden = jgrmKeyboardVisible
         
         self.animationNode.updateLayout(size: animationSize)
         
-        let jerkgramOfficialAuthorizationBottomY = layout.size.height - insets.bottom - additionalBottomInset
-        let jerkgramAuthorizationBottomY: CGFloat
-        if jerkgramKeyboardVisible && layout.size.width > 320.0 {
+        let jgrmOfficialAuthorizationBottomY = layout.size.height - insets.bottom - additionalBottomInset
+        let jgrmAuthorizationBottomY: CGFloat
+        if jgrmKeyboardVisible && layout.size.width > 320.0 {
             // Safe Login is positioned above Continue outside Telegram's
             // AuthorizationLayoutItem array. Clamp the official content area
             // to the first custom control so country/phone/help can never
             // overlap that stack when the keyboard reduces available height.
-            jerkgramAuthorizationBottomY = min(
-                jerkgramOfficialAuthorizationBottomY,
+            jgrmAuthorizationBottomY = min(
+                jgrmOfficialAuthorizationBottomY,
                 ghostBaseSafeLoginInfoFrame.minY - 10.0
             )
         } else {
-            jerkgramAuthorizationBottomY = jerkgramOfficialAuthorizationBottomY
+            jgrmAuthorizationBottomY = jgrmOfficialAuthorizationBottomY
         }
 
         let _ = layoutAuthorizationItems(
@@ -837,7 +837,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
                 origin: CGPoint(x: bandMinX, y: insets.top),
                 size: CGSize(
                     width: bandWidth,
-                    height: max(0.0, jerkgramAuthorizationBottomY - insets.top)
+                    height: max(0.0, jgrmAuthorizationBottomY - insets.top)
                 )
             ),
             items: items,

@@ -170,7 +170,7 @@ class ReactionChatPreviewItemNode: ListViewItemNode {
         }
         let previews = orderedMessages.map { message in
             let acceptsMenu = item.previewContextMenuMessageId == nil || item.previewContextMenuMessageId == message.id
-            return item.context.sharedContext.jerkgramMakeSettingsPreviewItem(context: item.context, messages: [message], theme: item.theme, strings: item.strings, wallpaper: item.wallpaper, fontSize: item.fontSize, chatBubbleCorners: item.chatBubbleCorners, dateTimeFormat: item.dateTimeFormat, nameOrder: item.nameDisplayOrder, forcedResourceStatus: nil, tapMessage: nil, clickThroughMessage: nil, backgroundNode: self.backgroundNode, availableReactions: nil, accountPeer: nil, isCentered: false, isPreview: false, isStandalone: false, rank: nil, rankRole: nil, isGiftMessageComposerPreview: false, activateGiftMessageInput: nil, openMessageContextMenu: acceptsMenu ? item.previewContextMenu : nil)
+            return item.context.sharedContext.jgrmMakeSettingsPreviewItem(context: item.context, messages: [message], theme: item.theme, strings: item.strings, wallpaper: item.wallpaper, fontSize: item.fontSize, chatBubbleCorners: item.chatBubbleCorners, dateTimeFormat: item.dateTimeFormat, nameOrder: item.nameDisplayOrder, forcedResourceStatus: nil, tapMessage: nil, clickThroughMessage: nil, backgroundNode: self.backgroundNode, availableReactions: nil, accountPeer: nil, isCentered: false, isPreview: false, isStandalone: false, rank: nil, rankRole: nil, isGiftMessageComposerPreview: false, activateGiftMessageInput: nil, openMessageContextMenu: acceptsMenu ? item.previewContextMenu : nil)
         }
         for (index, preview) in previews.enumerated() {
             let neighbors = ListViewItemNeighbors(
@@ -590,7 +590,7 @@ class ReactionChatPreviewItemNode: ListViewItemNode {
 }
 
 // Reuses the actual Quick Reaction item and its node/layout/gesture pipeline.
-public func jerkgramQuickReactionPreviewItem(context: AccountContext, presentationData: PresentationData, sectionId: ItemListSectionId, messages: [EngineMessage], allowsMessageInteraction: Bool = false, closeHistory: (() -> Void)? = nil, contextMenuMessageId: EngineMessage.Id? = nil, contextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)? = nil) -> ListViewItem {
+public func jgrmQuickReactionPreviewItem(context: AccountContext, presentationData: PresentationData, sectionId: ItemListSectionId, messages: [EngineMessage], allowsMessageInteraction: Bool = false, closeHistory: (() -> Void)? = nil, contextMenuMessageId: EngineMessage.Id? = nil, contextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)? = nil) -> ListViewItem {
     let item = ReactionChatPreviewItem(context: context, theme: presentationData.theme, strings: presentationData.strings, systemStyle: .glass, sectionId: sectionId, fontSize: presentationData.chatFontSize, chatBubbleCorners: presentationData.chatBubbleCorners, wallpaper: presentationData.chatWallpaper, dateTimeFormat: presentationData.dateTimeFormat, nameDisplayOrder: presentationData.nameDisplayOrder, availableReactions: nil, reaction: nil, accountPeer: nil, toggleReaction: {})
     item.previewMessages = messages
     item.previewAllowsMessageInteraction = allowsMessageInteraction

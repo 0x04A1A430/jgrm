@@ -2092,7 +2092,7 @@ public class VideoMessageCameraScreen: ViewController {
         if case .none = self.cameraState.recording, self.node.results.isEmpty {
             hasRecordedMedia = false
         }
-        if hasRecordedMedia, ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.RoundVideo") as? Bool) ?? true) {
+        if hasRecordedMedia, ((UserDefaults.standard.object(forKey: "jgrm.Confirm.RoundVideo") as? Bool) ?? true) {
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
             let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
             self.present(textAlertController(context: self.context, title: ru ? "Отправить видеосообщение?" : "Send video message?", text: ru ? "Запись будет отправлена в чат." : "The recording will be sent to the chat.", actions: [
@@ -2132,7 +2132,7 @@ public class VideoMessageCameraScreen: ViewController {
                 if skipAction {
                     return
                 }
-                let ghostBaseRuntimeScheduledSend = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
+                let ghostBaseRuntimeScheduledSend = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
                 self.isSendingImmediately = !ghostBaseRuntimeScheduledSend
                 self.waitingForNextResult = true
                 self.node.stopRecording.invoke(Void())

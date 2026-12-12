@@ -245,7 +245,7 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
         self.forwardWithoutAuthorButton = GlassButtonView()
         self.forwardWithoutAuthorButton.icon = "Chat/Input/Accessory Panels/MessageSelectionForward"
         self.forwardWithoutAuthorButton.isAccessibilityElement = true
-        self.forwardWithoutAuthorButton.accessibilityLabel = strings.jerkgram.forwardWithoutAuthor
+        self.forwardWithoutAuthorButton.accessibilityLabel = strings.jgrm.forwardWithoutAuthor
         
         self.shareButton = GlassButtonView()
         self.shareButton.icon = "Chat/Input/Accessory Panels/MessageSelectionAction"
@@ -533,8 +533,8 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
             self.deleteButton.isEnabled = false
             self.reportButton.isEnabled = false
             self.forwardButton.isImplicitlyDisabled = !actions.options.contains(.forward)
-            let forwardWithoutAuthorKey = "jerkgram.Messages.ForwardWithoutAuthor"
-            let scopedKey = self.context.map { "jerkgram.account.\($0.account.peerId.toInt64()).setting.\(forwardWithoutAuthorKey)" }
+            let forwardWithoutAuthorKey = "jgrm.Messages.ForwardWithoutAuthor"
+            let scopedKey = self.context.map { "jgrm.account.\($0.account.peerId.toInt64()).setting.\(forwardWithoutAuthorKey)" }
             let defaults = UserDefaults.standard
             let anonymousForwardEnabled = scopedKey.flatMap { defaults.object(forKey: $0) as? Bool }
                 ?? (defaults.object(forKey: forwardWithoutAuthorKey) as? Bool) ?? true

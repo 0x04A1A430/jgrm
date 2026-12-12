@@ -8,8 +8,8 @@ import FoundationNetworking
 /// caller may still choose a provider-supplied HTTPS endpoint; redirects never
 /// authorize a different recipient or downgrade the transport.
 enum BotCardTokenizationTransport {
-    static func allows(_ url: URL) -> Bool { JerkgramHTTPSPolicy.allows(url) }
-    static func sameOrigin(_ original: URL, _ proposed: URL) -> Bool { JerkgramHTTPSPolicy.sameOrigin(original, proposed) }
+    static func allows(_ url: URL) -> Bool { JgrmHTTPSPolicy.allows(url) }
+    static func sameOrigin(_ original: URL, _ proposed: URL) -> Bool { JgrmHTTPSPolicy.sameOrigin(original, proposed) }
 
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral

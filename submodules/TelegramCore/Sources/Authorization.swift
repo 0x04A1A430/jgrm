@@ -1449,7 +1449,7 @@ private func ghostBaseBotInitialState(
         switch state {
         case let .state(data):
             Logger.shared.log(
-                "jerkgram.BotRepair1",
+                "jgrm.BotRepair1",
                 "live state pts=\(data.pts) qts=\(data.qts) date=\(data.date) seq=\(data.seq)"
             )
             return AuthorizedAccountState.State(
@@ -1462,7 +1462,7 @@ private func ghostBaseBotInitialState(
     }
     |> `catch` { error -> Signal<AuthorizedAccountState.State?, NoError> in
         Logger.shared.log(
-            "jerkgram.BotRepair1",
+            "jgrm.BotRepair1",
             "getState failed code=\(error.errorCode) description=\(error.errorDescription ?? "nil")"
         )
         return .single(nil)
@@ -1493,7 +1493,7 @@ private func ghostBaseBotAlreadyAdded(
     }
 
     return UserDefaults.standard.bool(
-        forKey: "jerkgram.BotAccount.\(peerId.toInt64())"
+        forKey: "jgrm.BotAccount.\(peerId.toInt64())"
     )
 }
 
@@ -1506,7 +1506,7 @@ public func ghostBaseAuthorizeBot(
 ) -> Signal<Never, GhostBaseBotAuthorizationError> {
     if ghostBaseBotAlreadyAdded(botAuthToken) {
         Logger.shared.log(
-            "jerkgram.BotDedupe1",
+            "jgrm.BotDedupe1",
             "duplicate bot rejected before import"
         )
         return .fail(.alreadyAdded)
@@ -1573,12 +1573,12 @@ public func ghostBaseAuthorizeBot(
                         }
                     )
                     transaction.setState(state)
-                    jerkgramRenewBotBridgeGeneration(transaction: transaction, recordId: authorizedAccount.id.int64, user: user, testing: authorizedAccount.testingEnvironment)
+                    jgrmRenewBotBridgeGeneration(transaction: transaction, recordId: authorizedAccount.id.int64, user: user, testing: authorizedAccount.testingEnvironment)
 
                     UserDefaults.standard.set(
                         true,
                         forKey:
-                            "jerkgram.BotAccount.\(user.id.toInt64())"
+                            "jgrm.BotAccount.\(user.id.toInt64())"
                     )
 
                     return accountManager.transaction {

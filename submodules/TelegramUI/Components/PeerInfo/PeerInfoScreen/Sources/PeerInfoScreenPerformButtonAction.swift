@@ -938,7 +938,7 @@ extension PeerInfoScreenNode {
                         case .broadcast:
                             boostTitle = presentationData.strings.PeerInfo_Channel_Boost
                         }
-                        if !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideBoost") as? Bool) ?? false) {
+                        if !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideBoost") as? Bool) ?? false) {
                             items.append(.action(ContextMenuActionItem(text: boostTitle, badge: nil, icon: { theme in
                                 generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Boost"), color: theme.contextMenu.primaryColor)
                             }, action: { [weak self] _, f in

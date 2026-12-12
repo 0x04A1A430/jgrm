@@ -549,7 +549,7 @@ public final class SharedWakeupManager {
             return
         }
         
-        let baseAppBundleId = "com.jerkgram.ios"
+        let baseAppBundleId = "com.jgrm.ios"
         
         _ = baseAppBundleId
         let uploadTaskId = "\(baseAppBundleId).upload.message\(self.nextBackgroundProcessingTaskId)"
@@ -727,7 +727,7 @@ public final class SharedWakeupManager {
             return
         }
         
-        let baseAppBundleId = "com.jerkgram.ios"
+        let baseAppBundleId = "com.jgrm.ios"
         
         _ = baseAppBundleId
         let uploadTaskId = "\(baseAppBundleId).upload.story\(self.nextBackgroundStoryProcessingTaskId)"

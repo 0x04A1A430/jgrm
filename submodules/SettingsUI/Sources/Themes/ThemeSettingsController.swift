@@ -568,13 +568,13 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
     }
     
     let premiumConfiguration = PremiumConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
-    if !JerkgramAppIconAccess.unlockEnabled && (premiumConfiguration.isPremiumDisabled || context.account.testingEnvironment) {
+    if !JgrmAppIconAccess.unlockEnabled && (premiumConfiguration.isPremiumDisabled || context.account.testingEnvironment) {
         appIcons = appIcons.filter { !$0.isPremium } 
     }
     
     let availableAppIcons: Signal<[PresentationAppIcon], NoError> = .single(appIcons)
     let currentAppIconName = ValuePromise<String?>()
-    currentAppIconName.set(currentAppIcon?.name ?? "JerkgramGlassReveal")
+    currentAppIconName.set(currentAppIcon?.name ?? "JgrmGlassReveal")
     
     let cloudThemes = Promise<[TelegramTheme]>()
     let updatedCloudThemes = context.engine.themes.themes(accountManager: context.sharedContext.accountManager)
@@ -666,7 +666,7 @@ public func themeSettingsController(context: AccountContext, focusOnItemTag: The
         let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> deliverOnMainQueue).start(next: { peer in
             let isPremium = peer?.isPremium ?? false
-            if JerkgramAppIconAccess.isLocked(iconIsPremium: icon.isPremium, accountIsPremium: isPremium) {
+            if JgrmAppIconAccess.isLocked(iconIsPremium: icon.isPremium, accountIsPremium: isPremium) {
                 var replaceImpl: ((ViewController) -> Void)?
                 let controller = PremiumDemoScreen(context: context, subject: .appIcons, source: .other, action: {
                     let controller = PremiumIntroScreen(context: context, source: .appIcons)

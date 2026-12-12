@@ -168,11 +168,11 @@ public final class ThemeColorsGridController: ViewController, AttachmentContaina
             }
         }
 
-        self.presentationDataDisposable = (combineLatest(context.sharedContext.presentationData, self.jerkgramSettingsStyleRevision.get())
+        self.presentationDataDisposable = (combineLatest(context.sharedContext.presentationData, self.jgrmSettingsStyleRevision.get())
         |> map { value, _ in value }
         |> deliverOnMainQueue).start(next: { [weak self] presentationData in
             if let strongSelf = self {
-                let presentationData = presentationData.withUpdated(theme: presentationData.theme.jerkgramSettingsSurfaceTheme(enabled: strongSelf.jerkgramSettingsSurfaceActive))
+                let presentationData = presentationData.withUpdated(theme: presentationData.theme.jgrmSettingsSurfaceTheme(enabled: strongSelf.jgrmSettingsSurfaceActive))
                 let previousTheme = strongSelf.presentationData.theme
                 let previousStrings = strongSelf.presentationData.strings
 

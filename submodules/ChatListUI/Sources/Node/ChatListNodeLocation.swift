@@ -198,12 +198,12 @@ public func chatListFilterPredicate(filter: ChatListFilterData, accountPeerId: E
 }
 
 
-private func jerkgramBuild134ChatListPresentationUpdates<T>(
+private func jgrmBuild134ChatListPresentationUpdates<T>(
     _ signal: Signal<T, NoError>
 ) -> Signal<T, NoError> {
     return combineLatest(
         signal,
-        JerkgramBlockedReactionPolicy.presentationUpdates
+        JgrmBlockedReactionPolicy.presentationUpdates
     )
     |> map { value, _ in
         return value
@@ -211,12 +211,12 @@ private func jerkgramBuild134ChatListPresentationUpdates<T>(
 }
 
 
-private struct JerkgramBuild136VisibilityCacheKey: Hashable {
+private struct JgrmBuild136VisibilityCacheKey: Hashable {
     let accountPeerId: PeerId
     let peerId: PeerId
 }
 
-private struct JerkgramBuild136VisibilityCacheEntry {
+private struct JgrmBuild136VisibilityCacheEntry {
     let sourceIndex: EngineChatList.Item.Index
     let stockUnreadCount: Int
     let presentationRevision: Int32
@@ -224,19 +224,19 @@ private struct JerkgramBuild136VisibilityCacheEntry {
     let hiddenUnreadCount: Int32
 }
 
-private struct JerkgramBuild136VisibilityCacheState {
-    var entries: [JerkgramBuild136VisibilityCacheKey: JerkgramBuild136VisibilityCacheEntry] = [:]
-    var insertionOrder: [JerkgramBuild136VisibilityCacheKey] = []
+private struct JgrmBuild136VisibilityCacheState {
+    var entries: [JgrmBuild136VisibilityCacheKey: JgrmBuild136VisibilityCacheEntry] = [:]
+    var insertionOrder: [JgrmBuild136VisibilityCacheKey] = []
 }
 
-private let jerkgramBuild136VisibilityCache = Atomic(
-    value: JerkgramBuild136VisibilityCacheState()
+private let jgrmBuild136VisibilityCache = Atomic(
+    value: JgrmBuild136VisibilityCacheState()
 )
 
-private let jerkgramBuild136VisibilityCacheLimit = 256
+private let jgrmBuild136VisibilityCacheLimit = 256
 
-private func jerkgramBuild136ClearVisibilityCache(accountPeerId: PeerId) {
-    let _ = jerkgramBuild136VisibilityCache.modify { current in
+private func jgrmBuild136ClearVisibilityCache(accountPeerId: PeerId) {
+    let _ = jgrmBuild136VisibilityCache.modify { current in
         var current = current
         let keys = current.entries.keys.filter { key in key.accountPeerId == accountPeerId }
         guard !keys.isEmpty else {
@@ -251,14 +251,14 @@ private func jerkgramBuild136ClearVisibilityCache(accountPeerId: PeerId) {
     }
 }
 
-private func jerkgramBuild136StoreVisibilityCache(
-    _ additions: [JerkgramBuild136VisibilityCacheKey: JerkgramBuild136VisibilityCacheEntry],
-    removing removals: Set<JerkgramBuild136VisibilityCacheKey>
+private func jgrmBuild136StoreVisibilityCache(
+    _ additions: [JgrmBuild136VisibilityCacheKey: JgrmBuild136VisibilityCacheEntry],
+    removing removals: Set<JgrmBuild136VisibilityCacheKey>
 ) {
     guard !additions.isEmpty || !removals.isEmpty else {
         return
     }
-    let _ = jerkgramBuild136VisibilityCache.modify { current in
+    let _ = jgrmBuild136VisibilityCache.modify { current in
         var current = current
         for key in removals {
             current.entries.removeValue(forKey: key)
@@ -272,7 +272,7 @@ private func jerkgramBuild136StoreVisibilityCache(
             }
             current.entries[key] = value
         }
-        while current.insertionOrder.count > jerkgramBuild136VisibilityCacheLimit {
+        while current.insertionOrder.count > jgrmBuild136VisibilityCacheLimit {
             let removed = current.insertionOrder.removeFirst()
             current.entries.removeValue(forKey: removed)
         }
@@ -280,7 +280,7 @@ private func jerkgramBuild136StoreVisibilityCache(
     }
 }
 
-private func jerkgramBuild136ReadCounters(
+private func jgrmBuild136ReadCounters(
     _ counters: EnginePeerReadCounters?,
     subtracting hiddenUnreadCount: Int32
 ) -> EnginePeerReadCounters? {
@@ -317,9 +317,9 @@ private func jerkgramBuild136ReadCounters(
     return EnginePeerReadCounters(state: CombinedPeerReadState(states: states), isMuted: counters.isMuted)
 }
 
-private func jerkgramBuild136PresentationIndex(
+private func jgrmBuild136PresentationIndex(
     sourceIndex: EngineChatList.Item.Index,
-    cached: JerkgramBuild136VisibilityCacheEntry?
+    cached: JgrmBuild136VisibilityCacheEntry?
 ) -> EngineChatList.Item.Index? {
     guard let cached,
           cached.sourceIndex == sourceIndex,
@@ -335,8 +335,8 @@ private func jerkgramBuild136PresentationIndex(
     ))
 }
 
-private func jerkgramBuild136Applying(
-    _ cached: JerkgramBuild136VisibilityCacheEntry,
+private func jgrmBuild136Applying(
+    _ cached: JgrmBuild136VisibilityCacheEntry,
     to item: EngineChatList.Item
 ) -> EngineChatList.Item {
     var messages = item.messages
@@ -345,43 +345,43 @@ private func jerkgramBuild136Applying(
     }
     return item.withUpdatedCommunitySummary(
         messages: messages,
-        readCounters: jerkgramBuild136ReadCounters(
+        readCounters: jgrmBuild136ReadCounters(
             item.readCounters,
             subtracting: cached.hiddenUnreadCount
         ),
-        jerkgramPresentationIndex: jerkgramBuild136PresentationIndex(
+        jgrmPresentationIndex: jgrmBuild136PresentationIndex(
             sourceIndex: item.index,
             cached: cached
         )
     )
 }
 
-private func jerkgramBuild136VisibleChatListUpdate(
+private func jgrmBuild136VisibleChatListUpdate(
     account: Account,
     update: ChatListNodeViewUpdate
 ) -> Signal<ChatListNodeViewUpdate, NoError> {
-    guard JerkgramBlockedReactionPolicy.hideBlockedMessages(accountPeerId: account.peerId) else {
-        jerkgramBuild136ClearVisibilityCache(accountPeerId: account.peerId)
+    guard JgrmBlockedReactionPolicy.hideBlockedMessages(accountPeerId: account.peerId) else {
+        jgrmBuild136ClearVisibilityCache(accountPeerId: account.peerId)
         return .single(update)
     }
-    let blockedPeerIds = JerkgramBlockedReactionPolicy.blockedPeerIds(accountPeerId: account.peerId)
+    let blockedPeerIds = JgrmBlockedReactionPolicy.blockedPeerIds(accountPeerId: account.peerId)
     guard !blockedPeerIds.isEmpty else {
-        jerkgramBuild136ClearVisibilityCache(accountPeerId: account.peerId)
+        jgrmBuild136ClearVisibilityCache(accountPeerId: account.peerId)
         return .single(update)
     }
 
-    let presentationRevision = JerkgramBlockedReactionPolicy.presentationRevisionValue
-    let cachedEntries = jerkgramBuild136VisibilityCache.with { current in current.entries }
-    var reusable: [PeerId: JerkgramBuild136VisibilityCacheEntry] = [:]
+    let presentationRevision = JgrmBlockedReactionPolicy.presentationRevisionValue
+    let cachedEntries = jgrmBuild136VisibilityCache.with { current in current.entries }
+    var reusable: [PeerId: JgrmBuild136VisibilityCacheEntry] = [:]
     var missingPeerIds = Set<PeerId>()
     for item in update.list.items {
         guard case let .chatList(peerId) = item.id,
               let peer = item.renderedPeer.peer,
-              JerkgramBlockedReactionPolicy.isGroupChat(peer._asPeer()),
+              JgrmBlockedReactionPolicy.isGroupChat(peer._asPeer()),
               item.messages.isEmpty || (item.readCounters?.count ?? 0) > 0 else {
             continue
         }
-        let key = JerkgramBuild136VisibilityCacheKey(accountPeerId: account.peerId, peerId: peerId)
+        let key = JgrmBuild136VisibilityCacheKey(accountPeerId: account.peerId, peerId: peerId)
         let stockUnreadCount = Int(item.readCounters?.count ?? 0)
         let mustRefreshFallback: Bool
         if item.messages.isEmpty {
@@ -405,16 +405,16 @@ private func jerkgramBuild136VisibleChatListUpdate(
         }
     }
 
-    let buildUpdate: ([PeerId: JerkgramBuild136VisibilityCacheEntry]) -> ChatListNodeViewUpdate = { resolved in
+    let buildUpdate: ([PeerId: JgrmBuild136VisibilityCacheEntry]) -> ChatListNodeViewUpdate = { resolved in
         let items = update.list.items.map { item -> EngineChatList.Item in
             guard case let .chatList(peerId) = item.id,
                   let cached = resolved[peerId] else {
                 return item
             }
-            return jerkgramBuild136Applying(cached, to: item)
+            return jgrmBuild136Applying(cached, to: item)
         }.sorted { lhs, rhs in
-            let lhsIndex = lhs.jerkgramPresentationIndex ?? lhs.index
-            let rhsIndex = rhs.jerkgramPresentationIndex ?? rhs.index
+            let lhsIndex = lhs.jgrmPresentationIndex ?? lhs.index
+            let rhsIndex = rhs.jgrmPresentationIndex ?? rhs.index
             return lhsIndex < rhsIndex
         }
         return ChatListNodeViewUpdate(
@@ -437,13 +437,13 @@ private func jerkgramBuild136VisibleChatListUpdate(
 
     return account.postbox.transaction { transaction -> ChatListNodeViewUpdate in
         var resolved = reusable
-        var newCacheEntries: [JerkgramBuild136VisibilityCacheKey: JerkgramBuild136VisibilityCacheEntry] = [:]
-        var removedCacheKeys = Set<JerkgramBuild136VisibilityCacheKey>()
+        var newCacheEntries: [JgrmBuild136VisibilityCacheKey: JgrmBuild136VisibilityCacheEntry] = [:]
+        var removedCacheKeys = Set<JgrmBuild136VisibilityCacheKey>()
         for item in update.list.items {
             guard case let .chatList(peerId) = item.id,
                   missingPeerIds.contains(peerId),
                   let chatPeer = transaction.getPeer(peerId),
-                  JerkgramBlockedReactionPolicy.isGroupChat(chatPeer) else {
+                  JgrmBlockedReactionPolicy.isGroupChat(chatPeer) else {
                 continue
             }
 
@@ -458,7 +458,7 @@ private func jerkgramBuild136VisibleChatListUpdate(
                 anchor: .upperBound,
                 namespaces: .just(Set([Namespaces.Message.Cloud]))
             )
-            let cacheKey = JerkgramBuild136VisibilityCacheKey(
+            let cacheKey = JgrmBuild136VisibilityCacheKey(
                 accountPeerId: account.peerId,
                 peerId: peerId
             )
@@ -469,7 +469,7 @@ private func jerkgramBuild136VisibleChatListUpdate(
             }
             var hiddenUnreadCount: Int32 = 0
             for entry in historyView.entries where !entry.isRead && entry.message.flags.contains(.Incoming) {
-                if JerkgramBlockedReactionPolicy.isMessageHidden(
+                if JgrmBlockedReactionPolicy.isMessageHidden(
                     accountPeerId: account.peerId,
                     chatPeer: chatPeer,
                     message: entry.message
@@ -478,13 +478,13 @@ private func jerkgramBuild136VisibleChatListUpdate(
                 }
             }
             let fallbackMessage = historyView.entries.reversed().first(where: { entry in
-                !JerkgramBlockedReactionPolicy.isMessageHidden(
+                !JgrmBlockedReactionPolicy.isMessageHidden(
                     accountPeerId: account.peerId,
                     chatPeer: chatPeer,
                     message: entry.message
                 )
             }).map { EngineMessage($0.message) }
-            let cached = JerkgramBuild136VisibilityCacheEntry(
+            let cached = JgrmBuild136VisibilityCacheEntry(
                 sourceIndex: item.index,
                 stockUnreadCount: stockUnreadCount,
                 presentationRevision: presentationRevision,
@@ -499,7 +499,7 @@ private func jerkgramBuild136VisibleChatListUpdate(
                 resolved.removeValue(forKey: peerId)
             }
         }
-        jerkgramBuild136StoreVisibilityCache(newCacheEntries, removing: removedCacheKeys)
+        jgrmBuild136StoreVisibilityCache(newCacheEntries, removing: removedCacheKeys)
         return buildUpdate(resolved)
     }
 }
@@ -548,14 +548,14 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
         case let .initial(count, _):
             let signal: Signal<(ChatListView, ViewUpdateType), NoError>
             signal = account.viewTracker.tailChatListView(groupId: groupId._asGroup(), filterPredicate: filterPredicate, count: count, shouldLoadCanMessagePeer: shouldLoadCanMessagePeer)
-            return jerkgramBuild134ChatListPresentationUpdates(signal)
+            return jgrmBuild134ChatListPresentationUpdates(signal)
             |> map { view, updateType -> ChatListNodeViewUpdate in
                 return ChatListNodeViewUpdate(list: EngineChatList(view, accountPeerId: accountPeerId), type: updateType, scrollPosition: nil)
             }
             |> mapToSignal { update -> Signal<ChatListNodeViewUpdate, NoError> in
                 return chatListNodeViewUpdateWithCommunitySummaries(account: account, update: update)
                 |> mapToSignal { summarized in
-                    return jerkgramBuild136VisibleChatListUpdate(account: account, update: summarized)
+                    return jgrmBuild136VisibleChatListUpdate(account: account, update: summarized)
                 }
             }
         case let .navigation(index, _):
@@ -563,7 +563,7 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
                 return .never()
             }
             var first = true
-            return jerkgramBuild134ChatListPresentationUpdates(
+            return jgrmBuild134ChatListPresentationUpdates(
                 account.viewTracker.aroundChatListView(groupId: groupId._asGroup(), filterPredicate: filterPredicate, index: index, count: navigationCount, shouldLoadCanMessagePeer: shouldLoadCanMessagePeer)
             )
             |> map { view, updateType -> ChatListNodeViewUpdate in
@@ -579,7 +579,7 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
             |> mapToSignal { update -> Signal<ChatListNodeViewUpdate, NoError> in
                 return chatListNodeViewUpdateWithCommunitySummaries(account: account, update: update)
                 |> mapToSignal { summarized in
-                    return jerkgramBuild136VisibleChatListUpdate(account: account, update: summarized)
+                    return jgrmBuild136VisibleChatListUpdate(account: account, update: summarized)
                 }
             }
         case let .scroll(index, sourceIndex, scrollPosition, animated, _):
@@ -590,7 +590,7 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
             let directionHint: ListViewScrollToItemDirectionHint = sourceIndex > .chatList(index) ? .Down : .Up
             let chatScrollPosition: ChatListNodeViewScrollPosition = .index(index: index, position: scrollPosition, directionHint: directionHint, animated: animated)
             var first = true
-            return jerkgramBuild134ChatListPresentationUpdates(
+            return jgrmBuild134ChatListPresentationUpdates(
                 account.viewTracker.aroundChatListView(groupId: groupId._asGroup(), filterPredicate: filterPredicate, index: index, count: navigationCount, shouldLoadCanMessagePeer: shouldLoadCanMessagePeer)
             )
             |> map { view, updateType -> ChatListNodeViewUpdate in
@@ -607,7 +607,7 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
             |> mapToSignal { update -> Signal<ChatListNodeViewUpdate, NoError> in
                 return chatListNodeViewUpdateWithCommunitySummaries(account: account, update: update)
                 |> mapToSignal { summarized in
-                    return jerkgramBuild136VisibleChatListUpdate(account: account, update: summarized)
+                    return jgrmBuild136VisibleChatListUpdate(account: account, update: summarized)
                 }
             }
         }

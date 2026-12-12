@@ -755,11 +755,11 @@ public func chatServiceBackgroundColor(wallpaper: TelegramWallpaper, mediaBox: M
     }
 }
 
-private func jerkgramOledEnabledSignal() -> Signal<Bool, NoError> {
+private func jgrmOledEnabledSignal() -> Signal<Bool, NoError> {
     return Signal { subscriber in
-        subscriber.putNext(JerkgramOledTheme.isEnabled)
-        let observer = NotificationCenter.default.addObserver(forName: JerkgramOledTheme.didChangeNotification, object: nil, queue: .main, using: { _ in
-            subscriber.putNext(JerkgramOledTheme.isEnabled)
+        subscriber.putNext(JgrmOledTheme.isEnabled)
+        let observer = NotificationCenter.default.addObserver(forName: JgrmOledTheme.didChangeNotification, object: nil, queue: .main, using: { _ in
+            subscriber.putNext(JgrmOledTheme.isEnabled)
         })
         return ActionDisposable {
             NotificationCenter.default.removeObserver(observer)
@@ -768,7 +768,7 @@ private func jerkgramOledEnabledSignal() -> Signal<Bool, NoError> {
 }
 
 public func updatedPresentationData(accountManager: AccountManager<TelegramAccountManagerTypes>, applicationInForeground: Signal<Bool, NoError>, systemUserInterfaceStyle: Signal<WindowUserInterfaceStyle, NoError>) -> Signal<PresentationData, NoError> {
-    return combineLatest(accountManager.sharedData(keys: [SharedDataKeys.localizationSettings, ApplicationSpecificSharedDataKeys.presentationThemeSettings, ApplicationSpecificSharedDataKeys.contactSynchronizationSettings]), systemUserInterfaceStyle, jerkgramOledEnabledSignal())
+    return combineLatest(accountManager.sharedData(keys: [SharedDataKeys.localizationSettings, ApplicationSpecificSharedDataKeys.presentationThemeSettings, ApplicationSpecificSharedDataKeys.contactSynchronizationSettings]), systemUserInterfaceStyle, jgrmOledEnabledSignal())
     |> mapToSignal { sharedData, systemUserInterfaceStyle, _ -> Signal<PresentationData, NoError> in
         let themeSettings: PresentationThemeSettings
         if let current = sharedData.entries[ApplicationSpecificSharedDataKeys.presentationThemeSettings]?.get(PresentationThemeSettings.self) {
@@ -859,7 +859,7 @@ public func updatedPresentationData(accountManager: AccountManager<TelegramAccou
                             effectiveColors = nil
                         }
                         
-                        let themeValue = (makePresentationTheme(mediaBox: accountManager.mediaBox, themeReference: effectiveTheme, baseTheme: preferredBaseTheme, accentColor: effectiveColors?.colorFor(baseTheme: preferredBaseTheme ?? .day), bubbleColors: effectiveColors?.customBubbleColors ?? [], wallpaper: effectiveColors?.wallpaper, baseColor: effectiveColors?.baseColor, serviceBackgroundColor: serviceBackgroundColor) ?? defaultPresentationTheme).jerkgramOledThemeIfEnabled()
+                        let themeValue = (makePresentationTheme(mediaBox: accountManager.mediaBox, themeReference: effectiveTheme, baseTheme: preferredBaseTheme, accentColor: effectiveColors?.colorFor(baseTheme: preferredBaseTheme ?? .day), bubbleColors: effectiveColors?.customBubbleColors ?? [], wallpaper: effectiveColors?.wallpaper, baseColor: effectiveColors?.baseColor, serviceBackgroundColor: serviceBackgroundColor) ?? defaultPresentationTheme).jgrmOledThemeIfEnabled()
                         
                         if autoNightModeTriggered && !switchedToNightModeWallpaper {
                             switch effectiveChatWallpaper {
@@ -908,7 +908,7 @@ public func updatedPresentationData(accountManager: AccountManager<TelegramAccou
 // The presentation data with bubble mode off: the bubble-free theme on its plain page. Strings, formats, font sizes and
 // corners as with bubbles; no wallpaper or service colour is read.
 private func bubblelessPresentationData(mediaBox: MediaBox, themeSettings: PresentationThemeSettings, autoNightModeTriggered: Bool, localizationSettings: LocalizationSettings?, nameDisplayOrder: PresentationPersonNameOrder) -> PresentationData {
-    let theme = makeBubblelessPresentationTheme(mediaBox: mediaBox, themeSettings: themeSettings, autoNightModeTriggered: autoNightModeTriggered).jerkgramOledThemeIfEnabled()
+    let theme = makeBubblelessPresentationTheme(mediaBox: mediaBox, themeSettings: themeSettings, autoNightModeTriggered: autoNightModeTriggered).jgrmOledThemeIfEnabled()
     
     let dateTimeFormat = currentDateTimeFormat()
     let stringsValue: PresentationStrings

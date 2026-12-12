@@ -286,14 +286,14 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
 
                         switch error {
                         case .alreadyAdded:
-                            text = self.presentationData.strings.jerkgram.botAlreadyAdded
+                            text = self.presentationData.strings.jgrm.botAlreadyAdded
 
                         case .invalidToken:
                             controller.passwordIsInvalid()
-                            text = self.presentationData.strings.jerkgram.botInvalidToken
+                            text = self.presentationData.strings.jgrm.botInvalidToken
 
                         case .floodWait:
-                            text = self.presentationData.strings.jerkgram.botFloodWait
+                            text = self.presentationData.strings.jgrm.botFloodWait
 
                         case .apiIdInvalid:
                             text =
@@ -304,10 +304,10 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
                                 "Сервер не разрешил авторизацию бота."
 
                         case .signUpRequired:
-                            text = self.presentationData.strings.jerkgram.botSignUpRequired
+                            text = self.presentationData.strings.jgrm.botSignUpRequired
 
                         case let .rpc(code):
-                            text = self.presentationData.strings.jerkgram.botRpcRejected(code)
+                            text = self.presentationData.strings.jgrm.botRpcRejected(code)
 
                         case .generic:
                             text =
@@ -317,7 +317,7 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
                         controller.present(
                             textAlertController(
                                 sharedContext: self.sharedContext,
-                                title: self.presentationData.strings.jerkgram.botLoginTitle,
+                                title: self.presentationData.strings.jgrm.botLoginTitle,
                                 text: text,
                                 actions: [
                                     TextAlertAction(

@@ -96,7 +96,7 @@ public enum ProfileMenuItemKind: Equatable {
     /// A group's or channel's link (`Conversation_ContextMenuCopy`), its description (`ChannelProfile_AboutActionCopy`).
     case copyGroupLink
     case copyDescription
-    case copyJerkgramProfileValue
+    case copyJgrmProfileValue
     case copyBusinessHours
     case openLocationInMaps
     case copyLocation

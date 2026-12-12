@@ -113,7 +113,7 @@ enum ProfileMyProfileEditPage {
             content.onValue = onBirthday
             return ProfileInfoCardView.Row(id: id, label: "", value: NSAttributedString(), hasTap: false, hasMenu: false, accessibilityLabel: strings.Settings_Birthday, custom: content)
         case let .myProfilePhone(phone):
-            let hidden = jerkgramOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
+            let hidden = jgrmOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
             return ProfileScreenComponent.disclosureRow(id: id, icon: PresentationResourcesSettings.recentCalls, title: strings.Settings_PhoneNumber, value: hidden ? .none : .text(phone), rowsContext: c, contents: &contents)
         case let .myProfileUsername(username):
             return ProfileScreenComponent.disclosureRow(id: id, icon: PresentationResourcesSettings.email, title: strings.Settings_Username, value: .text(username), rowsContext: c, contents: &contents)

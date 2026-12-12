@@ -1114,7 +1114,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                             return
                         }
                         
-                        self.jerkgramReorderProposal = self.jerkgramFilterSnapshot?.proposal
+                        self.jgrmReorderProposal = self.jgrmFilterSnapshot?.proposal
                         self.chatListDisplayNode.isReorderingFilters = true
                         self.isReorderingTabsValue.set(true)
                         
@@ -2260,7 +2260,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     
     override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute("chatList", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute("chatList", owner: self)
     }
 
     override public func viewDidAppear(_ animated: Bool) {
@@ -2283,7 +2283,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         // The server's top icons follow the forum's topics (cached there for up to five minutes): fetched again on
         // every open of the side list.
         self.updateSideListTopicIcons()
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute("chatList", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute("chatList", owner: self)
                 
         if self.powerSavingMonitoringDisposable == nil {
             self.powerSavingMonitoringDisposable = (self.context.sharedContext.automaticMediaDownloadSettings
@@ -2767,7 +2767,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         super.viewWillDisappear(animated)
         self.isOnScreenForListViews = false
         self.updateListViewsNode()
-        JerkgramPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
+        JgrmPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
         
         self.chatListDisplayNode.mainContainerNode.updateEnableAdjacentFilterLoading(false)
         
@@ -3079,10 +3079,10 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     }
     
     override public func containerLayoutUpdated(_ layout: ContainerViewLayout, transition: ContainedViewLayoutTransition) {
-        let jgLayoutStarted = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        let jgLayoutStarted = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
         defer {
             if let jgLayoutStarted {
-                JerkgramPerformanceDiagnostics.shared.measure("chatList.layout", milliseconds: (ProcessInfo.processInfo.systemUptime - jgLayoutStarted) * 1000, startedAt: jgLayoutStarted, owner: 0)
+                JgrmPerformanceDiagnostics.shared.measure("chatList.layout", milliseconds: (ProcessInfo.processInfo.systemUptime - jgLayoutStarted) * 1000, startedAt: jgLayoutStarted, owner: 0)
             }
         }
 
@@ -3103,7 +3103,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 guard let self else {
                     return
                 }
-                if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideCameraSwipe") as? Bool) ?? false {
+                if (UserDefaults.standard.object(forKey: "jgrm.ChatList.HideCameraSwipe") as? Bool) ?? false {
                     return
                 }
                 self.openStoryCamera(fromList: true, gesturePullOffset: offset)
@@ -3129,7 +3129,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                         }
                         
                         if openCamera {
-                            if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideCameraSwipe") as? Bool) ?? false {
+                            if (UserDefaults.standard.object(forKey: "jgrm.ChatList.HideCameraSwipe") as? Bool) ?? false {
                                 return
                             }
                             self.openStoryCamera(fromList: true)
@@ -3571,10 +3571,10 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         }
     }
     
-    private var jerkgramFilterSnapshot: JerkgramChatListFilterSnapshot?
-    private var jerkgramReorderProposal: JerkgramChatListFilterProposal?
+    private var jgrmFilterSnapshot: JgrmChatListFilterSnapshot?
+    private var jgrmReorderProposal: JgrmChatListFilterProposal?
     /// The start folder waiting for its lock prompt; presented once the list is on screen (`presentPendingStartupUnlock`).
-    private var jerkgramPendingStartupUnlockFilterId: Int32?
+    private var jgrmPendingStartupUnlockFilterId: Int32?
     private var skipTabContainerUpdate = false
     fileprivate func reorderingDonePressed() -> Bool {
         guard let defaultFilters = self.tabContainerData else {
@@ -3604,7 +3604,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             }
         }
         
-        if let snapshot = self.jerkgramFilterSnapshot, self.jerkgramReorderProposal != nil, let ids = reorderedFilterIdsValue {
+        if let snapshot = self.jgrmFilterSnapshot, self.jgrmReorderProposal != nil, let ids = reorderedFilterIdsValue {
             reorderedFilterIdsValue = snapshot.normalizedOrder(ids)
         }
         if let reorderedFilterIdsValue, let tabContainerData = self.tabContainerData {
@@ -3627,7 +3627,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             guard let strongSelf = self else {
                 return
             }
-            strongSelf.jerkgramReorderProposal = nil
+            strongSelf.jgrmReorderProposal = nil
             strongSelf.skipTabContainerUpdate = false
             strongSelf.chatListDisplayNode.isReorderingFilters = false
             strongSelf.isReorderingTabsValue.set(false)
@@ -3640,8 +3640,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 strongSelf.updateLayout(layout: layout, transition: .animated(duration: 0.2, curve: .easeInOut))
             }
         }
-        if let reorderedFilterIds = reorderedFilterIdsValue, let proposal = self.jerkgramReorderProposal {
-            let _ = (self.context.engine.peers.updateJerkgramChatListFilterOrder(ids: reorderedFilterIds, proposal: proposal)
+        if let reorderedFilterIds = reorderedFilterIdsValue, let proposal = self.jgrmReorderProposal {
+            let _ = (self.context.engine.peers.updateJgrmChatListFilterOrder(ids: reorderedFilterIds, proposal: proposal)
             |> deliverOnMainQueue).startStandalone(completed: { [weak self] in
                 self?.reloadFilters(firstUpdate: completion)
             })
@@ -3978,7 +3978,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     
     private var initializedFilters = false
     private func reloadFilters(firstUpdate: (() -> Void)? = nil) {
-        let filterItems = jerkgramChatListFilterItems(context: self.context)
+        let filterItems = jgrmChatListFilterItems(context: self.context)
         var notifiedFirstUpdate = false
         self.filterDisposable.set((filterItems
         |> deliverOnMainQueue).startStrict(next: { [weak self] snapshot, countAndFilterItems in
@@ -3986,12 +3986,12 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 return
             }
             
-            strongSelf.jerkgramFilterSnapshot = snapshot
+            strongSelf.jgrmFilterSnapshot = snapshot
             let isPremium = snapshot.isPremium
             let limits = snapshot.limits
             strongSelf.isPremium = isPremium ?? false
             
-            let (items, filtersLimit) = jerkgramChatFolderTabs(countAndFilterItems.1, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
+            let (items, filtersLimit) = jgrmChatFolderTabs(countAndFilterItems.1, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
             var filterItems: [ChatListFilterTabEntry] = []
             
             for (filter, unreadCount, hasUnmutedUnread) in items {
@@ -4027,9 +4027,9 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             // A folder with a code is not restored into: the tab asks for it (Face ID or the code) before opening.
             // With "Unlock default chat folder" on, the start tab is offered through that lock flow instead of being
             // silently left behind on All Chats; a cancelled prompt leaves the user there.
-            if case let .filter(lockFilterId) = selectedEntryId, JerkgramFolderLock.isLocked(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
-                if !strongSelf.initializedFilters, snapshot.startupReady, selectedEntryId == firstItemEntryId, JerkgramFolderLock.defaultFolderLockRequired(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
-                    strongSelf.jerkgramPendingStartupUnlockFilterId = lockFilterId
+            if case let .filter(lockFilterId) = selectedEntryId, JgrmFolderLock.isLocked(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
+                if !strongSelf.initializedFilters, snapshot.startupReady, selectedEntryId == firstItemEntryId, JgrmFolderLock.defaultFolderLockRequired(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
+                    strongSelf.jgrmPendingStartupUnlockFilterId = lockFilterId
                 }
                 selectedEntryId = .all
             }
@@ -4116,14 +4116,14 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         }))
     }
 
-    /// "Unlock default chat folder": the start folder with a code opens through `JerkgramFolderLockFlow` (Face ID first
+    /// "Unlock default chat folder": the start folder with a code opens through `JgrmFolderLockFlow` (Face ID first
     /// when it is switched on) instead of being freely visible. `selectTab` runs the flow and switches on success.
     private func presentPendingStartupUnlock() {
-        guard let filterId = self.jerkgramPendingStartupUnlockFilterId, self.view.window != nil else {
+        guard let filterId = self.jgrmPendingStartupUnlockFilterId, self.view.window != nil else {
             return
         }
-        self.jerkgramPendingStartupUnlockFilterId = nil
-        guard JerkgramFolderLock.defaultFolderLockRequired(filterId: filterId, accountPeerId: self.context.account.peerId) else {
+        self.jgrmPendingStartupUnlockFilterId = nil
+        guard JgrmFolderLock.defaultFolderLockRequired(filterId: filterId, accountPeerId: self.context.account.peerId) else {
             return
         }
         self.selectTab(id: .filter(filterId), switchToChatsIfNeeded: false)
@@ -4146,8 +4146,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         // A folder with a code set opens only after Face ID or its code.
         if case let .filter(filterId) = id {
             let accountPeerId = self.context.account.peerId
-            if JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: accountPeerId) {
-                JerkgramFolderLockFlow.presentUnlock(filterId: filterId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
+            if JgrmFolderLock.isLocked(filterId: filterId, accountPeerId: accountPeerId) {
+                JgrmFolderLockFlow.presentUnlock(filterId: filterId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
                     self?.present(controller, in: .window(.root))
                 }, completion: { [weak self] unlocked in
                     guard let self, unlocked else {
@@ -4274,8 +4274,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     public func navigateToFolder(folderId: Int32, completion: @escaping () -> Void) {
         // A deep link or a notification into a folder with a code asks for it first.
         let accountPeerId = self.context.account.peerId
-        if JerkgramFolderLock.isLocked(filterId: folderId, accountPeerId: accountPeerId) {
-            JerkgramFolderLockFlow.presentUnlock(filterId: folderId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
+        if JgrmFolderLock.isLocked(filterId: folderId, accountPeerId: accountPeerId) {
+            JgrmFolderLockFlow.presentUnlock(filterId: folderId, accountPeerId: accountPeerId, presentationData: self.presentationData, present: { [weak self] controller in
                 self?.present(controller, in: .window(.root))
             }, completion: { [weak self] unlocked in
                 guard let self, unlocked else {
@@ -6571,7 +6571,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         
         var actions: [ContextMenuItem] = []
-        if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideProxySponsor") as? Bool) ?? false), adPeer.sponsorInfo != nil || adPeer.additionalInfo != nil {
+        if !((UserDefaults.standard.object(forKey: "jgrm.ChatList.HideProxySponsor") as? Bool) ?? false), adPeer.sponsorInfo != nil || adPeer.additionalInfo != nil {
             actions.append(.action(ContextMenuActionItem(text: presentationData.strings.Chat_ContextMenu_AdSponsorInfo, textColor: .primary, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Channels"), color: theme.actionSheet.primaryTextColor)
             }, iconSource: nil, action: { [weak self] c, _ in
@@ -7339,9 +7339,9 @@ private final class ChatListLocationContext {
         let peerStatus: Signal<NetworkStatusTitle.Status?, NoError>
         switch self.location {
         case .chatList(.root):
-            peerStatus = context.jerkgramLocalAppearance.updates
+            peerStatus = context.jgrmLocalAppearance.updates
             |> map { snapshot -> NetworkStatusTitle.Status? in
-                let peer = context.jerkgramLocalAppearance.project(snapshot.ownUser.map(EnginePeer.user), snapshot: snapshot)
+                let peer = context.jgrmLocalAppearance.project(snapshot.ownUser.map(EnginePeer.user), snapshot: snapshot)
                 guard case let .user(user) = peer else {
                     return nil
                 }

@@ -23,29 +23,29 @@ public enum BlockedPeersContextRemoveError {
 
 // A single per-account O(1) presentation cache. The server/Postbox reaction
 // attributes remain untouched; only presentation owners consult this policy.
-public enum JerkgramBlockedReactionPolicy {
-    public static let hideBlockedReactionsKey = "jerkgram.Messages.HideBlockedReactions"
-    public static let hideBlockedMessagesKey = "jerkgram.Messages.HideBlockedMessages"
+public enum JgrmBlockedReactionPolicy {
+    public static let hideBlockedReactionsKey = "jgrm.Messages.HideBlockedReactions"
+    public static let hideBlockedMessagesKey = "jgrm.Messages.HideBlockedMessages"
 
     private static let blockedPeerIdsByAccount = Atomic(value: [PeerId: Set<PeerId>]())
 
-    private struct JerkgramBuild137BlockedSettings {
+    private struct JgrmBuild137BlockedSettings {
         let hideReactions: Bool
         let hideMessages: Bool
     }
-    private static let settingsByAccount = Atomic(value: [PeerId: JerkgramBuild137BlockedSettings]())
+    private static let settingsByAccount = Atomic(value: [PeerId: JgrmBuild137BlockedSettings]())
 
-    private static func settings(accountPeerId: PeerId) -> JerkgramBuild137BlockedSettings {
+    private static func settings(accountPeerId: PeerId) -> JgrmBuild137BlockedSettings {
         let result = self.settingsByAccount.modify { current in
             if current[accountPeerId] != nil { return current }
             let defaults = UserDefaults.standard
             func value(_ key: String) -> Bool {
-                let scopedKey = "jerkgram.account.\(accountPeerId.toInt64()).setting.\(key)"
+                let scopedKey = "jgrm.account.\(accountPeerId.toInt64()).setting.\(key)"
                 if let value = defaults.object(forKey: scopedKey) as? Bool { return value }
                 if let value = defaults.object(forKey: key) as? Bool { return value }
                 return true
             }
-            let loaded = JerkgramBuild137BlockedSettings(
+            let loaded = JgrmBuild137BlockedSettings(
                 hideReactions: value(self.hideBlockedReactionsKey),
                 hideMessages: value(self.hideBlockedMessagesKey)
             )
@@ -249,7 +249,7 @@ public enum JerkgramBlockedReactionPolicy {
 
 // Retained once per live AccountContext. It owns the normal Telegram
 // BlockedPeersContext and drains all pages; there is no request per message.
-public final class JerkgramBlockedPeersObserver {
+public final class JgrmBlockedPeersObserver {
     private let context: BlockedPeersContext
     private let disposable = MetaDisposable()
 
@@ -259,7 +259,7 @@ public final class JerkgramBlockedPeersObserver {
         self.context = context
         self.disposable.set((context.state
         |> deliverOnMainQueue).start(next: { state in
-            JerkgramBlockedReactionPolicy.replaceBlockedPeerIds(
+            JgrmBlockedReactionPolicy.replaceBlockedPeerIds(
                 accountPeerId: account.peerId,
                 peerIds: Set(state.peers.map { $0.peerId })
             )
@@ -289,7 +289,7 @@ public final class BlockedPeersContext {
             if self._state != oldValue {
                 self._statePromise.set(.single(self._state))
                 if case .blocked = self.subject {
-                    JerkgramBlockedReactionPolicy.replaceBlockedPeerIds(
+                    JgrmBlockedReactionPolicy.replaceBlockedPeerIds(
                         accountPeerId: self.account.peerId,
                         peerIds: Set(self._state.peers.map { $0.peerId })
                     )

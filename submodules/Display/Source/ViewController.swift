@@ -170,104 +170,104 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     open var _presentedInModal: Bool = false
     // Explicit false stops inherited settings styling at chat/profile boundaries.
-    public var jerkgramSettingsScope: Bool? {
-        didSet { self.jerkgramRefreshSettingsSurface() }
+    public var jgrmSettingsScope: Bool? {
+        didSet { self.jgrmRefreshSettingsSurface() }
     }
     // The root Settings screen already owns its native backdrop.
-    public var jerkgramSettingsHasOwnBackdrop = false
-    public var jerkgramSettingsBackdropProvider: ((UIView?) -> UIView?)? {
-        didSet { self.jerkgramRefreshSettingsSurface(invalidateBackdrop: true) }
+    public var jgrmSettingsHasOwnBackdrop = false
+    public var jgrmSettingsBackdropProvider: ((UIView?) -> UIView?)? {
+        didSet { self.jgrmRefreshSettingsSurface(invalidateBackdrop: true) }
     }
-    open var jerkgramAcceptsSettingsSurface: Bool { return true }
+    open var jgrmAcceptsSettingsSurface: Bool { return true }
     // A child's first backdrop can become available without a new global style revision.
-    public let jerkgramSettingsStyleRevision = ValuePromise<Int>(0, ignoreRepeated: false)
-    public var jerkgramPreparesInheritedSettingsSurface = false
-    public var jerkgramTracksVisualSettings = false { didSet { self.jerkgramRefreshSettingsSurface() } }
-    open func jerkgramSettingsVisualStateUpdated() {}
-    private var jerkgramSettingsAppearanceVisible = false
-    private var jerkgramSettingsAppliedRevision: UInt64?
-    private var jerkgramSettingsDirtyRevision: UInt64?
-    private var jerkgramSettingsBackdropView: UIView?
-    private var jerkgramSettingsObserver: NSObjectProtocol?
+    public let jgrmSettingsStyleRevision = ValuePromise<Int>(0, ignoreRepeated: false)
+    public var jgrmPreparesInheritedSettingsSurface = false
+    public var jgrmTracksVisualSettings = false { didSet { self.jgrmRefreshSettingsSurface() } }
+    open func jgrmSettingsVisualStateUpdated() {}
+    private var jgrmSettingsAppearanceVisible = false
+    private var jgrmSettingsAppliedRevision: UInt64?
+    private var jgrmSettingsDirtyRevision: UInt64?
+    private var jgrmSettingsBackdropView: UIView?
+    private var jgrmSettingsObserver: NSObjectProtocol?
 
-    public var jerkgramSettingsSurfaceActive: Bool {
-        return JerkgramSettingsSurfacePolicy.active(isSettings: self.jerkgramSettingsScope == true, accepts: self.jerkgramAcceptsSettingsSurface, master: GhostBaseGlassStyle.isEnabled && GhostBaseGlassStyle.allowsTransparentSurfaces, enabled: GhostBaseGlassStyle.settingsTranslucencyEnabled, hasBackdrop: self.jerkgramSettingsHasOwnBackdrop || self.jerkgramSettingsBackdropView != nil)
+    public var jgrmSettingsSurfaceActive: Bool {
+        return JgrmSettingsSurfacePolicy.active(isSettings: self.jgrmSettingsScope == true, accepts: self.jgrmAcceptsSettingsSurface, master: GhostBaseGlassStyle.isEnabled && GhostBaseGlassStyle.allowsTransparentSurfaces, enabled: GhostBaseGlassStyle.settingsTranslucencyEnabled, hasBackdrop: self.jgrmSettingsHasOwnBackdrop || self.jgrmSettingsBackdropView != nil)
     }
 
-    public func jerkgramInheritSettingsSurface(from source: ViewController) {
-        guard self.jerkgramSettingsScope == nil, self.jerkgramAcceptsSettingsSurface, source.jerkgramSettingsScope == true else { return }
-        self.jerkgramSettingsBackdropProvider = source.jerkgramSettingsBackdropProvider
-        self.jerkgramSettingsScope = true
-        if self.jerkgramPreparesInheritedSettingsSurface {
-            self.jerkgramRefreshSettingsSurface(invalidateBackdrop: false, preparesPresentation: true)
+    public func jgrmInheritSettingsSurface(from source: ViewController) {
+        guard self.jgrmSettingsScope == nil, self.jgrmAcceptsSettingsSurface, source.jgrmSettingsScope == true else { return }
+        self.jgrmSettingsBackdropProvider = source.jgrmSettingsBackdropProvider
+        self.jgrmSettingsScope = true
+        if self.jgrmPreparesInheritedSettingsSurface {
+            self.jgrmRefreshSettingsSurface(invalidateBackdrop: false, preparesPresentation: true)
         }
     }
 
-    public func jerkgramRefreshSettingsSurface(invalidateBackdrop: Bool = false) {
-        self.jerkgramRefreshSettingsSurface(invalidateBackdrop: invalidateBackdrop, preparesPresentation: false)
+    public func jgrmRefreshSettingsSurface(invalidateBackdrop: Bool = false) {
+        self.jgrmRefreshSettingsSurface(invalidateBackdrop: invalidateBackdrop, preparesPresentation: false)
     }
 
-    private func jerkgramRefreshSettingsSurface(invalidateBackdrop: Bool, preparesPresentation: Bool) {
+    private func jgrmRefreshSettingsSurface(invalidateBackdrop: Bool, preparesPresentation: Bool) {
         guard Thread.isMainThread else {
             DispatchQueue.main.async { [weak self] in
-                self?.jerkgramRefreshSettingsSurface(invalidateBackdrop: invalidateBackdrop, preparesPresentation: preparesPresentation)
+                self?.jgrmRefreshSettingsSurface(invalidateBackdrop: invalidateBackdrop, preparesPresentation: preparesPresentation)
             }
             return
         }
-        guard self.jerkgramTracksVisualSettings || (self.jerkgramSettingsScope == true && self.jerkgramAcceptsSettingsSurface) else {
-            self.jerkgramSettingsBackdropView?.isHidden = true
+        guard self.jgrmTracksVisualSettings || (self.jgrmSettingsScope == true && self.jgrmAcceptsSettingsSurface) else {
+            self.jgrmSettingsBackdropView?.isHidden = true
             return
         }
-        if self.jerkgramSettingsObserver == nil {
-            self.jerkgramSettingsObserver = NotificationCenter.default.addObserver(forName: GhostBaseGlassStyle.settingsStyleDidChange, object: nil, queue: .main) { [weak self] _ in
-                JerkgramWave1Instrumentation.add("styleCallbacks")
-                self?.jerkgramRefreshSettingsSurface()
+        if self.jgrmSettingsObserver == nil {
+            self.jgrmSettingsObserver = NotificationCenter.default.addObserver(forName: GhostBaseGlassStyle.settingsStyleDidChange, object: nil, queue: .main) { [weak self] _ in
+                JgrmWave1Instrumentation.add("styleCallbacks")
+                self?.jgrmRefreshSettingsSurface()
             }
         }
         let revision = GhostBaseGlassStyle.visualRevision
-        if invalidateBackdrop { self.jerkgramSettingsAppliedRevision = nil }
-        let canReconcile = self.jerkgramSettingsAppearanceVisible || preparesPresentation
+        if invalidateBackdrop { self.jgrmSettingsAppliedRevision = nil }
+        let canReconcile = self.jgrmSettingsAppearanceVisible || preparesPresentation
         guard canReconcile else {
-            JerkgramWave1Instrumentation.add("deferredStyleCallbacks")
-            self.jerkgramSettingsDirtyRevision = revision
+            JgrmWave1Instrumentation.add("deferredStyleCallbacks")
+            self.jgrmSettingsDirtyRevision = revision
             return
         }
-        guard JerkgramVisualPolicy.shouldReconcile(visible: canReconcile, applied: self.jerkgramSettingsAppliedRevision, current: revision, dirty: self.jerkgramSettingsDirtyRevision != nil) else { return }
-        JerkgramWave1Instrumentation.add(self.jerkgramSettingsAppearanceVisible ? "visibleOwnerRefreshes" : "hiddenOwnerRefreshes")
-        self.jerkgramSettingsDirtyRevision = nil
-        self.jerkgramSettingsAppliedRevision = revision
-        let admitted = self.jerkgramSettingsScope == true && self.jerkgramAcceptsSettingsSurface && GhostBaseGlassStyle.settingsTranslucencyEnabled && GhostBaseGlassStyle.isEnabled && GhostBaseGlassStyle.allowsTransparentSurfaces
-        let predecessor = self.jerkgramSettingsBackdropView
-        if admitted && !self.jerkgramSettingsHasOwnBackdrop {
+        guard JgrmVisualPolicy.shouldReconcile(visible: canReconcile, applied: self.jgrmSettingsAppliedRevision, current: revision, dirty: self.jgrmSettingsDirtyRevision != nil) else { return }
+        JgrmWave1Instrumentation.add(self.jgrmSettingsAppearanceVisible ? "visibleOwnerRefreshes" : "hiddenOwnerRefreshes")
+        self.jgrmSettingsDirtyRevision = nil
+        self.jgrmSettingsAppliedRevision = revision
+        let admitted = self.jgrmSettingsScope == true && self.jgrmAcceptsSettingsSurface && GhostBaseGlassStyle.settingsTranslucencyEnabled && GhostBaseGlassStyle.isEnabled && GhostBaseGlassStyle.allowsTransparentSurfaces
+        let predecessor = self.jgrmSettingsBackdropView
+        if admitted && !self.jgrmSettingsHasOwnBackdrop {
             // Refresh or adopt the same material even when a hidden root had no
             // background at construction or released it during a master change.
-            self.jerkgramSettingsBackdropView = self.jerkgramSettingsBackdropProvider?(self.jerkgramSettingsBackdropView) ?? self.jerkgramSettingsBackdropView
+            self.jgrmSettingsBackdropView = self.jgrmSettingsBackdropProvider?(self.jgrmSettingsBackdropView) ?? self.jgrmSettingsBackdropView
         }
-        if preparesPresentation && admitted && !self.jerkgramSettingsHasOwnBackdrop && self.jerkgramSettingsBackdropView == nil {
+        if preparesPresentation && admitted && !self.jgrmSettingsHasOwnBackdrop && self.jgrmSettingsBackdropView == nil {
             // The root may not have supplied its scene yet. Let the usual
             // appearance reconciliation retry instead of consuming the revision.
-            self.jerkgramSettingsAppliedRevision = nil
+            self.jgrmSettingsAppliedRevision = nil
             return
         }
         // The picker must project its initial theme before constructing any
         // UIKit views. Ordinary lifecycle refreshes still project after attach.
-        let projectsBeforeLoad = preparesPresentation && admitted && self.jerkgramSettingsBackdropView != nil && !self.isViewLoaded
+        let projectsBeforeLoad = preparesPresentation && admitted && self.jgrmSettingsBackdropView != nil && !self.isViewLoaded
         if projectsBeforeLoad {
-            self.jerkgramSettingsVisualStateUpdated()
+            self.jgrmSettingsVisualStateUpdated()
             _ = self.view
         }
-        if self.isViewLoaded, let backdrop = self.jerkgramSettingsBackdropView {
+        if self.isViewLoaded, let backdrop = self.jgrmSettingsBackdropView {
             if admitted && backdrop.superview !== self.view { self.view.insertSubview(backdrop, at: 0) }
             backdrop.frame = self.view.bounds
             backdrop.isHidden = !admitted
             if !admitted { backdrop.removeFromSuperview() }
         }
         // Successor has entered its window and acquired the shared native lease.
-        if predecessor !== self.jerkgramSettingsBackdropView { predecessor?.removeFromSuperview() }
+        if predecessor !== self.jgrmSettingsBackdropView { predecessor?.removeFromSuperview() }
         if !projectsBeforeLoad {
-            self.jerkgramSettingsVisualStateUpdated()
+            self.jgrmSettingsVisualStateUpdated()
         }
-        self.jerkgramSettingsStyleRevision.set(Int(truncatingIfNeeded: revision))
+        self.jgrmSettingsStyleRevision.set(Int(truncatingIfNeeded: revision))
         if let layout = self.validLayout, self.isViewLoaded { self.containerLayoutUpdated(layout, transition: .immediate) }
     }
 
@@ -573,7 +573,7 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     
     deinit {
-        if let observer = self.jerkgramSettingsObserver { NotificationCenter.default.removeObserver(observer) }
+        if let observer = self.jgrmSettingsObserver { NotificationCenter.default.removeObserver(observer) }
     }
 
     open func updateNavigationBarLayout(_ layout: ContainerViewLayout, transition: ContainedViewLayoutTransition) {
@@ -637,7 +637,7 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
             self.statusBar.frame = CGRect(origin: CGPoint(), size: CGSize(width: layout.size.width, height: 40.0))
         }
         
-        self.jerkgramSettingsBackdropView?.frame = CGRect(origin: .zero, size: layout.size)
+        self.jgrmSettingsBackdropView?.frame = CGRect(origin: .zero, size: layout.size)
         self.updateNavigationBarLayout(layout, transition: transition)
         
         if self.automaticallyControlPresentationContextLayout {
@@ -658,7 +658,7 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
         self.view.autoresizingMask = []
         self.view.addSubview(self.statusBar.view)
         self.presentationContext.view = self.view
-        self.jerkgramRefreshSettingsSurface()
+        self.jgrmRefreshSettingsSurface()
     }
     
     open func loadDisplayNode() {
@@ -753,7 +753,7 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     
     public func push(_ controller: ViewController) {
-        controller.jerkgramInheritSettingsSurface(from: self)
+        controller.jgrmInheritSettingsSurface(from: self)
         (self.navigationController as? NavigationController)?.pushViewController(controller)
     }
     
@@ -768,7 +768,7 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     
     open func present(_ controller: ViewController, in context: PresentationContextType, with arguments: Any? = nil, blockInteraction: Bool = false, completion: @escaping () -> Void = {}) {
         if !(controller is StandalonePresentableController) {
-            controller.jerkgramInheritSettingsSurface(from: self)
+            controller.jgrmInheritSettingsSurface(from: self)
         }
         if !(controller is StandalonePresentableController), case .window = context, let arguments = arguments as? ViewControllerPresentationArguments, case .modalSheet = arguments.presentationAnimation, self.navigationController != nil {
             controller.navigationPresentation = .modal
@@ -803,9 +803,9 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     
     open override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        self.jerkgramSettingsAppearanceVisible = true
+        self.jgrmSettingsAppearanceVisible = true
         GhostBaseGlassStyle.invalidateVisualEnvironment()
-        self.jerkgramRefreshSettingsSurface()
+        self.jgrmRefreshSettingsSurface()
     }
 
     open override func viewWillDisappear(_ animated: Bool) {
@@ -815,9 +815,9 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     
     open override func viewDidDisappear(_ animated: Bool) {
-        self.jerkgramSettingsAppearanceVisible = false
-        self.jerkgramSettingsBackdropView?.removeFromSuperview()
-        self.jerkgramSettingsDirtyRevision = GhostBaseGlassStyle.visualRevision
+        self.jgrmSettingsAppearanceVisible = false
+        self.jgrmSettingsBackdropView?.removeFromSuperview()
+        self.jgrmSettingsDirtyRevision = GhostBaseGlassStyle.visualRevision
         self.activeInputView = self.activeInputViewCandidate
         
         super.viewDidDisappear(animated)
@@ -845,9 +845,9 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     
     open override func viewDidAppear(_ animated: Bool) {
-        self.jerkgramSettingsAppearanceVisible = true
+        self.jgrmSettingsAppearanceVisible = true
         self.activeInputView = nil
-        self.jerkgramRefreshSettingsSurface()
+        self.jgrmRefreshSettingsSurface()
         
         super.viewDidAppear(animated)
     }

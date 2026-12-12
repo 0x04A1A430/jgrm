@@ -156,7 +156,7 @@ enum PeerInfoMemberAction {
 }
 
 enum PeerInfoContextSubject {
-    case copyJerkgramMetric(String, ContextGesture?)
+    case copyJgrmMetric(String, ContextGesture?)
     case copyValue(String)
     case bio
     case phone(String)
@@ -241,15 +241,15 @@ final class PeerInfoScrollNode: ASScrollNode {
 }
 
 final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodeProtocol, ASScrollViewDelegate {
-    private var jerkgramProfileForwardWithoutAuthorEnabled: Bool {
-        let key = "jerkgram.Messages.ForwardWithoutAuthor"
-        let scopedKey = "jerkgram.account.\(self.context.account.peerId.toInt64()).setting.\(key)"
+    private var jgrmProfileForwardWithoutAuthorEnabled: Bool {
+        let key = "jgrm.Messages.ForwardWithoutAuthor"
+        let scopedKey = "jgrm.account.\(self.context.account.peerId.toInt64()).setting.\(key)"
         return (UserDefaults.standard.object(forKey: scopedKey) as? Bool)
             ?? (UserDefaults.standard.object(forKey: key) as? Bool)
             ?? true
     }
 
-    private func ensureJerkgramBackground(settings: GhostBaseProfileBlurSettings, attachToRoot: Bool) -> GhostBaseProfileBackgroundView {
+    private func ensureJgrmBackground(settings: GhostBaseProfileBlurSettings, attachToRoot: Bool) -> GhostBaseProfileBackgroundView {
         let background: GhostBaseProfileBackgroundView
         if let current = self.ghostBaseProfileBackgroundView {
             background = current
@@ -271,12 +271,12 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     }
 
     // Reconcile once per coherent revision, before the normal native layout.
-    func reconcileJerkgramVisualState(revision: UInt64) {
+    func reconcileJgrmVisualState(revision: UInt64) {
         self.ghostBaseProfileSceneVisible = true
         let settings = GhostBaseGlassStyle.allowsTransparentSurfaces ? GhostBaseProfileGlassRuntime.loadSettings() : nil
         let glassEnabled = settings != nil
         if let settings {
-            _ = self.ensureJerkgramBackground(settings: settings, attachToRoot: true)
+            _ = self.ensureJgrmBackground(settings: settings, attachToRoot: true)
         } else if let background = self.ghostBaseProfileBackgroundView {
             background.setSceneActive(false)
             background.removeFromSuperview()
@@ -285,13 +285,13 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             self.headerNode.ghostBasePerformanceProbe = nil
         }
         self.ghostBaseProfileMetricsSettings = GhostBaseProfileMetricsSettings.load()
-        self.headerNode.updateJerkgramVisualState(settings: settings)
-        self.paneContainerNode.updateJerkgramVisualState(glassEnabled: glassEnabled, revision: revision)
+        self.headerNode.updateJgrmVisualState(settings: settings)
+        self.paneContainerNode.updateJgrmVisualState(glassEnabled: glassEnabled, revision: revision)
         for sectionNode in self.regularSections.values {
-            sectionNode.updateJerkgramVisualState(glassEnabled: glassEnabled)
+            sectionNode.updateJgrmVisualState(glassEnabled: glassEnabled)
         }
         for sectionNode in self.editingSections.values {
-            sectionNode.updateJerkgramVisualState(glassEnabled: glassEnabled)
+            sectionNode.updateJgrmVisualState(glassEnabled: glassEnabled)
         }
         let fill = glassEnabled ? UIColor.clear : self.presentationData.theme.list.blocksBackgroundColor
         self.backgroundColor = fill
@@ -308,7 +308,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             let settings = GhostBaseProfileGlassRuntime.loadSettings() else { return nil }
         // The source scene is admitted for a visible descendant; hidden root
         // sections/header/layout remain dirty until the root appears.
-        let background = self.ensureJerkgramBackground(settings: settings, attachToRoot: false)
+        let background = self.ensureJgrmBackground(settings: settings, attachToRoot: false)
         if background.bounds.isEmpty {
             background.frame = CGRect(origin: .zero, size: self.validLayout?.0.size ?? self.view.bounds.size)
         }
@@ -453,7 +453,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         }
     }
     private(set) var data: PeerInfoScreenData?
-    private var jerkgramProfileObserverStartedPeerId: EnginePeer.Id?
+    private var jgrmProfileObserverStartedPeerId: EnginePeer.Id?
     
     var state = PeerInfoState(
         isEditing: false,
@@ -1036,7 +1036,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     })))
                 }
                 
-                if strongSelf.jerkgramCanForwardFromProfile(message: message, actions: actions, isScreenCopyProtected: isCopyProtected) {
+                if strongSelf.jgrmCanForwardFromProfile(message: message, actions: actions, isScreenCopyProtected: isCopyProtected) {
                     items.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_ContextMenuForward, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, _ in
                         c?.dismiss(completion: {
                             if let strongSelf = self {
@@ -1044,8 +1044,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                             }
                         })
                     })))
-                    if strongSelf.jerkgramProfileForwardWithoutAuthorEnabled && actions.options.contains(.forwardWithoutAuthor) {
-                        items.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.jerkgram.forwardWithoutAuthor, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, _ in
+                    if strongSelf.jgrmProfileForwardWithoutAuthorEnabled && actions.options.contains(.forwardWithoutAuthor) {
+                        items.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.jgrm.forwardWithoutAuthor, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, _ in
                             c?.dismiss(completion: {
                                 self?.forwardMessages(messageIds: [message.id], options: ChatInterfaceForwardOptionsState(hideNames: true, hideCaptions: false, unhideNamesOnCaptionChange: false))
                             })
@@ -1166,7 +1166,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                             })
                         })))
                         
-                        if strongSelf.jerkgramCanForwardFromProfile(message: message, actions: actions, isScreenCopyProtected: isCopyProtected) {
+                        if strongSelf.jgrmCanForwardFromProfile(message: message, actions: actions, isScreenCopyProtected: isCopyProtected) {
                             items.append(.action(ContextMenuActionItem(text: strings.Conversation_ContextMenuForward, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, f in
                                 c?.dismiss(completion: {
                                     if let strongSelf = self {
@@ -1174,8 +1174,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                                     }
                                 })
                             })))
-                            if strongSelf.jerkgramProfileForwardWithoutAuthorEnabled && actions.options.contains(.forwardWithoutAuthor) {
-                                items.append(.action(ContextMenuActionItem(text: strings.jerkgram.forwardWithoutAuthor, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, _ in
+                            if strongSelf.jgrmProfileForwardWithoutAuthorEnabled && actions.options.contains(.forwardWithoutAuthor) {
+                                items.append(.action(ContextMenuActionItem(text: strings.jgrm.forwardWithoutAuthor, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor) }, action: { c, _ in
                                     c?.dismiss(completion: {
                                         self?.forwardMessages(messageIds: [message.id], options: ChatInterfaceForwardOptionsState(hideNames: true, hideCaptions: false, unhideNamesOnCaptionChange: false))
                                     })
@@ -2474,10 +2474,10 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         chatPeerId: strongSelf.context.account.peerId,
                         selectedItems: selectedItems,
                         topStatusTitle: topStatusTitle,
-                        forceHasPremium: strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked
+                        forceHasPremium: strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked
                     ),
                     currentSelection: currentSelectedFileId,
-                    localAppearance: strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked,
+                    localAppearance: strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked,
                     destinationItemView: { [weak sourceView] in
                         return sourceView
                     }
@@ -2514,11 +2514,11 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 previousTimestamp = currentTimestamp
                 
                 let premiumConfiguration = PremiumConfiguration.with(appConfiguration: strongSelf.context.currentAppConfiguration.with { $0 })
-                guard !premiumConfiguration.isPremiumDisabled || (peer.id == strongSelf.context.account.peerId && strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked) else {
+                guard !premiumConfiguration.isPremiumDisabled || (peer.id == strongSelf.context.account.peerId && strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked) else {
                     return
                 }
                 
-                if peer.id == strongSelf.context.account.peerId, strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked {
+                if peer.id == strongSelf.context.account.peerId, strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked {
                 let emojiStatusSelectionController = EmojiStatusSelectionController(
                     context: strongSelf.context,
                     mode: .statusSelection,
@@ -2536,10 +2536,10 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         chatPeerId: strongSelf.context.account.peerId,
                         selectedItems: Set(peer.emojiStatus.map { [EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: $0.fileId)] } ?? []),
                         topStatusTitle: nil,
-                        forceHasPremium: strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked
+                        forceHasPremium: strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked
                     ),
                     currentSelection: peer.emojiStatus?.fileId,
-                    localAppearance: strongSelf.context.jerkgramLocalAppearance.snapshot.emojiUnlocked,
+                    localAppearance: strongSelf.context.jgrmLocalAppearance.snapshot.emojiUnlocked,
                     destinationItemView: { [weak sourceView] in
                         return sourceView
                     }
@@ -2761,7 +2761,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.headerNode.isAvatarExpanded, !self.isLentToExpansion else { return }
                 self.updateNavigation(transition: .immediate, additive: true, animateHeader: true)
-                self.updateJerkgramProfileBackground()
+                self.updateJgrmProfileBackground()
             }
         }
         
@@ -2774,12 +2774,12 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
 
         let localPresentationData: Signal<PeerInfoScreenData, NoError>
         if peerId == context.account.peerId {
-            localPresentationData = combineLatest(screenData, context.jerkgramLocalAppearance.updates)
+            localPresentationData = combineLatest(screenData, context.jgrmLocalAppearance.updates)
             |> map { [weak self] data, appearance -> PeerInfoScreenData in
                 guard let self else { return data }
-                let peer = context.jerkgramLocalAppearance.project(data.peer, snapshot: appearance)
-                let chatPeer = context.jerkgramLocalAppearance.project(data.chatPeer, snapshot: appearance)
-                let savedMessagesPeer = context.jerkgramLocalAppearance.project(data.savedMessagesPeer, snapshot: appearance)
+                let peer = context.jgrmLocalAppearance.project(data.peer, snapshot: appearance)
+                let chatPeer = context.jgrmLocalAppearance.project(data.chatPeer, snapshot: appearance)
+                let savedMessagesPeer = context.jgrmLocalAppearance.project(data.savedMessagesPeer, snapshot: appearance)
                 guard peer != data.peer || chatPeer != data.chatPeer || savedMessagesPeer != data.savedMessagesPeer else { return data }
                 return data.withPresentationPeer(peer, chatPeer: chatPeer, savedMessagesPeer: savedMessagesPeer, isSettings: self.isSettings)
             }
@@ -3082,21 +3082,21 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         }
         self.data = data
         if let peer = data.peer, case .user = peer,
-           let historyToken = jerkgramLegacyProfileHistoryToken(account: self.context.account) {
+           let historyToken = jgrmLegacyProfileHistoryToken(account: self.context.account) {
             // An unrelated UI refresh must not recreate a removed history from
             // the same pre-clear profile value. A fresh profile open or changed
             // observation is still admitted; JSON/file work stays on utility.
-            let firstAdmittedObservation = self.jerkgramProfileObserverStartedPeerId != peer.id
+            let firstAdmittedObservation = self.jgrmProfileObserverStartedPeerId != peer.id
             let previousPeer = previousData?.peer
             let previousAbout = (previousData?.cachedData as? CachedUserData)?.about
             let currentAbout = (data.cachedData as? CachedUserData)?.about
             if firstAdmittedObservation || previousPeer?.id != peer.id || previousPeer?.compactDisplayTitle != peer.compactDisplayTitle || previousPeer?.addressName != peer.addressName || previousAbout != currentAbout || previousPeer?.profileImageRepresentations.last?.resource.id.stringRepresentation != peer.profileImageRepresentations.last?.resource.id.stringRepresentation || String(describing: previousPeer?.emojiStatus) != String(describing: peer.emojiStatus) {
                 ghostBaseRecordObservedProfileV11G(historyToken: historyToken, peer: peer, cachedData: data.cachedData)
             }
-            // MARK: Jerkgram PROFILE_OBSERVER_FIRST_OPEN_V1
+            // MARK: Jgrm PROFILE_OBSERVER_FIRST_OPEN_V1
             if firstAdmittedObservation {
-                self.jerkgramProfileObserverStartedPeerId = peer.id
-                jerkgramProfileObserverBegin(account: self.context.account, peerId: peer.id)
+                self.jgrmProfileObserverStartedPeerId = peer.id
+                jgrmProfileObserverBegin(account: self.context.account, peerId: peer.id)
             }
             let oldChannel = previousData?.personalChannel
             let currentChannel = data.personalChannel
@@ -4357,7 +4357,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             return
         }
         if self.peerId == self.context.account.peerId {
-            controller.push(UserAppearanceScreen(context: self.context, updatedPresentationData: self.controller?.updatedPresentationData, localAppearance: self.context.jerkgramLocalAppearance.snapshot.colorsUnlocked))
+            controller.push(UserAppearanceScreen(context: self.context, updatedPresentationData: self.controller?.updatedPresentationData, localAppearance: self.context.jgrmLocalAppearance.snapshot.colorsUnlocked))
         } else if case .channel = self.data?.peer {
             controller.push(ChannelAppearanceScreen(context: self.context, updatedPresentationData: self.controller?.updatedPresentationData, peerId: self.peerId, boostStatus: self.boostStatus))
         }
@@ -5920,7 +5920,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         actions.forEach { $0() }
     }
 
-    private func updateJerkgramProfileBackground() {
+    private func updateJgrmProfileBackground() {
         guard let background = self.ghostBaseProfileBackgroundView else { return }
         let avatars = self.headerNode.avatarListNode
         let isExpanded = self.headerNode.isAvatarExpanded
@@ -5931,7 +5931,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         if !isExpanded {
             background.refreshAnimatedVideoOwner(avatars.avatarContainerNode.videoNode)
         } else if self.isSettings {
-            background.refreshAnimatedVideoOwner(expandedPage?.jerkgramBackdropVideoNode)
+            background.refreshAnimatedVideoOwner(expandedPage?.jgrmBackdropVideoNode)
         }
     }
 
@@ -6009,7 +6009,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         let headerTiming = self.ghostBaseProfileBackgroundView?.beginPerformanceSpan(.header)
         let headerHeight = self.headerNode.update(width: layout.size.width, containerHeight: layout.size.height, containerInset: headerInset, sideInsets: sideInsets, statusBarHeight: layout.navigationBarStatusBarHeight ?? 0.0, navigationHeight: navigationHeight, presentedInFormSheet: layout.presentedInFormSheet, isMediaOnly: self.isMediaOnly, contentOffset: self.isMediaOnly ? 212.0 : self.scrollNode.view.contentOffset.y, paneContainerY: self.paneContainerNode.frame.minY, presentationData: self.presentationData, peer: self.data?.savedMessagesPeer ?? self.data?.peer, cachedData: self.data?.cachedData, threadData: self.data?.threadData, peerNotificationSettings: self.data?.peerNotificationSettings, threadNotificationSettings: self.data?.threadNotificationSettings, globalNotificationSettings: self.data?.globalNotificationSettings, statusData: self.data?.status, panelStatusData: self.customStatusData, isSecretChat: self.peerId.namespace == Namespaces.Peer.SecretChat, isContact: self.data?.isContact ?? false, isSettings: self.isSettings, state: self.state, profileGiftsContext: self.data?.profileGiftsContext, screenData: self.data, isSearching: self.searchDisplayController != nil, metrics: layout.metrics, deviceMetrics: layout.deviceMetrics, transition: transition, additive: additive, animateHeader: transition.isAnimated)
         if let headerTiming { self.ghostBaseProfileBackgroundView?.endPerformanceSpan(.header, headerTiming) }
-        self.updateJerkgramProfileBackground()
+        self.updateJgrmProfileBackground()
         
         let headerFrame = CGRect(origin: CGPoint(x: 0.0, y: contentHeight), size: CGSize(width: layout.size.width, height: layout.size.height))
         if additive {
@@ -6052,7 +6052,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     self.scrollNode.insertSubnode(sectionNode, belowSubnode: self.paneContainerNode)
                     wasAdded = true
                 }
-                sectionNode.updateJerkgramVisualState(glassEnabled: self.ghostBaseProfileBackgroundView != nil)
+                sectionNode.updateJgrmVisualState(glassEnabled: self.ghostBaseProfileBackgroundView != nil)
                 
                 let fadesIn = wasAdded && transition.isAnimated && (self.isSettings || self.isMyProfile || sectionId == AnyHashable(InfoSection.agentProviders)) && !self.state.isEditing
                 if fadesIn {
@@ -6111,7 +6111,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             
             }
             var validEditingSections: [AnyHashable] = []
-            let editItems = self.jgMeasureSection("settings.sectionsEditingBuild") { (self.isSettings || self.isMyProfile) ? settingsEditingItems(data: self.data, state: self.state, context: self.context, presentationData: self.presentationData, interaction: self.interaction, isMyProfile: self.isMyProfile, hideOwnPhone: jerkgramOwnPhoneHidden(accountPeerId: self.context.account.peerId.toInt64())) : editingItems(data: self.data, boostStatus: self.boostStatus, state: self.state, chatLocation: self.chatLocation, context: self.context, presentationData: self.presentationData, interaction: self.interaction) }
+            let editItems = self.jgMeasureSection("settings.sectionsEditingBuild") { (self.isSettings || self.isMyProfile) ? settingsEditingItems(data: self.data, state: self.state, context: self.context, presentationData: self.presentationData, interaction: self.interaction, isMyProfile: self.isMyProfile, hideOwnPhone: jgrmOwnPhoneHidden(accountPeerId: self.context.account.peerId.toInt64())) : editingItems(data: self.data, boostStatus: self.boostStatus, state: self.state, chatLocation: self.chatLocation, context: self.context, presentationData: self.presentationData, interaction: self.interaction) }
 
             for (sectionId, sectionItems) in editItems {
                 var insets = UIEdgeInsets()
@@ -6406,10 +6406,10 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     }
         
     private func jgMeasureSection<T>(_ key: String, _ operation: () -> T) -> T {
-        guard self.isSettings, JerkgramPerformanceDiagnostics.shared.isRecording else { return operation() }
+        guard self.isSettings, JgrmPerformanceDiagnostics.shared.isRecording else { return operation() }
         let started = ProcessInfo.processInfo.systemUptime
         let result = operation()
-        JerkgramPerformanceDiagnostics.shared.measure(key, milliseconds: (ProcessInfo.processInfo.systemUptime - started) * 1000, startedAt: started, owner: 0)
+        JgrmPerformanceDiagnostics.shared.measure(key, milliseconds: (ProcessInfo.processInfo.systemUptime - started) * 1000, startedAt: started, owner: 0)
         return result
     }
 
@@ -6915,7 +6915,7 @@ public enum PeerInfoSwitchToGiftsTarget {
 }
 
 public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortcutResponder {
-    public override var jerkgramAcceptsSettingsSurface: Bool { return false }
+    public override var jgrmAcceptsSettingsSurface: Bool { return false }
 
     let context: AccountContext
     let updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?
@@ -7097,10 +7097,10 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         
         self._hasGlassStyle = true
         GhostBaseGlassStyle.publishThemeChange(identity: ObjectIdentifier(self.presentationData.theme))
-        self.jerkgramTracksVisualSettings = true
-        self.jerkgramSettingsHasOwnBackdrop = isSettings
-        self.jerkgramSettingsScope = isSettings
-        self.jerkgramSettingsBackdropProvider = { [weak self] existing in
+        self.jgrmTracksVisualSettings = true
+        self.jgrmSettingsHasOwnBackdrop = isSettings
+        self.jgrmSettingsScope = isSettings
+        self.jgrmSettingsBackdropProvider = { [weak self] existing in
             guard let self, self.isNodeLoaded else { return nil }
             return self.controllerNode.makeSettingsBackdropView(existing: existing)
         }
@@ -7521,14 +7521,14 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         super.present(controller, in: context, with: arguments, blockInteraction: blockInteraction, completion: completion)
     }
     
-    override public func jerkgramSettingsVisualStateUpdated() {
+    override public func jgrmSettingsVisualStateUpdated() {
         guard self.isNodeLoaded else { return }
-        self.controllerNode.reconcileJerkgramVisualState(revision: GhostBaseGlassStyle.visualRevision)
+        self.controllerNode.reconcileJgrmVisualState(revision: GhostBaseGlassStyle.visualRevision)
     }
 
     override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute(self.isSettings ? "settings" : "profile", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute(self.isSettings ? "settings" : "profile", owner: self)
         self.controllerNode.setGhostBaseProfileBackgroundActive(true)
     }
 
@@ -7546,7 +7546,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     
     override public func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        JerkgramPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
+        JgrmPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
 
         self.controllerNode.logoutConfirmationDisposable.set(nil)
         
@@ -7627,7 +7627,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute(self.isSettings ? "settings" : "profile", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute(self.isSettings ? "settings" : "profile", owner: self)
         
         DispatchQueue.main.async { [weak self] in
             self?.didAppear = true

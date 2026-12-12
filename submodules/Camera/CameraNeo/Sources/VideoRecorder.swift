@@ -630,7 +630,7 @@ final class VideoRecorder {
         assetWriter.shouldOptimizeForNetworkUse = false
 
         let compressionProperties: [String: Any] = [
-            AVVideoAverageBitRateKey: JerkgramRoundVideoSettings.bitrate,
+            AVVideoAverageBitRateKey: JgrmRoundVideoSettings.bitrate,
             AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
             AVVideoH264EntropyModeKey: AVVideoH264EntropyModeCABAC
         ]

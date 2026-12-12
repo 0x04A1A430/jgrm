@@ -38,8 +38,8 @@ func _internal_nextUnseenMessage(postbox: Postbox, network: Network, accountPeer
                 if holes.contains(where: { $0.lowerBound < id }) { return .answer(.loading) }
                 let messageId = MessageId(peerId: key.peerId, namespace: Namespaces.Message.Cloud, id: id)
                 guard let message = transaction.getMessage(messageId) else { return .answer(.message(messageId)) }
-                if JerkgramBlockedReactionPolicy.isMessageHidden(accountPeerId: accountPeerId, message: message) { continue }
-                if key.kind == .reaction, let attribute = message.attributes.first(where: { $0 is ReactionsMessageAttribute }) as? ReactionsMessageAttribute, !JerkgramBlockedReactionPolicy.hasVisibleUnseenReaction(accountPeerId: accountPeerId, message: message, attribute: attribute) { continue }
+                if JgrmBlockedReactionPolicy.isMessageHidden(accountPeerId: accountPeerId, message: message) { continue }
+                if key.kind == .reaction, let attribute = message.attributes.first(where: { $0 is ReactionsMessageAttribute }) as? ReactionsMessageAttribute, !JgrmBlockedReactionPolicy.hasVisibleUnseenReaction(accountPeerId: accountPeerId, message: message, attribute: attribute) { continue }
                 return .answer(.message(messageId))
             }
             // A filtered or bounded page must not be reported as an empty server counter.

@@ -20,7 +20,7 @@ import AvatarPlaceholderColors
 import GeneratedSources
 
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -223,8 +223,8 @@ private func getCommonTimeline(friends: [Friend]?, in context: TimelineProviderC
     let baseAppBundleId = String(appBundleIdentifier[..<lastDotRange.lowerBound])
     
     
-    let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+    let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "widget",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -234,7 +234,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     
     let passcodeConfigured = (try? PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))) != nil
     let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "widget",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -243,15 +243,15 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
 )
     
     guard let appGroupUrl = maybeAppGroupUrl, passcodeConfigured else {
-        let message = BuildConfig.jerkgramExtensionBoundarySummary(
+        let message = BuildConfig.jgrmExtensionBoundarySummary(
             process: "Widget", stage: "container", path: nil
         )
         completion(Timeline(entries: [SimpleEntry(date: entryDate, contents: .diagnostic(message))], policy: .atEnd))
         return
     }
-    let classification = BuildConfig.jerkgramExtensionContainerClassification(path: appGroupUrl.path)
+    let classification = BuildConfig.jgrmExtensionContainerClassification(path: appGroupUrl.path)
     if classification != "shared" {
-        let message = BuildConfig.jerkgramExtensionBoundarySummary(
+        let message = BuildConfig.jgrmExtensionBoundarySummary(
             process: "Widget", stage: "account", path: appGroupUrl.path
         )
         completion(Timeline(entries: [SimpleEntry(date: entryDate, contents: .diagnostic(message))], policy: .atEnd))
@@ -273,14 +273,14 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         completion(Timeline(entries: [SimpleEntry(date: entryDate, contents: .diagnostic("Account storage unavailable; existing data was not reset."))], policy: .atEnd))
         return
     }
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "widget",
     stage: "root",
     appGroupIdentifier: appGroupName,
     sharedContainerPath: appGroupUrl.path,
     detail: "telegram-data root ready"
 )
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "widget",
     stage: "encryption",
     appGroupIdentifier: appGroupName,
@@ -289,7 +289,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
 )
     let encryptionParameters = EngineValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: EngineValueBoxEncryptionParameters.Key(data: deviceSpecificEncryptionParameters.key)!, salt: EngineValueBoxEncryptionParameters.Salt(data: deviceSpecificEncryptionParameters.salt)!)
     
-    BuildConfig.jerkgramRecordExtensionDiagnostic(
+    BuildConfig.jgrmRecordExtensionDiagnostic(
         process: "widget",
         stage: "account",
         appGroupIdentifier: appGroupName,
@@ -491,7 +491,7 @@ struct AvatarItemView: View {
 }
 
 @available(iOSApplicationExtension 14.0, iOS 14.0, *)
-private struct JerkgramWidgetDiagnosticView: View {
+private struct JgrmWidgetDiagnosticView: View {
     let message: String
     var body: some View {
         VStack(spacing: 8.0) {
@@ -940,7 +940,7 @@ struct WidgetView: View {
     var body: some View {
         GeometryReader(content: { geometry in
             if case let .diagnostic(message) = data {
-                JerkgramWidgetDiagnosticView(message: message)
+                JgrmWidgetDiagnosticView(message: message)
             } else {
                 VStack(alignment: .center, spacing: 0.0, content: {
                 chatContentView(0, size: geometry.size)
@@ -1048,7 +1048,7 @@ struct AvatarsWidgetView: View {
     var body: some View {
         Group {
             if case let .diagnostic(message) = data {
-                JerkgramWidgetDiagnosticView(message: message)
+                JgrmWidgetDiagnosticView(message: message)
             } else {
                 VStack(alignment: .center, spacing: 18.0, content: {
             HStack(alignment: .center, spacing: nil, content: {

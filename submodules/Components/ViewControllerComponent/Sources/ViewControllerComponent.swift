@@ -283,7 +283,7 @@ open class ViewControllerComponentContainer: ViewController {
                 screenCornerRadii: layout.screenCornerRadii,
                 orientation: layout.metrics.orientation,
                 isVisible: self.currentIsVisible,
-                theme: self.resolvedTheme.jerkgramSettingsSurfaceTheme(enabled: self.controller?.jerkgramSettingsSurfaceActive ?? false),
+                theme: self.resolvedTheme.jgrmSettingsSurfaceTheme(enabled: self.controller?.jgrmSettingsSurfaceActive ?? false),
                 strings: self.presentationData.strings,
                 dateTimeFormat: self.presentationData.dateTimeFormat,
                 controller: { [weak self] in

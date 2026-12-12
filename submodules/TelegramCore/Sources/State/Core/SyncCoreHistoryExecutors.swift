@@ -295,7 +295,7 @@ extension AccountStateManager.Impl {
                 let invalidatedPts = (transaction.getPeerChatState(hole.peerId) as? ChannelState)?.invalidatedPts
                 let newestAtSend = historyFillSpaceProvenTop(transaction: transaction, peerId: hole.peerId, threadId: hole.threadId, namespace: hole.namespace, space: viewEntry.space)
                 // Keep the legacy user-only fill contract when LeanSyncCore is active.
-                let isBot = jerkgramIsBotAccount(accountPeerId: accountPeerId, peer: transaction.getPeer(accountPeerId))
+                let isBot = jgrmIsBotAccount(accountPeerId: accountPeerId, peer: transaction.getPeer(accountPeerId))
                 guard !isBot, let peer = transaction.getPeer(hole.peerId) else {
                     return (source, nil, nil, holeSequence, storedTopId, invalidatedPts, newestAtSend)
                 }

@@ -38,7 +38,7 @@ func _internal_markMessageContentAsConsumedInteractively(accountPeerId: PeerId, 
                                 }
                             }
                         } else {
-                            let ghostBaseReadGhostExtras = JerkgramGhostModePolicy.shared.shouldSuppress(accountPeerId: accountPeerId.toInt64(), peerId: message.id.peerId.toInt64(), flag: .readMessages)
+                            let ghostBaseReadGhostExtras = JgrmGhostModePolicy.shared.shouldSuppress(accountPeerId: accountPeerId.toInt64(), peerId: message.id.peerId.toInt64(), flag: .readMessages)
                             let ghostBaseShouldSuppressConsumedSync = ghostBaseReadGhostExtras && message.id.peerId.namespace != Namespaces.Peer.SecretChat
                             if !ghostBaseShouldSuppressConsumedSync {
                                 addSynchronizeConsumeMessageContentsOperation(transaction: transaction, messageIds: [message.id])
@@ -211,9 +211,9 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
         // A remote read receipt is the real consumed=true owner for outgoing
         // one-time media. Preserve the media and keep the view-once timeout
         // unscheduled when OneTimeSave is enabled; Secret Chats stay stock.
-        let jerkgramKeepOneTimeRemoteMedia = (
-            ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true)
-            && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false)
+        let jgrmKeepOneTimeRemoteMedia = (
+            ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true)
+            && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false)
             && message.id.peerId.namespace != Namespaces.Peer.SecretChat
             && message.minAutoremoveOrClearTimeout == viewOnceTimeout
             && message.attributes.contains(where: { $0 is ConsumableContentMessageAttribute })
@@ -223,7 +223,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
 
             if let attribute = updatedAttributes[i] as? AutoremoveTimeoutMessageAttribute {
                 if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
-                    if jerkgramKeepOneTimeRemoteMedia {
+                    if jgrmKeepOneTimeRemoteMedia {
                         updatedAttributes[i] = AutoremoveTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: nil)
                     } else {
                         updatedAttributes[i] = AutoremoveTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
@@ -232,17 +232,17 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
                                  
                     if message.id.peerId.namespace == Namespaces.Peer.SecretChat {
                     } else {
-                        if !jerkgramKeepOneTimeRemoteMedia && (attribute.timeout == viewOnceTimeout || timestamp >= autoremoveExpiryTimestamp(countdownBeginTime: countdownBeginTime, timeout: attribute.timeout)) {
+                        if !jgrmKeepOneTimeRemoteMedia && (attribute.timeout == viewOnceTimeout || timestamp >= autoremoveExpiryTimestamp(countdownBeginTime: countdownBeginTime, timeout: attribute.timeout)) {
                             for i in 0 ..< updatedMedia.count {
                                 if let _ = updatedMedia[i] as? TelegramMediaImage {
-                                    let ghostBaseOT1KeepOutgoingTimerLocal = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
+                                    let ghostBaseOT1KeepOutgoingTimerLocal = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
                                     if ghostBaseOT1KeepOutgoingTimerLocal {
                                     } else {
                                         updatedMedia[i] = TelegramMediaExpiredContent(data: .image)
                                     }
                                 } else if let file = updatedMedia[i] as? TelegramMediaFile {
-                                    let ghostBaseKeepVoiceCircleLocal = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && (file.isInstantVideo || file.isVoice))
-                                    let ghostBaseOT1KeepOutgoingTimerLocal = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
+                                    let ghostBaseKeepVoiceCircleLocal = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && (file.isInstantVideo || file.isVoice))
+                                    let ghostBaseOT1KeepOutgoingTimerLocal = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
 
                                     if file.isInstantVideo {
                                         if !(ghostBaseKeepVoiceCircleLocal || ghostBaseOT1KeepOutgoingTimerLocal) {
@@ -267,7 +267,7 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
                 }
             } else if let attribute = updatedAttributes[i] as? AutoclearTimeoutMessageAttribute {
                 if (attribute.countdownBeginTime == nil || attribute.countdownBeginTime == 0) && message.containsSecretMedia {
-                    if jerkgramKeepOneTimeRemoteMedia {
+                    if jgrmKeepOneTimeRemoteMedia {
                         updatedAttributes[i] = AutoclearTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: nil)
                     } else {
                         updatedAttributes[i] = AutoclearTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: countdownBeginTime)
@@ -277,11 +277,11 @@ func markMessageContentAsConsumedRemotely(transaction: Transaction, messageId: M
                     if message.id.peerId.namespace == Namespaces.Peer.SecretChat {
                     } else {
                         for i in 0 ..< updatedMedia.count {
-                            if !jerkgramKeepOneTimeRemoteMedia && (attribute.timeout == viewOnceTimeout || timestamp >= autoremoveExpiryTimestamp(countdownBeginTime: countdownBeginTime, timeout: attribute.timeout)) {
+                            if !jgrmKeepOneTimeRemoteMedia && (attribute.timeout == viewOnceTimeout || timestamp >= autoremoveExpiryTimestamp(countdownBeginTime: countdownBeginTime, timeout: attribute.timeout)) {
                                 if let _ = updatedMedia[i] as? TelegramMediaImage {
                                     updatedMedia[i] = TelegramMediaExpiredContent(data: .image)
                                 } else if let file = updatedMedia[i] as? TelegramMediaFile {
-                                    let ghostBaseKeepVoiceCircleLocal = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && (file.isInstantVideo || file.isVoice))
+                                    let ghostBaseKeepVoiceCircleLocal = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && (file.isInstantVideo || file.isVoice))
                                     if file.isInstantVideo {
                                         if !ghostBaseKeepVoiceCircleLocal {
                                             updatedMedia[i] = TelegramMediaExpiredContent(data: .videoMessage)

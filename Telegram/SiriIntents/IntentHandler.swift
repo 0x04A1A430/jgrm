@@ -63,7 +63,7 @@ private struct ExtensionEnvironment {
 /// time, which crashed in the release of a torn reference. A global's initializer runs under
 /// `swift_once`, so every other handler waits for the first one and reads its result. Nothing
 /// in it may read `extensionEnvironment` (a once that re-enters itself deadlocks).
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -208,7 +208,7 @@ private let extensionEnvironment: ExtensionEnvironment? = {
     
     let baseAppBundleId = String(appBundleIdentifier[..<lastDotRange.lowerBound])
     
-    let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+    let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
     guard let appGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName) else {
         return nil
     }
@@ -324,7 +324,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
         let apiHash: String = buildConfig.apiHash
         let languagesCategory = "ios"
         
-        let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+        let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
         guard (try? PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))) != nil else { return }
         
         guard let environment = extensionEnvironment else {

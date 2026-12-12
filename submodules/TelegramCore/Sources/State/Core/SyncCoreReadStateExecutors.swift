@@ -140,7 +140,7 @@ private func syncCorePeerReadPush(postbox: Postbox, network: Network, accountPee
         }
         let pushed = SyncCoreReadStateAnswerBox(.pushed(namespace: namespace, state: readState))
         if peerId.namespace != Namespaces.Peer.SecretChat,
-           JerkgramGhostModePolicy.shared.shouldSuppress(accountPeerId: accountPeerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages) {
+           JgrmGhostModePolicy.shared.shouldSuppress(accountPeerId: accountPeerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages) {
             // Match the legacy path: settle the local push without sending a read receipt.
             return .single(.pushed(content: pushed))
         }

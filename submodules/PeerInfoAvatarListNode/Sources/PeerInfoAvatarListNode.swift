@@ -212,17 +212,17 @@ public final class PeerInfoAvatarListItemNode: ASDisplayNode {
     public let imageNode: TransformImageNode
     private var videoNode: UniversalVideoNode? {
         didSet {
-            self.jerkgramVideoSource.set(.single(self.videoNode))
+            self.jgrmVideoSource.set(.single(self.videoNode))
         }
     }
-    private let jerkgramVideoSource = Promise<UniversalVideoNode?>(nil)
-    public var jerkgramBackdropVideoNode: UniversalVideoNode? { return self.videoNode }
-    public var jerkgramBackdropVideo: Signal<UniversalVideoNode?, NoError> {
-        return self.jerkgramVideoSource.get()
+    private let jgrmVideoSource = Promise<UniversalVideoNode?>(nil)
+    public var jgrmBackdropVideoNode: UniversalVideoNode? { return self.videoNode }
+    public var jgrmBackdropVideo: Signal<UniversalVideoNode?, NoError> {
+        return self.jgrmVideoSource.get()
     }
-    private let jerkgramImageSource = Promise<UIImage?>(nil)
-    public var jerkgramBackdropImage: Signal<UIImage?, NoError> {
-        return self.jerkgramImageSource.get()
+    private let jgrmImageSource = Promise<UIImage?>(nil)
+    public var jgrmBackdropImage: Signal<UIImage?, NoError> {
+        return self.jgrmImageSource.get()
     }
     private var videoContent: NativeVideoContent?
     private var videoStartTimestamp: Double?
@@ -530,7 +530,7 @@ public final class PeerInfoAvatarListItemNode: ASDisplayNode {
         let usesImageReadiness = videoPeerReference == nil && markup == nil
         self.imageNode.imageUpdated = { [weak self] image in
             guard let self else { return }
-            self.jerkgramImageSource.set(.single(image))
+            self.jgrmImageSource.set(.single(image))
             if usesImageReadiness && !self.didSetReady {
                 self.didSetReady = true
                 // Cached images can arrive inside setSignal while the pager is binding this item.

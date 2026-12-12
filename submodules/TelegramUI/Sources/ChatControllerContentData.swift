@@ -795,7 +795,7 @@ extension ChatControllerImpl {
                         shouldDismiss = true
                     }
                     
-                    if jerkgramIsRetainedExcludedChat(peerView.peers[peerView.peerId]) { shouldDismiss = false }
+                    if jgrmIsRetainedExcludedChat(peerView.peers[peerView.peerId]) { shouldDismiss = false }
 
                     var wasGroupChannel: Bool?
                     if let previousPeerView = strongSelf.state.peerView, let info = (previousPeerView.peers[previousPeerView.peerId] as? TelegramChannel)?.info {
@@ -946,7 +946,7 @@ extension ChatControllerImpl {
                     
                     var isNotAccessible: Bool = false
                     if let cachedChannelData = peerView.cachedData as? CachedChannelData {
-                        isNotAccessible = cachedChannelData.isNotAccessible && !jerkgramIsRetainedExcludedChat(peerView.peers[peerView.peerId])
+                        isNotAccessible = cachedChannelData.isNotAccessible && !jgrmIsRetainedExcludedChat(peerView.peers[peerView.peerId])
                     }
                     
                     if firstTime && isNotAccessible {
@@ -1744,7 +1744,7 @@ extension ChatControllerImpl {
                         
                         var isNotAccessible: Bool = false
                         if let cachedChannelData = peerView.cachedData as? CachedChannelData {
-                            isNotAccessible = cachedChannelData.isNotAccessible && !jerkgramIsRetainedExcludedChat(peerView.peers[peerView.peerId])
+                            isNotAccessible = cachedChannelData.isNotAccessible && !jgrmIsRetainedExcludedChat(peerView.peers[peerView.peerId])
                         }
                         
                         if firstTime && isNotAccessible {
@@ -2232,13 +2232,13 @@ extension ChatControllerImpl {
                         isHidden,
                         hasAutoTranslate,
                         ApplicationSpecificNotice.translationSuggestion(accountManager: context.sharedContext.accountManager),
-                        jerkgramTranslationPolicyChanges(context: context)
+                        jgrmTranslationPolicyChanges(context: context)
                     ) |> mapToSignal { isPremium, isHidden, hasAutoTranslate, counterAndTimestamp, _ -> Signal<ChatPresentationTranslationState?, NoError> in
                         var maybeSuggestPremium = false
                         if counterAndTimestamp.0 >= 3 {
                             maybeSuggestPremium = true
                         }
-                        if (isPremium || maybeSuggestPremium || hasAutoTranslate || jerkgramEnhancedTranslationEnabled(context: context)) && !isHidden {
+                        if (isPremium || maybeSuggestPremium || hasAutoTranslate || jgrmEnhancedTranslationEnabled(context: context)) && !isHidden {
                             return chatTranslationState(context: context, peerId: peerId, threadId: chatLocation.threadId)
                             |> map { translationState -> ChatPresentationTranslationState? in
                                 if let translationState, !translationState.fromLang.isEmpty && (translationState.fromLang != baseLanguageCode || translationState.isEnabled) {

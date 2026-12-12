@@ -25,8 +25,8 @@ func _internal_terminateSecretChat(transaction: Transaction, peerId: PeerId, req
 }
 
 func _internal_removePeerChat(account: Account, transaction: Transaction, mediaBox: MediaBox, peerId: PeerId, reportChatSpam: Bool, deleteGloballyIfPossible: Bool) {
-    if let peer = transaction.getPeer(peerId), jerkgramIsRetainedExcludedChat(peer) {
-        jerkgramClearRetainedExcludedChat(transaction: transaction, peer: peer)
+    if let peer = transaction.getPeer(peerId), jgrmIsRetainedExcludedChat(peer) {
+        jgrmClearRetainedExcludedChat(transaction: transaction, peer: peer)
         transaction.setPeerChatInterfaceState(peerId, state: nil)
         _internal_clearHistory(transaction: transaction, mediaBox: mediaBox, peerId: peerId, threadId: nil, namespaces: .all)
         transaction.updatePeerChatListInclusion(peerId, inclusion: .notIncluded)

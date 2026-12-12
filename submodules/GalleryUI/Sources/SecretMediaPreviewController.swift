@@ -426,7 +426,7 @@ public final class SecretMediaPreviewController: ViewController {
             self.screenCaptureEventsDisposable = (screenCaptureEvents()
             |> deliverOnMainQueue).start(next: { [weak self] _ in
                 if let strongSelf = self, strongSelf.traceVisibility() {
-                    let ghostBaseAllowOneTimeScreenshots = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeScreenshots") as? Bool) ?? false) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && strongSelf.messageId.peerId.namespace != Namespaces.Peer.SecretChat)
+                    let ghostBaseAllowOneTimeScreenshots = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeScreenshots") as? Bool) ?? false) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && strongSelf.messageId.peerId.namespace != Namespaces.Peer.SecretChat)
                     if strongSelf.currentNodeMessageIsViewOnce && ghostBaseAllowOneTimeScreenshots {
                         return
                     }
@@ -483,7 +483,7 @@ public final class SecretMediaPreviewController: ViewController {
             return
         }
 
-        let ghostBaseTimedPreviewSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
+        let ghostBaseTimedPreviewSave = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
         guard ghostBaseTimedPreviewSave, let media = mediaForMessage(message: message) else {
             return
         }
@@ -505,7 +505,7 @@ public final class SecretMediaPreviewController: ViewController {
         guard let message = self.messageView?.message else {
             return
         }
-        let ru = self.presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
+        let ru = self.presentationData.strings.jgrm.languageCode.hasPrefix("ru")
         let alert = textAlertController(
             context: self.context,
             title: ru ? "Сжечь медиа?" : "Burn this media?",
@@ -571,8 +571,8 @@ public final class SecretMediaPreviewController: ViewController {
             }
         }
         if let message = message {
-            let ru = self.presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
-            let ghostBaseTimedPreviewSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
+            let ru = self.presentationData.strings.jgrm.languageCode.hasPrefix("ru")
+            let ghostBaseTimedPreviewSave = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
             var rightBarButtonItems: [UIBarButtonItem] = []
             if ghostBaseTimedPreviewSave, let media = mediaForMessage(message: message) {
                 let saveTitle = media is TelegramMediaFile ? self.presentationData.strings.Gallery_SaveVideo : self.presentationData.strings.Gallery_SaveImage
@@ -602,7 +602,7 @@ public final class SecretMediaPreviewController: ViewController {
                     }
                 }
                                 
-                let ghostBaseAllowOneTimeSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil)
+                let ghostBaseAllowOneTimeSave = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil)
                 let entry = GalleryEntry(entry: MessageHistoryEntry(message: message, isRead: false, location: nil, monthLocation: nil, attributes: MutableMessageHistoryEntryAttributes(authorIsContact: false)))
                 guard let item = galleryItemForEntry(context: self.context, presentationData: self.presentationData, entry: entry, streamVideos: false, hideControls: !ghostBaseAllowOneTimeSave, isSecret: !ghostBaseAllowOneTimeSave, playbackRate: { nil }, peerIsCopyProtected: !ghostBaseAllowOneTimeSave, tempFilePath: tempFilePath, playbackCompleted: { [weak self] in
                     if let self {
@@ -624,7 +624,7 @@ public final class SecretMediaPreviewController: ViewController {
                     self?.didSetReady = true
                 }
                 self._ready.set(ready |> map { true })
-                let ghostBaseKeepOneTimeLocal = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.minAutoremoveOrClearTimeout != nil && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
+                let ghostBaseKeepOneTimeLocal = (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true) && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.minAutoremoveOrClearTimeout != nil && message.id.peerId.namespace != Namespaces.Peer.SecretChat)
                 if !ghostBaseKeepOneTimeLocal {
                     self.markMessageAsConsumedDisposable.set(self.context.engine.messages.markMessageContentAsConsumedInteractively(messageId: message.id).start())
                 }

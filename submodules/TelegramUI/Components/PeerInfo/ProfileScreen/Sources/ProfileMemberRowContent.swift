@@ -56,7 +56,7 @@ final class ProfileMemberRowContent: ProfileInfoRowCustomContent {
 
     private var botBadgeTitle: String? {
         guard let state = self.state, case .account = state.member else { return nil }
-        return JerkgramBotAccountBadge.title(peer: state.member.peer, languageCode: state.presentationData.strings.baseLanguageCode)
+        return JgrmBotAccountBadge.title(peer: state.member.peer, languageCode: state.presentationData.strings.baseLanguageCode)
     }
     /// The coloured page's theme for the row, kept while its base and colours are the same: `ItemListPeerItem` compares
     /// themes by identity, and a new one would redraw its assets on every layout.
@@ -242,11 +242,11 @@ final class ProfileMemberRowContent: ProfileInfoRowCustomContent {
             badge = current
         } else {
             badge = UILabel()
-            badge.font = JerkgramBotAccountBadge.font
-            badge.textColor = JerkgramBotAccountBadge.textColor
-            badge.backgroundColor = JerkgramBotAccountBadge.backgroundColor
+            badge.font = JgrmBotAccountBadge.font
+            badge.textColor = JgrmBotAccountBadge.textColor
+            badge.backgroundColor = JgrmBotAccountBadge.backgroundColor
             badge.textAlignment = .center
-            badge.layer.cornerRadius = JerkgramBotAccountBadge.height * 0.5
+            badge.layer.cornerRadius = JgrmBotAccountBadge.height * 0.5
             badge.clipsToBounds = true
             badge.isUserInteractionEnabled = false
             badge.isAccessibilityElement = false
@@ -254,15 +254,15 @@ final class ProfileMemberRowContent: ProfileInfoRowCustomContent {
             self.botBadgeLabel = badge
         }
         badge.text = title
-        let badgeWidth = ceil(badge.intrinsicContentSize.width) + JerkgramBotAccountBadge.horizontalPadding
+        let badgeWidth = ceil(badge.intrinsicContentSize.width) + JgrmBotAccountBadge.horizontalPadding
         let name = state.member.peer.displayTitle(strings: state.presentationData.strings, displayOrder: state.presentationData.nameDisplayOrder)
         let nameWidth = ceil((name as NSString).size(withAttributes: [.font: Font.regular(17.0)]).width)
         let titleOrigin: CGFloat = 65.0
         let reserve: CGFloat = state.badge == nil ? 16.0 : 58.0
         let rightLimit = width - reserve - badgeWidth
         badge.frame = CGRect(x: max(titleOrigin, min(titleOrigin + nameWidth + 7.0, rightLimit)),
-                             y: floor((height - JerkgramBotAccountBadge.height) * 0.5),
-                             width: badgeWidth, height: JerkgramBotAccountBadge.height)
+                             y: floor((height - JgrmBotAccountBadge.height) * 0.5),
+                             width: badgeWidth, height: JgrmBotAccountBadge.height)
         badge.isHidden = rightLimit < titleOrigin
     }
 }

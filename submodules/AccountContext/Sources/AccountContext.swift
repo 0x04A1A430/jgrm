@@ -168,7 +168,7 @@ public struct ChatAvailableMessageActionOptions: OptionSet {
 
 // Insert these capabilities only after the existing structural forward guards pass.
 // Keep raw copy-protection metadata separate from action-specific permission.
-public func jerkgramSelectionActions(isCopyProtected: Bool, canOverrideProtection: Bool, enabled: Bool, allowForward: Bool, allowSave: Bool) -> ChatAvailableMessageActionOptions {
+public func jgrmSelectionActions(isCopyProtected: Bool, canOverrideProtection: Bool, enabled: Bool, allowForward: Bool, allowSave: Bool) -> ChatAvailableMessageActionOptions {
     var result: ChatAvailableMessageActionOptions = []
     if !isCopyProtected || (canOverrideProtection && enabled && allowForward) {
         result.insert(.forward)
@@ -1653,10 +1653,10 @@ public protocol SharedAccountContext: AnyObject {
         mode: ChatHistoryListMode
     ) -> ChatHistoryListNode
     func subscribeChatListData(context: AccountContext, location: ChatListControllerLocation) -> Signal<EngineChatList, NoError>
-    func jerkgramPreviewEditHistoryMessages(message: EngineMessage) -> [EngineMessage]
+    func jgrmPreviewEditHistoryMessages(message: EngineMessage) -> [EngineMessage]
     func makeChatMessagePreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)?, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, requestUpdate: (() -> Void)?) -> ListViewItem
-    func jerkgramMakeSettingsPreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)?, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, openMessageContextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)?) -> ListViewItem
-    func jerkgramMakeSettingsPreviewContextController(presentationData: PresentationData, message: EngineMessage, selectAll: Bool, node: ASDisplayNode, recognizer: UIGestureRecognizer?, visibleArea: @escaping () -> CGRect?, historyTitle: String, openHistory: @escaping () -> Void) -> ViewController?
+    func jgrmMakeSettingsPreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)?, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, openMessageContextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)?) -> ListViewItem
+    func jgrmMakeSettingsPreviewContextController(presentationData: PresentationData, message: EngineMessage, selectAll: Bool, node: ASDisplayNode, recognizer: UIGestureRecognizer?, visibleArea: @escaping () -> CGRect?, historyTitle: String, openHistory: @escaping () -> Void) -> ViewController?
     /// A message bubble's content for a feed row (the News tab's expanded post): the bubble's text, link preview and
     /// other content, drawn without the bubble's background and author line. The host draws the channel line and the
     /// photos and videos (the item never shows them).
@@ -2021,7 +2021,7 @@ public protocol AccountContext: AnyObject {
     var sharedContext: SharedAccountContext { get }
     var account: Account { get }
     var engine: TelegramEngine { get }
-    var jerkgramLocalAppearance: JerkgramLocalAppearanceStore { get }
+    var jgrmLocalAppearance: JgrmLocalAppearanceStore { get }
     var twoStepAuthData: Promise<TwoStepAuthData?> { get }
     
     var liveLocationManager: LiveLocationManager? { get }

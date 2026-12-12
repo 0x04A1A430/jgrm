@@ -292,7 +292,7 @@ public final class EmojiStatusSelectionComponent: Component {
 
 public final class EmojiStatusSelectionController: ViewController {
     // This anchored popup keeps the presenting settings screen visible.
-    override public var jerkgramAcceptsSettingsSurface: Bool { return false }
+    override public var jgrmAcceptsSettingsSurface: Bool { return false }
 
     private final class Node: ViewControllerTracingNode {
         private struct EmojiSearchResult {
@@ -1586,7 +1586,7 @@ public final class EmojiStatusSelectionController: ViewController {
         case .statusSelection, .customStatusSelection, .backgroundSelection: self.localAppearance = localAppearance
         default: self.localAppearance = false
         }
-        self.localAppearanceGeneration = localAppearance ? context.jerkgramLocalAppearance.snapshot.activityGeneration : nil
+        self.localAppearanceGeneration = localAppearance ? context.jgrmLocalAppearance.snapshot.activityGeneration : nil
         self.mode = mode
         self.sourceView = sourceView
         self.emojiContent = emojiContent
@@ -1606,7 +1606,7 @@ public final class EmojiStatusSelectionController: ViewController {
         guard self.localAppearance else { return false }
         switch self.mode {
         case .statusSelection:
-            let store = self.context.jerkgramLocalAppearance
+            let store = self.context.jgrmLocalAppearance
             // Always consume a local session, including revoked/stale sessions.
             // A rejected local save must never fall through to native API setters.
             guard store.snapshot.emojiUnlocked else { return true }

@@ -295,7 +295,7 @@ private class ReplyThreadHistoryContextImpl {
                 }
             }
 
-            let inputPeer = transaction.getPeer(messageIndex.id.peerId).flatMap { peer in jerkgramIsRetainedExcludedChat(peer) ? nil : apiInputPeer(peer) }
+            let inputPeer = transaction.getPeer(messageIndex.id.peerId).flatMap { peer in jgrmIsRetainedExcludedChat(peer) ? nil : apiInputPeer(peer) }
             if inputPeer != nil {
                 // Kept until the server has it (R-6): `managedThreadReadPushes` sends it, where this sent it once.
                 addPendingThreadRead(transaction: transaction, peerId: peerId, threadId: threadId, maxId: messageIndex.id.id)

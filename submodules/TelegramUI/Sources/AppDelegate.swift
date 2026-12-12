@@ -63,7 +63,7 @@ import ChatMediaSend
 import AlertComponent
 #endif
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -366,7 +366,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
     )
 }
 
-// JERKGRAM_LEGACY_NAMESPACE_BEGIN
+// JGRM_LEGACY_NAMESPACE_BEGIN
 //
 //
 // UserDefaults.set(...) calls at the very beginning
@@ -378,15 +378,15 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
 //   3. writes the domain once;
 //   4. stores a one-shot migration marker.
 //
-// Canonical namespace remains jerkgram.*.
+// Canonical namespace remains jgrm.*.
 // Legacy values are copied, never deleted.
-// Existing jerkgram.* values always win.
+// Existing jgrm.* values always win.
 //
-private enum JerkGramLegacyDefaultsMigration {
-    private static let canonicalPrefix = "jerkgram."
+private enum JgrmLegacyDefaultsMigration {
+    private static let canonicalPrefix = "jgrm."
 
     private static let migrationMarker =
-        "jerkgram.runtime.namespaceMigration.v1"
+        "jgrm.runtime.namespaceMigration.v1"
 
     private static func legacyPrefixLength(
         _ key: String
@@ -485,23 +485,23 @@ private enum JerkGramLegacyDefaultsMigration {
 
         if let sharedDefaults =
             UserDefaults(
-                suiteName: "group.com.jerkgram.ios"
+                suiteName: "group.com.jgrm.ios"
             ) {
             self.migrateDomain(
                 defaults: sharedDefaults,
-                domainName: "group.com.jerkgram.ios"
+                domainName: "group.com.jgrm.ios"
             )
         }
     }
 }
-// JERKGRAM_LEGACY_NAMESPACE_END
+// JGRM_LEGACY_NAMESPACE_END
 
 
 
-final class JerkgramMemorySampler {
-    static let shared = JerkgramMemorySampler()
+final class JgrmMemorySampler {
+    static let shared = JgrmMemorySampler()
 
-    private let queue = DispatchQueue(label: "jerkgram.memory.sampler", qos: .utility)
+    private let queue = DispatchQueue(label: "jgrm.memory.sampler", qos: .utility)
     private let lock = NSLock()
     private var isSampling = false
     private var completions: [String: (Int) -> Void] = [:]
@@ -612,8 +612,8 @@ final class JerkgramMemorySampler {
         
         let baseAppBundleId = Bundle.main.bundleIdentifier!
         
-        let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+        let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -654,15 +654,15 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     private var recaptchaClientsBySiteKey: [String: Promise<RecaptchaClient>] = [:]
         
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        // MARK: Jerkgram ANALYTICS_V3_LIFECYCLE
-        JerkgramAnalyticsV3Bridge.shared.bootstrap(appGroupURL: FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: jerkgramResolvedApplicationGroupIdentifier(
+        // MARK: Jgrm ANALYTICS_V3_LIFECYCLE
+        JgrmAnalyticsV3Bridge.shared.bootstrap(appGroupURL: FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: jgrmResolvedApplicationGroupIdentifier(
                 fallback: "group.\(Bundle.main.bundleIdentifier ?? "")"
             )
         ))
-        JerkGramLegacyDefaultsMigration.run()
-        JerkgramAnalyticsV3Bridge.shared.synchronizeConsent()
-        jerkgramScheduleArchiveStagingMaintenance()
+        JgrmLegacyDefaultsMigration.run()
+        JgrmAnalyticsV3Bridge.shared.synchronizeConsent()
+        jgrmScheduleArchiveStagingMaintenance()
         precondition(!testIsLaunched)
         testIsLaunched = true
         CrashReportCollector.shared.start()
@@ -884,8 +884,8 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         
         let baseAppBundleId = Bundle.main.bundleIdentifier!
         
-        let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+        let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -896,7 +896,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             BuildConfig.keychainAccessGroup(baseAppBundleId: baseAppBundleId)
         })) != nil
         let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -1077,14 +1077,14 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             self.launchStorageAlert = alert
             return true
         }
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "root",
     appGroupIdentifier: appGroupName,
     sharedContainerPath: appGroupUrl.path,
     detail: "telegram-data root ready"
 )
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "encryption",
     appGroupIdentifier: appGroupName,
@@ -1325,16 +1325,16 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         }, getAvailableAlternateIcons: {
             if #available(iOS 10.3, *) {
                 var icons = [
-                    PresentationAppIcon(name: "JerkGramSteelReveal", imageName: "JerkGramSteelReveal"),
-                    PresentationAppIcon(name: "JerkGramSteelSolid", imageName: "JerkGramSteelSolid"),
-                    PresentationAppIcon(name: "JerkGramRustReveal", imageName: "JerkGramRustReveal"),
-                    PresentationAppIcon(name: "JerkGramRustSolid", imageName: "JerkGramRustSolid"),
-                    PresentationAppIcon(name: "JerkGramInkReveal", imageName: "JerkGramInkReveal"),
-                    PresentationAppIcon(name: "JerkGramInkSolid", imageName: "JerkGramInkSolid"),
-                    PresentationAppIcon(name: "JerkGramOliveReveal", imageName: "JerkGramOliveReveal"),
-                    PresentationAppIcon(name: "JerkGramOliveSolid", imageName: "JerkGramOliveSolid"),
-                    PresentationAppIcon(name: "JerkgramGlassReveal", imageName: "JerkgramGlassRevealPreview", isDefault: true),
-                    PresentationAppIcon(name: "JerkgramGlassSolid", imageName: "JerkgramGlassSolidPreview"),
+                    PresentationAppIcon(name: "JgrmSteelReveal", imageName: "JgrmSteelReveal"),
+                    PresentationAppIcon(name: "JgrmSteelSolid", imageName: "JgrmSteelSolid"),
+                    PresentationAppIcon(name: "JgrmRustReveal", imageName: "JgrmRustReveal"),
+                    PresentationAppIcon(name: "JgrmRustSolid", imageName: "JgrmRustSolid"),
+                    PresentationAppIcon(name: "JgrmInkReveal", imageName: "JgrmInkReveal"),
+                    PresentationAppIcon(name: "JgrmInkSolid", imageName: "JgrmInkSolid"),
+                    PresentationAppIcon(name: "JgrmOliveReveal", imageName: "JgrmOliveReveal"),
+                    PresentationAppIcon(name: "JgrmOliveSolid", imageName: "JgrmOliveSolid"),
+                    PresentationAppIcon(name: "JgrmGlassReveal", imageName: "JgrmGlassRevealPreview", isDefault: true),
+                    PresentationAppIcon(name: "JgrmGlassSolid", imageName: "JgrmGlassSolidPreview"),
                     PresentationAppIcon(name: "BlueIcon", imageName: "BlueIcon"),
                     PresentationAppIcon(name: "New2", imageName: "New2"),
                     PresentationAppIcon(name: "New1", imageName: "New1"),
@@ -1411,7 +1411,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             self.launchStorageAlert = alert
             return true
         }
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "app",
     stage: "account",
     appGroupIdentifier: appGroupName,
@@ -2139,8 +2139,8 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         let _ = self.urlSession(identifier: "\(baseAppBundleId).backroundSession")
         
         var previousReportedMemoryConsumption = 0
-        let jerkgramMemoryTimer = Foundation.Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true, block: { _ in
-            JerkgramMemorySampler.shared.sample(consumer: "appDelegate") { value in
+        let jgrmMemoryTimer = Foundation.Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true, block: { _ in
+            JgrmMemorySampler.shared.sample(consumer: "appDelegate") { value in
             if abs(value - previousReportedMemoryConsumption) > 1 * 1024 * 1024 {
                 previousReportedMemoryConsumption = value
                 Logger.shared.log("App \(self.episodeId)", "Memory consumption: \(value / (1024 * 1024)) MB")
@@ -2182,7 +2182,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             }
             }
         })
-        jerkgramMemoryTimer.tolerance = 0.25
+        jgrmMemoryTimer.tolerance = 0.25
         
         //self.addBackgroundDownloadTask()
         
@@ -2492,7 +2492,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     }
 
     func handleWillResignActive() {
-        JerkgramAnalyticsV3Bridge.shared.didResignActive()
+        JgrmAnalyticsV3Bridge.shared.didResignActive()
         self.isActiveValue = false
         self.isActivePromise.set(false)
         self.clearNotificationsManager?.commitNow()
@@ -2520,7 +2520,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     }
 
     func handleDidEnterBackground() {
-        JerkgramAnalyticsV3Bridge.shared.didEnterBackground()
+        JgrmAnalyticsV3Bridge.shared.didEnterBackground()
         let _ = (self.sharedContextPromise.get()
         |> take(1)
         |> deliverOnMainQueue).start(next: { sharedApplicationContext in
@@ -2603,8 +2603,8 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     }
 
     func handleDidBecomeActive() {
-        JerkgramAnalyticsV3Bridge.shared.didBecomeActive()
-        jerkgramScheduleArchiveStagingMaintenance()
+        JgrmAnalyticsV3Bridge.shared.didBecomeActive()
+        jgrmScheduleArchiveStagingMaintenance()
         self.isInForegroundValue = true
         self.isInForegroundPromise.set(true)
         self.isActiveValue = true
@@ -3929,7 +3929,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
                 guard buildConfig.isInternalBuild || sharedContext.sharedContext.immediateExperimentalUISettings.enableUpdates else {
                     return
                 }
-                guard let url = urlString.flatMap({ URL(string: $0) }), JerkgramHTTPSPolicy.allows(url) else {
+                guard let url = urlString.flatMap({ URL(string: $0) }), JgrmHTTPSPolicy.allows(url) else {
                     return
                 }
                 self.currentCheckForUpdatesDisposable.set((downloadHTTPData(url: url)
@@ -3943,7 +3943,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
                     guard let versionString = dict["version"] as? String, let version = Int(versionString) else {
                         return
                     }
-                    guard let releaseNotesUrl = dict["url"] as? String, let notesURL = URL(string: releaseNotesUrl), JerkgramHTTPSPolicy.allows(notesURL) else {
+                    guard let releaseNotesUrl = dict["url"] as? String, let notesURL = URL(string: releaseNotesUrl), JgrmHTTPSPolicy.allows(notesURL) else {
                         return
                     }
                     guard let currentVersionString = Bundle.main.infoDictionary?["CFBundleVersion"] as? String, let currentVersion = Int(currentVersionString) else {
@@ -4137,7 +4137,7 @@ private enum DownloadFileError {
 
 private func downloadHTTPData(url: URL) -> Signal<Data, DownloadFileError> {
     return Signal { subscriber in
-        let operation = JerkgramUpdateMetadataDownload(url: url, completion: { data in
+        let operation = JgrmUpdateMetadataDownload(url: url, completion: { data in
             if let data {
                 subscriber.putNext(data)
                 subscriber.putCompletion()

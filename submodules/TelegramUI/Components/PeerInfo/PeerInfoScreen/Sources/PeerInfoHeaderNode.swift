@@ -46,7 +46,7 @@ import MarqueeComponent
 import EdgeEffect
 import PeerInfoData
 
-private func jerkgramSettingsSubtitle(phone: String, username: String?) -> String {
+private func jgrmSettingsSubtitle(phone: String, username: String?) -> String {
     let usernameText = username.flatMap { $0.isEmpty ? nil : "@\($0)" } ?? ""
     return [phone, usernameText].filter { !$0.isEmpty }.joined(separator: " • ")
 }
@@ -95,7 +95,7 @@ let TitleNodeStateRegular = 0
 let TitleNodeStateExpanded = 1
 
 final class PeerInfoHeaderNode: ASDisplayNode {
-    weak var ghostBasePerformanceProbe: JerkgramProfilePerformanceProbe?
+    weak var ghostBasePerformanceProbe: JgrmProfilePerformanceProbe?
     private var context: AccountContext
     private var ghostBaseProfileGlassSettings: GhostBaseProfileBlurSettings?
     private let isPremiumDisabled: Bool
@@ -576,7 +576,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         }
     }
     
-    func updateJerkgramVisualState(settings: GhostBaseProfileBlurSettings?) {
+    func updateJgrmVisualState(settings: GhostBaseProfileBlurSettings?) {
         self.ghostBaseProfileGlassSettings = settings
     }
 
@@ -736,7 +736,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 credibilityIcon = .scam
             } else if let emojiStatus = peer.emojiStatus {
                 statusIcon = .emojiStatus(emojiStatus)
-            } else if ((peer.isPremium && !premiumConfiguration.isPremiumDisabled) || (peer.id == self.context.account.peerId && self.context.jerkgramLocalAppearance.snapshot.emojiUnlocked)) && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {
+            } else if ((peer.isPremium && !premiumConfiguration.isPremiumDisabled) || (peer.id == self.context.account.peerId && self.context.jgrmLocalAppearance.snapshot.emojiUnlocked)) && (peer.id != self.context.account.peerId || self.isSettings || self.isMyProfile) {
                 credibilityIcon = .premium
             } else {
                 credibilityIcon = .none
@@ -1387,7 +1387,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 if let phonePreferenceTiming { self.ghostBasePerformanceProbe?.end(.headerPhonePreference, phonePreferenceTiming) }
 
                 let phone = hideOwnPhone || (user.phone ?? "").isEmpty ? "" : formatPhoneNumber(context: self.context, number: user.phone ?? "")
-                subtitleStringText = jerkgramSettingsSubtitle(phone: phone, username: user.addressName)
+                subtitleStringText = jgrmSettingsSubtitle(phone: phone, username: user.addressName)
                 subtitleAttributes = MultiScaleTextState.Attributes(font: Font.regular(17.0), color: .white)
                 smallSubtitleAttributes = MultiScaleTextState.Attributes(font: Font.regular(16.0), color: .white, shadowColor: titleShadowColor)
                 

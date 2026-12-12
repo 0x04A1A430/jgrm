@@ -205,7 +205,7 @@ extension ChatControllerImpl {
                         }
                         
                         var usedCorrelationId = false
-                        let ghostBaseRuntimeScheduledSend = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
+                        let ghostBaseRuntimeScheduledSend = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
 
                         if !ghostBaseRuntimeScheduledSend, scheduleTime == nil, shouldAnimateMessageTransition, let extractedView = videoController.extractVideoSnapshot() {
                             usedCorrelationId = true
@@ -291,7 +291,7 @@ extension ChatControllerImpl {
         }
 
         let ghostBaseScheduledVoiceDirectSendEnabled = (
-            JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool
+            JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool
         ) ?? false
 
         if ghostBaseScheduledVoiceDirectSendEnabled,
@@ -792,7 +792,7 @@ extension ChatControllerImpl {
             let effectiveSilentPosting = silentPosting ?? self.presentationInterfaceState.interfaceState.silentPosting
 
             let ghostBaseScheduledVoiceEnabled = (
-                JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool
+                JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool
             ) ?? false
 
             let ghostBaseEffectiveScheduleTime: Int32?

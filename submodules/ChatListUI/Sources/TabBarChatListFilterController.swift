@@ -358,8 +358,8 @@ func chatListFilterBadgeCorrection(data: ChatListFilterData, accountPeerId: Engi
 }
 
 // Metadata and unread tuples are emitted from the same presentation snapshot.
-func jerkgramChatListFilterItems(context: AccountContext) -> Signal<(JerkgramChatListFilterSnapshot, (Int, [(ChatListFilter, Int, Bool)])), NoError> {
-    return context.engine.peers.updatedJerkgramChatListFilters()
+func jgrmChatListFilterItems(context: AccountContext) -> Signal<(JgrmChatListFilterSnapshot, (Int, [(ChatListFilter, Int, Bool)])), NoError> {
+    return context.engine.peers.updatedJgrmChatListFilters()
     |> mapToSignal { snapshot in
         return chatListFilterItems(context: context, filters: .single(snapshot.filters))
         |> map { (snapshot, $0) }

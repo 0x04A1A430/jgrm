@@ -16,7 +16,7 @@ import WalletContext
 import NewsFeedSupport
 import DeviceAccess
 
-private func jerkgramSettingsHidden(_ key: String) -> Bool {
+private func jgrmSettingsHidden(_ key: String) -> Bool {
     return (UserDefaults.standard.object(forKey: key) as? Bool) ?? false
 }
 
@@ -109,9 +109,9 @@ enum SettingsRowBuilder {
                             phone = user.phone ?? ""
                         }
                         let phoneNumber = formatPhoneNumber(context: context, number: phone)
-                        let hidden = jerkgramOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
+                        let hidden = jgrmOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
                         let title = hidden ? strings.Settings_PhoneNumber : strings.Settings_CheckPhoneNumberTitle(phoneNumber).string
-                        let confirmTitle = hidden ? strings.jerkgram.keepCurrentPhoneNumber : strings.Settings_KeepPhoneNumber(phoneNumber).string
+                        let confirmTitle = hidden ? strings.jgrm.keepCurrentPhoneNumber : strings.Settings_KeepPhoneNumber(phoneNumber).string
                         let anchor = strings.Settings_CheckPhoneNumberFAQAnchor
                         cardRows.append(notice("phone.notice", title: title, text: strings.Settings_CheckPhoneNumberText, isWarning: false, linkAction: { link in
                             if case .tap = link {
@@ -162,7 +162,7 @@ enum SettingsRowBuilder {
                     accountMenus[id] = accountContext.account.id
                     cardRows.append(ProfileInfoCardView.Row(id: id, label: "", value: NSAttributedString(), hasTap: true, hasMenu: true, accessibilityLabel: content.accessibilityText, accessibilityMoreLabel: strings.Common_More, custom: content, separatorInset: 65.0))
                 case .addAccount:
-                    if jerkgramSettingsHidden("jerkgram.Settings.HideInviteFriends") {
+                    if jgrmSettingsHidden("jgrm.Settings.HideInviteFriends") {
                         continue
                     }
                     cardRows.append(actionRow("addAccount", title: strings.Settings_AddAccount, image: PresentationResourcesItemList.plusIconImage(theme), action: .open(.addAccount)))
@@ -200,7 +200,7 @@ enum SettingsRowBuilder {
                     }
                     cardRows.append(disclosure("proxy", icon: PresentationResourcesSettings.proxy, title: strings.Settings_Proxy, value: .text(label), destination: .proxy))
                 case .savedMessages:
-                    if jerkgramSettingsHidden("jerkgram.Settings.HideSavedMessages") {
+                    if jgrmSettingsHidden("jgrm.Settings.HideSavedMessages") {
                         continue
                     }
                     cardRows.append(disclosure("savedMessages", icon: PresentationResourcesSettings.savedMessages, title: strings.Settings_SavedMessages, destination: .savedMessages))
@@ -209,7 +209,7 @@ enum SettingsRowBuilder {
                 case let .contacts(warning):
                     cardRows.append(disclosure("contacts", icon: PresentationResourcesSettings.contacts, title: strings.Contacts_Title, value: warning ? .roundBadge("!", theme.list.itemDestructiveColor) : .none, destination: .contacts))
                 case let .devices(label):
-                    if jerkgramSettingsHidden("jerkgram.Settings.HideDevices") {
+                    if jgrmSettingsHidden("jgrm.Settings.HideDevices") {
                         continue
                     }
                     let text: String
@@ -238,12 +238,12 @@ enum SettingsRowBuilder {
                     let languageName = strings.primaryComponent.localizedName
                     cardRows.append(disclosure("language", icon: PresentationResourcesSettings.language, title: strings.Settings_AppLanguage, value: .text(languageName.isEmpty ? strings.Localization_LanguageName : languageName), destination: .language))
                 case .premium:
-                    if jerkgramSettingsHidden("jerkgram.Settings.HidePremium") {
+                    if jgrmSettingsHidden("jgrm.Settings.HidePremium") {
                         continue
                     }
                     cardRows.append(disclosure("premium", icon: PresentationResourcesSettings.premium, title: strings.Settings_Premium, destination: .premium))
                 case let .stars(showsBalance):
-                    if jerkgramSettingsHidden("jerkgram.Settings.HidePremium") {
+                    if jgrmSettingsHidden("jgrm.Settings.HidePremium") {
                         continue
                     }
                     var value: ProfileDisclosureRowContent.Value = .none
@@ -277,14 +277,14 @@ enum SettingsRowBuilder {
                 sections.append(ProfileSectionStackView.Section(id: "settings.\(section.rawValue)", header: nil, rows: cardRows, footer: nil))
             }
         }
-        let jerkgramRows = jerkgramSettingsRootEntries(strings: strings, isBotAccount: jerkgramSettingsIsBotAccount(context: context, peer: data.peer)).map { entry in
-            return disclosure("jerkgram.\(entry.page)", icon: entry.icon, title: entry.title, destination: .jerkgram(entry.page))
+        let jgrmRows = jgrmSettingsRootEntries(strings: strings, isBotAccount: jgrmSettingsIsBotAccount(context: context, peer: data.peer)).map { entry in
+            return disclosure("jgrm.\(entry.page)", icon: entry.icon, title: entry.title, destination: .jgrm(entry.page))
         }
         let adjacentSection: SettingsSection = model.contains(where: { $0.section == .wallet }) ? .wallet : .myProfile
         if let index = sections.firstIndex(where: { $0.id == "settings.\(adjacentSection.rawValue)" }) {
-            sections.insert(ProfileSectionStackView.Section(id: "settings.jerkgram", header: nil, rows: jerkgramRows, footer: nil), at: index + 1)
+            sections.insert(ProfileSectionStackView.Section(id: "settings.jgrm", header: nil, rows: jgrmRows, footer: nil), at: index + 1)
         } else {
-            sections.append(ProfileSectionStackView.Section(id: "settings.jerkgram", header: nil, rows: jerkgramRows, footer: nil))
+            sections.append(ProfileSectionStackView.Section(id: "settings.jgrm", header: nil, rows: jgrmRows, footer: nil))
         }
         return SettingsCardRows(sections: sections, actions: actions, accountMenus: accountMenus)
     }

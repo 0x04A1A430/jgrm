@@ -57,7 +57,7 @@ final class ProfileMessageActions: ProfileActionHandler {
         switch action {
         case let .viewMessageInChat(message):
             self.openSharedMediaMessageInChat(id: message.messageId)
-        case let .copyJerkgramProfileValue(value):
+        case let .copyJgrmProfileValue(value):
             UIPasteboard.general.string = value
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
             self.environment.controller?.present(UndoOverlayController(presentationData: presentationData, content: .copy(text: presentationData.strings.Conversation_TextCopied), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return false }), in: .current)
@@ -102,15 +102,15 @@ final class ProfileMessageActions: ProfileActionHandler {
         default:
             deleteNaming = .other
         }
-        let key = "jerkgram.Messages.ForwardWithoutAuthor"
-        let scopedKey = "jerkgram.account.\(self.context.account.peerId.toInt64()).setting.\(key)"
+        let key = "jgrm.Messages.ForwardWithoutAuthor"
+        let scopedKey = "jgrm.account.\(self.context.account.peerId.toInt64()).setting.\(key)"
         let defaults = UserDefaults.standard
         let anonymousForwardEnabled = (defaults.object(forKey: scopedKey) as? Bool) ?? (defaults.object(forKey: key) as? Bool) ?? true
         let canForward = actions.options.contains(.forward) && rawMessage.minAutoremoveOrClearTimeout == nil
             && !rawMessage.media.contains(where: { $0 is TelegramMediaPaidContent || $0 is TelegramMediaAction || $0 is TelegramMediaExpiredContent })
         let canForwardWithoutAuthor = anonymousForwardEnabled && canForward && actions.options.contains(.forwardWithoutAuthor)
-        let canForwardProtected = ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true)
-            && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.ChatForward") as? Bool) ?? true)
+        let canForwardProtected = ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true)
+            && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.ChatForward") as? Bool) ?? true)
         let isCopyProtected = actions.isCopyProtected || rawMessage.isCopyProtected() || isScreenCopyProtected || messagePeer?.isCopyProtectionEnabled == true
         return ProfileMessageMenuInput(
             message: ProfileMessageRef(message.id),

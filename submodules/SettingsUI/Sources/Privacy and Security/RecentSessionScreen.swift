@@ -161,7 +161,7 @@ private struct RecentSessionMaterialState: Equatable {
     let revision: UInt64
 
     init(optIn: Bool) {
-        self.active = JerkgramSettingsMaterialPolicy.active(
+        self.active = JgrmSettingsMaterialPolicy.active(
             optIn: optIn,
             master: GhostBaseGlassStyle.isEnabled,
             enabled: GhostBaseGlassStyle.settingsTranslucencyEnabled,
@@ -412,7 +412,7 @@ private final class RecentSessionSheetContent: CombinedComponent {
         return { context in
             let environment = context.environment[ViewControllerComponentContainer.Environment.self].value
             let component = context.component
-            let theme = environment.theme.withModalBlocksBackground().jerkgramSettingsSurfaceTheme(enabled: component.materialState.active)
+            let theme = environment.theme.withModalBlocksBackground().jgrmSettingsSurfaceTheme(enabled: component.materialState.active)
             let strings = environment.strings
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
             let state = context.state
@@ -1265,7 +1265,7 @@ private final class RecentSessionSheetComponent: CombinedComponent {
                         )
                     },
                     backgroundColor: .color(context.component.materialState.active
-                        ? (environment.theme.overallDarkAppearance ? UIColor.black : UIColor.white).withAlphaComponent(CGFloat(JerkgramSettingsMaterialPolicy.cardAlpha(isDark: environment.theme.overallDarkAppearance)))
+                        ? (environment.theme.overallDarkAppearance ? UIColor.black : UIColor.white).withAlphaComponent(CGFloat(JgrmSettingsMaterialPolicy.cardAlpha(isDark: environment.theme.overallDarkAppearance)))
                         : environment.theme.list.modalBlocksBackgroundColor),
                     centeredSize: environment.metrics.widthClass == .regular ? CGSize(width: 414.0, height: 640.0) : nil,
                     animateOut: animateOut
@@ -1304,7 +1304,7 @@ private final class RecentSessionSheetComponent: CombinedComponent {
 public class RecentSessionScreen: ViewControllerComponentContainer {
     // ResizableSheetComponent owns its sheet fill, rounded boundary and outer dim.
     // A full-window settings backdrop would clear and cover that native boundary.
-    override public var jerkgramAcceptsSettingsSurface: Bool { return false }
+    override public var jgrmAcceptsSettingsSurface: Bool { return false }
 
     public enum Subject {
         case session(RecentAccountSession)
@@ -1346,11 +1346,11 @@ public class RecentSessionScreen: ViewControllerComponentContainer {
             theme: .default
         )
         
-        self.jerkgramTracksVisualSettings = settingsGlass
+        self.jgrmTracksVisualSettings = settingsGlass
         self.navigationPresentation = .flatModal
     }
     
-    public override func jerkgramSettingsVisualStateUpdated() {
+    public override func jgrmSettingsVisualStateUpdated() {
         guard self.settingsGlass, self.isViewLoaded else { return }
         self.updateComponent(component: AnyComponent(RecentSessionSheetComponent(
             context: self.context,

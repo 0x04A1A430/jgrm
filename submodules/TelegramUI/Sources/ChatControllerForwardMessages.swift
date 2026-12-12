@@ -218,7 +218,7 @@ extension ChatControllerImpl {
                                         }
                                     }
                                     
-                                    let ghostBaseSH1ScheduledSendEnabled = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false)
+                                    let ghostBaseSH1ScheduledSendEnabled = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false)
                                     if ghostBaseSH1ScheduledSendEnabled && !shouldDivert {
                                         let ghostBaseSH1ScheduleTime = Int32(Date().timeIntervalSince1970) + 12
                                         peerMessages = peerMessages.map { message -> EnqueueMessage in
@@ -230,10 +230,10 @@ extension ChatControllerImpl {
                                                 return attributes
                                             }
                                         }
-                                        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "jerkgram.SH1.ShareScheduledIntercept.Count") + 1, forKey: "jerkgram.SH1.ShareScheduledIntercept.Count")
-                                        UserDefaults.standard.set("\(peer.id)", forKey: "jerkgram.SH1.LastSharePeerId")
-                                        UserDefaults.standard.set(peerMessages.count, forKey: "jerkgram.SH1.LastShareMessageCount")
-                                        UserDefaults.standard.set(Int(ghostBaseSH1ScheduleTime), forKey: "jerkgram.SH1.LastShareScheduleTime")
+                                        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "jgrm.SH1.ShareScheduledIntercept.Count") + 1, forKey: "jgrm.SH1.ShareScheduledIntercept.Count")
+                                        UserDefaults.standard.set("\(peer.id)", forKey: "jgrm.SH1.LastSharePeerId")
+                                        UserDefaults.standard.set(peerMessages.count, forKey: "jgrm.SH1.LastShareMessageCount")
+                                        UserDefaults.standard.set(Int(ghostBaseSH1ScheduleTime), forKey: "jgrm.SH1.LastShareScheduleTime")
                                     }
                                     
                                     if let maybeAmount = sendPaidMessageStars[peer.id], let amount = maybeAmount {

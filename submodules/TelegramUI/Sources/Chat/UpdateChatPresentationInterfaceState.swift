@@ -677,14 +677,14 @@ func updateChatPresentationInterfaceStateImpl(
     
     let localFilter = selfController.presentationInterfaceState.historyFilter
     let expectedLocalFilterId = localFilter?.localSavedTagId
-    let expectedLocalFilterGeneration = selfController.jerkgramHistoryFilterRequestGeneration
+    let expectedLocalFilterGeneration = selfController.jgrmHistoryFilterRequestGeneration
     selfController.chatDisplayNode.historyNode.updateLocalSavedTag(
         localFilter?.isActive == true ? localFilter?.localSavedTagId : nil,
         cleared: { [weak selfController] in
             guard let selfController else { return }
             selfController.interfaceInteraction?.updateHistoryFilter { filter in
-                return jerkgramClearingLocalSavedTagsFilter(filter, expectedId: expectedLocalFilterId,
-                    generation: selfController.jerkgramHistoryFilterRequestGeneration, expectedGeneration: expectedLocalFilterGeneration)
+                return jgrmClearingLocalSavedTagsFilter(filter, expectedId: expectedLocalFilterId,
+                    generation: selfController.jgrmHistoryFilterRequestGeneration, expectedGeneration: expectedLocalFilterGeneration)
             }
         })
     selfController.updateDownButtonVisibility()

@@ -145,7 +145,7 @@ public final class EngineChatList: Equatable {
 
         public let id: Id
         public let index: Index
-        public let jerkgramPresentationIndex: Index?
+        public let jgrmPresentationIndex: Index?
         public let messages: [EngineMessage]
         public let readCounters: EnginePeerReadCounters?
         public let isMuted: Bool
@@ -191,11 +191,11 @@ public final class EngineChatList: Equatable {
             isPremiumRequiredToMessage: Bool,
             mediaDraftContentType: EngineChatList.MediaDraftContentType?,
             isSpam: Bool = false,
-            jerkgramPresentationIndex: Index? = nil
+            jgrmPresentationIndex: Index? = nil
         ) {
             self.id = id
             self.index = index
-            self.jerkgramPresentationIndex = jerkgramPresentationIndex
+            self.jgrmPresentationIndex = jgrmPresentationIndex
             self.messages = messages
             self.readCounters = readCounters
             self.isMuted = isMuted
@@ -225,7 +225,7 @@ public final class EngineChatList: Equatable {
             if lhs.index != rhs.index {
                 return false
             }
-            if lhs.jerkgramPresentationIndex != rhs.jerkgramPresentationIndex {
+            if lhs.jgrmPresentationIndex != rhs.jgrmPresentationIndex {
                 return false
             }
             if lhs.messages != rhs.messages {
@@ -440,7 +440,7 @@ public final class EngineChatList: Equatable {
 }
 
 public extension EngineChatList.Item {
-    func withUpdatedCommunitySummary(messages: [EngineMessage], readCounters: EnginePeerReadCounters?, jerkgramPresentationIndex: EngineChatList.Item.Index? = nil) -> EngineChatList.Item {
+    func withUpdatedCommunitySummary(messages: [EngineMessage], readCounters: EnginePeerReadCounters?, jgrmPresentationIndex: EngineChatList.Item.Index? = nil) -> EngineChatList.Item {
         let updatedReadCounters = readCounters.map { readCounters -> EnginePeerReadCounters in
             return EnginePeerReadCounters(state: readCounters._asReadCounters(), isMuted: self.isMuted)
         }
@@ -468,7 +468,7 @@ public extension EngineChatList.Item {
             isPremiumRequiredToMessage: self.isPremiumRequiredToMessage,
             mediaDraftContentType: self.mediaDraftContentType,
             isSpam: self.isSpam,
-            jerkgramPresentationIndex: jerkgramPresentationIndex
+            jgrmPresentationIndex: jgrmPresentationIndex
         )
     }
 }
@@ -541,7 +541,7 @@ private func calculateIsPremiumRequiredToMessage(accountPeerId: PeerId?, isPremi
 let chatListMessageCounterSummaryComponents = ChatListEntrySummaryComponents(counterKinds: [.mention, .reaction, .pollVote])
 
 
-private func jerkgramBuild133ActivityVisible(
+private func jgrmBuild133ActivityVisible(
     stock: Bool,
     expectedCount: Int,
     accountPeerId: PeerId?,
@@ -573,11 +573,11 @@ private func jerkgramBuild133ActivityVisible(
     return false
 }
 
-private func jerkgramBuild133ReactionActivityHidden(
+private func jgrmBuild133ReactionActivityHidden(
     accountPeerId: PeerId,
     message: Message
 ) -> Bool {
-    if JerkgramBlockedReactionPolicy.isMessageHidden(
+    if JgrmBlockedReactionPolicy.isMessageHidden(
         accountPeerId: accountPeerId,
         message: message
     ) {
@@ -586,7 +586,7 @@ private func jerkgramBuild133ReactionActivityHidden(
     guard let attribute = message.attributes.first(where: { $0 is ReactionsMessageAttribute }) as? ReactionsMessageAttribute else {
         return false
     }
-    return !JerkgramBlockedReactionPolicy.hasVisibleUnseenReaction(
+    return !JgrmBlockedReactionPolicy.hasVisibleUnseenReaction(
         accountPeerId: accountPeerId,
         message: message,
         attribute: attribute
@@ -606,7 +606,7 @@ extension EngineChatList.Item {
             let visibleMessages: [Message]
             if let accountPeerId, let chatPeer = renderedPeer.chatMainPeer {
                 visibleMessages = messages.filter { message in
-                    return !JerkgramBlockedReactionPolicy.isMessageHidden(
+                    return !JgrmBlockedReactionPolicy.isMessageHidden(
                         accountPeerId: accountPeerId,
                         chatPeer: chatPeer,
                         message: message

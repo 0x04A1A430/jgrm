@@ -3076,7 +3076,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
     }
 
     private func ghostBaseStoryEffectiveScheduleTime(_ scheduleTime: Int32?) -> Int32? {
-        return (((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil) ? Int32(Date().timeIntervalSince1970) + 12 : scheduleTime
+        return (((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil) ? Int32(Date().timeIntervalSince1970) + 12 : scheduleTime
     }
 
     private func transformEnqueueMessages(view: StoryItemSetContainerComponent.View, messages: [EnqueueMessage], silentPosting: Bool, scheduleTime: Int32? = nil) -> [EnqueueMessage] {
@@ -3165,7 +3165,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
 
                 var skipAddingTransitions = false
 
-                let ghostBaseRuntimeScheduledSend = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
+                let ghostBaseRuntimeScheduledSend = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
                 if ghostBaseRuntimeScheduledSend {
                     skipAddingTransitions = true
                 }

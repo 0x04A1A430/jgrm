@@ -36,7 +36,7 @@ extension ChatControllerImpl {
                             let message = self.chatDisplayNode.historyNode.messageGroupInCurrentHistoryView(id)?.first(where: { $0.id == id })
                             let state = self.presentationInterfaceState
                             if state.copyProtectionEnabled || state.myCopyProtectionEnabled || message?.isCopyProtected() == true {
-                                if let message, JerkgramProtectedContentPolicy.allows(.chatForward, for: message) {
+                                if let message, JgrmProtectedContentPolicy.allows(.chatForward, for: message) {
                                     let _ = enqueueMessages(account: self.context.account, peerId: peer.id, messages: [
                                         .forward(source: id, threadId: nil, grouping: .auto, attributes: [], correlationId: nil)
                                     ]).startStandalone()

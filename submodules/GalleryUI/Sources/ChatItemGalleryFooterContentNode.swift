@@ -990,8 +990,8 @@ final class ChatItemGalleryFooterContentNode: GalleryFooterContentNode, ASScroll
             canEdit = false
         }
         
-        let ghostBaseProtectedGalleryShare = JerkgramProtectedContentPolicy.allows(.galleryShare, for: message)
-        self.textSelectionNode?.enableCopy = !self.currentMessageCopyProtected || JerkgramProtectedContentPolicy.allows(.galleryCopy, for: message)
+        let ghostBaseProtectedGalleryShare = JgrmProtectedContentPolicy.allows(.galleryShare, for: message)
+        self.textSelectionNode?.enableCopy = !self.currentMessageCopyProtected || JgrmProtectedContentPolicy.allows(.galleryCopy, for: message)
         self.textSelectionNode?.enableShare = !self.currentMessageCopyProtected || ghostBaseProtectedGalleryShare
 
         if message.paidContent != nil {
@@ -1914,7 +1914,7 @@ final class ChatItemGalleryFooterContentNode: GalleryFooterContentNode, ASScroll
                         }
                         
                         let forwardProtectedMessage = strongSelf.currentMessageCopyProtected
-                            && JerkgramProtectedContentPolicy.allows(.chatForward, for: currentMessage)
+                            && JgrmProtectedContentPolicy.allows(.chatForward, for: currentMessage)
                         if !forwardProtectedMessage, let m = media {
                             if let image = media as? TelegramMediaImage {
                                 subject = .image(image.representations.map({ ImageRepresentationWithReference(representation: $0, reference: .media(media: .message(message: MessageReference(messages[0]._asMessage()), media: m), resource: $0.resource)) }))
@@ -1998,11 +1998,11 @@ final class ChatItemGalleryFooterContentNode: GalleryFooterContentNode, ASScroll
                             }
                         }
                         
-                        if strongSelf.currentMessageCopyProtected && !JerkgramProtectedContentPolicy.allows(.gallerySave, for: currentMessage) {
+                        if strongSelf.currentMessageCopyProtected && !JgrmProtectedContentPolicy.allows(.gallerySave, for: currentMessage) {
                             preferredAction = .default
                             actionCompletionText = nil
                         }
-                        var hasExternalShare = !strongSelf.currentMessageCopyProtected || JerkgramProtectedContentPolicy.allows(.galleryShare, for: currentMessage)
+                        var hasExternalShare = !strongSelf.currentMessageCopyProtected || JgrmProtectedContentPolicy.allows(.galleryShare, for: currentMessage)
                         for media in currentMessage.media {
                             if let _ = media as? TelegramMediaPaidContent {
                                 hasExternalShare = false
@@ -2104,8 +2104,8 @@ final class ChatItemGalleryFooterContentNode: GalleryFooterContentNode, ASScroll
                         let shareAction: ([EngineRawMessage]) -> Void = { messages in
                             if let strongSelf = self {
                                 let protected = strongSelf.currentMessageCopyProtected || messages.contains(where: { $0.isCopyProtected() })
-                                let canShare = !protected || messages.allSatisfy { JerkgramProtectedContentPolicy.allows(.galleryShare, for: $0) }
-                                let canSave = !protected || messages.allSatisfy { JerkgramProtectedContentPolicy.allows(.gallerySave, for: $0) }
+                                let canShare = !protected || messages.allSatisfy { JgrmProtectedContentPolicy.allows(.galleryShare, for: $0) }
+                                let canSave = !protected || messages.allSatisfy { JgrmProtectedContentPolicy.allows(.gallerySave, for: $0) }
                                 let shareController = strongSelf.context.sharedContext.makeShareScreen(context: strongSelf.context, params: ShareControllerParams(subject: .messages(messages), preferredAction: canSave ? preferredAction : .default, externalShare: canShare, forceTheme: forceTheme, actionCompleted: { [weak self] in
                                     if let strongSelf = self {
                                         let presentationData = strongSelf.context.sharedContext.currentPresentationData.with { $0 }

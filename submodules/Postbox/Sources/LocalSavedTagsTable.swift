@@ -3,10 +3,10 @@ import Foundation
 // The existing Settings owner persists these values. This is a bounded runtime
 // projection shared with Postbox, not a second settings store. Known-account
 // reads do no I/O; notifications are emitted after releasing the lock.
-public enum JerkgramLocalPremiumPolicy {
-    public static let preferenceKey = "jerkgram.LocalPremium.Enabled"
-    public static let savedTagsKey = "jerkgram.LocalPremium.SavedTags"
-    public static let changed = Notification.Name("JerkgramLocalPremiumPolicyChanged")
+public enum JgrmLocalPremiumPolicy {
+    public static let preferenceKey = "jgrm.LocalPremium.Enabled"
+    public static let savedTagsKey = "jgrm.LocalPremium.SavedTags"
+    public static let changed = Notification.Name("JgrmLocalPremiumPolicyChanged")
     private static let lock = NSLock()
     private static var master = UserDefaults.standard.bool(forKey: preferenceKey)
     private static var tags: [Int64: Bool] = [:]
@@ -19,7 +19,7 @@ public enum JerkgramLocalPremiumPolicy {
     }
     public static func effective(_ individual: Bool) -> Bool { enabled && individual }
     public static func scopedTagsKey(accountPeerId: Int64) -> String {
-        "jerkgram.account.\(accountPeerId).setting.\(savedTagsKey)"
+        "jgrm.account.\(accountPeerId).setting.\(savedTagsKey)"
     }
     public static func storedTagsEnabled(accountPeerId: Int64) -> Bool {
         lock.lock(); defer { lock.unlock() }

@@ -1785,7 +1785,7 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
         return { context in
             let environment = context.environment[EnvironmentType.self]
             let controller = environment.controller
-            let usesTranslucentSettingsMaterial = controller()?.jerkgramSettingsSurfaceActive == true && GhostBaseGlassStyle.allowsMaterial
+            let usesTranslucentSettingsMaterial = controller()?.jgrmSettingsSurfaceActive == true && GhostBaseGlassStyle.allowsMaterial
             
             let sheet = sheet.update(
                 component: SheetComponent<EnvironmentType>(
@@ -1961,7 +1961,7 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
         self.navigationPresentation = .flatModal
         // The navigation underlay is the backdrop for this sheet. Keep the inherited
         // Settings material policy without inserting a full-screen Settings wallpaper.
-        self.jerkgramSettingsHasOwnBackdrop = true
+        self.jgrmSettingsHasOwnBackdrop = true
         self.automaticallyControlPresentationContextLayout = false
         
         openPeerImpl = { [weak self] peer, isProfile in

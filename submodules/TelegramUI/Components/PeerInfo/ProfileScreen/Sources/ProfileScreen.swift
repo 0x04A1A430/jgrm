@@ -298,7 +298,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         )
 
         actionEnvironment.controller = self
-        self.jerkgramTracksVisualSettings = true
+        self.jgrmTracksVisualSettings = true
 
         selection.updated = { [weak self] transition in
             self?.pageView?.relayout(transition: transition)
@@ -551,8 +551,8 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         self.pageView?.setHeaderButtonHighlighted(kind)
     }
 
-    func makeJerkgramPersonalChannelBackdrop(existing: UIView?) -> UIView? {
-        return self.pageView?.core.makeJerkgramSettingsBackdropView(existing: existing)
+    func makeJgrmPersonalChannelBackdrop(existing: UIView?) -> UIView? {
+        return self.pageView?.core.makeJgrmSettingsBackdropView(existing: existing)
     }
 
     private var pageView: ProfileScreenComponent.View? {
@@ -620,7 +620,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
     /// Between `viewWillDisappear` and the next appearance (a swipe back holding the push, an expansion's close): no intro
     /// starts, and the open's hand-off timer leaves the landing to `viewDidAppear`.
     private var isDisappearing = false
-    private(set) var jerkgramBackdropVisible = false
+    private(set) var jgrmBackdropVisible = false
 
     /// The open looks landed (its hand-off time, `viewDidAppear` at the latest, or the chat-title expansion returning the
     /// page): the live orbit takes over from the baked spring. Once; `relayout` false when the caller lays the page out
@@ -772,7 +772,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         guard let data = self.currentData else {
             return false
         }
-        if (UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftOrbits") as? Bool) ?? false {
+        if (UserDefaults.standard.object(forKey: "jgrm.Profile.HideGiftOrbits") as? Bool) ?? false {
             return false
         }
         return profileShowsGiftOrbits(kind: self.orbitGiftsKind(data: data))
@@ -1012,13 +1012,13 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         self.dismissAllTooltips()
     }
 
-    override public func jerkgramSettingsVisualStateUpdated() {
-        self.pageView?.refreshJerkgramProfileMetadata()
+    override public func jgrmSettingsVisualStateUpdated() {
+        self.pageView?.refreshJgrmProfileMetadata()
         self.relayoutPage()
     }
 
     override public func viewWillAppear(_ animated: Bool) {
-        self.jerkgramBackdropVisible = true
+        self.jgrmBackdropVisible = true
         if let data = self.currentData {
             self.updateScreenshotProtection(data: data)
         }
@@ -1029,7 +1029,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         }
         #endif
         self.isDisappearing = false
-        self.pageView?.refreshJerkgramProfileMetadata()
+        self.pageView?.refreshJgrmProfileMetadata()
         self.relayoutPage()
         // The gifts' orbits move while the page is on screen (slice 8a).
         self.pageView?.setGiftOrbitsVisible(true)
@@ -1086,8 +1086,8 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
     override public func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         self.pageView?.setGiftOrbitsVisible(false)
-        self.jerkgramBackdropVisible = false
-        self.pageView?.core.suspendJerkgramBackdrop()
+        self.jgrmBackdropVisible = false
+        self.pageView?.core.suspendJgrmBackdrop()
     }
 
     private var personalChannelsDisposable: Disposable?

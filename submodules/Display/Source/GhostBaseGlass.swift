@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 
 // JG170 settings policy begin
-public enum JerkgramSettingsSurfacePolicy {
+public enum JgrmSettingsSurfacePolicy {
     public static func active(isSettings: Bool, accepts: Bool, master: Bool, enabled: Bool, hasBackdrop: Bool) -> Bool {
         return isSettings && accepts && master && enabled && hasBackdrop
     }
@@ -10,7 +10,7 @@ public enum JerkgramSettingsSurfacePolicy {
 // JG170 settings policy end
 
 // JGC material policy begin
-public enum JerkgramSettingsMaterialPolicy {
+public enum JgrmSettingsMaterialPolicy {
     public static func active(optIn: Bool, master: Bool, enabled: Bool, reduceTransparency: Bool) -> Bool {
         return optIn && master && enabled && !reduceTransparency
     }
@@ -20,7 +20,7 @@ public enum JerkgramSettingsMaterialPolicy {
 // JGC material policy end
 
 // JG176 pure policy begin
-public enum JerkgramVisualPolicy {
+public enum JgrmVisualPolicy {
     public static func allowsTransparency(reduceTransparency: Bool) -> Bool { return !reduceTransparency }
     public static func allowsMotion(lowPower: Bool, reduceTransparency: Bool) -> Bool { return !lowPower && !reduceTransparency }
     public static func shouldReconcile(visible: Bool, applied: UInt64?, current: UInt64, dirty: Bool) -> Bool {
@@ -30,8 +30,8 @@ public enum JerkgramVisualPolicy {
 // JG176 pure policy end
 
 public enum GhostBaseGlassStyle {
-    public static let settingsTranslucencyKey = "jerkgram.Settings.Translucency"
-    public static let settingsStyleDidChange = Notification.Name("jerkgram.SettingsSurfaceDidChange")
+    public static let settingsTranslucencyKey = "jgrm.Settings.Translucency"
+    public static let settingsStyleDidChange = Notification.Name("jgrm.SettingsSurfaceDidChange")
     private static var settingsTranslucencyValue = UserDefaults.standard.object(forKey: settingsTranslucencyKey) as? Bool ?? false
 
     private static var revision: UInt64 = 0
@@ -59,7 +59,7 @@ public enum GhostBaseGlassStyle {
         return self.revision
     }
     private static func notifySettingsStyleChanged() {
-        JerkgramWave1Instrumentation.add("visualPublications")
+        JgrmWave1Instrumentation.add("visualPublications")
         DispatchQueue.main.async { NotificationCenter.default.post(name: self.settingsStyleDidChange, object: nil) }
     }
     public static var settingsTranslucencyEnabled: Bool {
@@ -77,7 +77,7 @@ public enum GhostBaseGlassStyle {
         self.notifySettingsStyleChanged()
     }
 
-    public static let enabledKey = "jerkgram.Glass.Enabled"
+    public static let enabledKey = "jgrm.Glass.Enabled"
 
     private static let enabledLock = NSLock()
     private static var enabledValue: Bool = {
@@ -85,13 +85,13 @@ public enum GhostBaseGlassStyle {
     }()
 
     private static var profileAnimatedValue: Bool = {
-        return UserDefaults.standard.object(forKey: "jerkgram.ProfileBlur.Animated") as? Bool ?? true
+        return UserDefaults.standard.object(forKey: "jgrm.ProfileBlur.Animated") as? Bool ?? true
     }()
 
-    private static var profileAvatarValue = UserDefaults.standard.object(forKey: "jerkgram.ProfileBlur.Avatar") as? Bool ?? true
-    private static var profileTintValue = UserDefaults.standard.object(forKey: "jerkgram.ProfileBlur.Tint") as? Bool ?? true
-    private static var profileReducedValue = UserDefaults.standard.object(forKey: "jerkgram.ProfileBlur.Reduced") as? Bool ?? false
-    private static var profileHideOwnPhoneValue = UserDefaults.standard.object(forKey: "jerkgram.Appearance.HideOwnPhone") as? Bool ?? false
+    private static var profileAvatarValue = UserDefaults.standard.object(forKey: "jgrm.ProfileBlur.Avatar") as? Bool ?? true
+    private static var profileTintValue = UserDefaults.standard.object(forKey: "jgrm.ProfileBlur.Tint") as? Bool ?? true
+    private static var profileReducedValue = UserDefaults.standard.object(forKey: "jgrm.ProfileBlur.Reduced") as? Bool ?? false
+    private static var profileHideOwnPhoneValue = UserDefaults.standard.object(forKey: "jgrm.Appearance.HideOwnPhone") as? Bool ?? false
 
     private static var preferenceGeneration: UInt64 = 0
 
@@ -105,11 +105,11 @@ public enum GhostBaseGlassStyle {
         let defaults = UserDefaults.standard
         let enabled = defaults.object(forKey: self.enabledKey) as? Bool ?? true
         let settingsTranslucency = defaults.object(forKey: self.settingsTranslucencyKey) as? Bool ?? false
-        let animated = defaults.object(forKey: "jerkgram.ProfileBlur.Animated") as? Bool ?? true
-        let avatar = defaults.object(forKey: "jerkgram.ProfileBlur.Avatar") as? Bool ?? true
-        let tint = defaults.object(forKey: "jerkgram.ProfileBlur.Tint") as? Bool ?? true
-        let reduced = defaults.object(forKey: "jerkgram.ProfileBlur.Reduced") as? Bool ?? false
-        let hideOwnPhone = defaults.object(forKey: "jerkgram.Appearance.HideOwnPhone") as? Bool ?? false
+        let animated = defaults.object(forKey: "jgrm.ProfileBlur.Animated") as? Bool ?? true
+        let avatar = defaults.object(forKey: "jgrm.ProfileBlur.Avatar") as? Bool ?? true
+        let tint = defaults.object(forKey: "jgrm.ProfileBlur.Tint") as? Bool ?? true
+        let reduced = defaults.object(forKey: "jgrm.ProfileBlur.Reduced") as? Bool ?? false
+        let hideOwnPhone = defaults.object(forKey: "jgrm.Appearance.HideOwnPhone") as? Bool ?? false
         self.enabledLock.lock()
         defer { self.enabledLock.unlock() }
         guard self.preferenceGeneration == generation else { return }
@@ -174,8 +174,8 @@ public enum GhostBaseGlassStyle {
         return self.enabledValue
     }
 
-    public static var allowsTransparentSurfaces: Bool { return JerkgramVisualPolicy.allowsTransparency(reduceTransparency: UIAccessibility.isReduceTransparencyEnabled) }
-    public static var allowsMaterial: Bool { return JerkgramVisualPolicy.allowsMotion(lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled, reduceTransparency: UIAccessibility.isReduceTransparencyEnabled) }
+    public static var allowsTransparentSurfaces: Bool { return JgrmVisualPolicy.allowsTransparency(reduceTransparency: UIAccessibility.isReduceTransparencyEnabled) }
+    public static var allowsMaterial: Bool { return JgrmVisualPolicy.allowsMotion(lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled, reduceTransparency: UIAccessibility.isReduceTransparencyEnabled) }
     public static var allowsVideo: Bool { return self.allowsMaterial }
 
     public static var usesReducedEffects: Bool {
@@ -249,10 +249,10 @@ public enum GhostBaseGlassStyle {
 }
 
 public struct GhostBaseProfileBlurSettings: Equatable {
-    public static let avatarBlurKey = "jerkgram.ProfileBlur.Avatar"
-    public static let animatedKey = "jerkgram.ProfileBlur.Animated"
-    public static let tintKey = "jerkgram.ProfileBlur.Tint"
-    public static let reducedKey = "jerkgram.ProfileBlur.Reduced"
+    public static let avatarBlurKey = "jgrm.ProfileBlur.Avatar"
+    public static let animatedKey = "jgrm.ProfileBlur.Animated"
+    public static let tintKey = "jgrm.ProfileBlur.Tint"
+    public static let reducedKey = "jgrm.ProfileBlur.Reduced"
 
     public let avatarBlurInProfile: Bool
     public let animatedBackgroundEnabled: Bool
@@ -267,18 +267,18 @@ public struct GhostBaseProfileBlurSettings: Equatable {
 }
 
 // Default OFF. No timers, observers, formatting or telemetry.
-public enum JerkgramWave1Instrumentation {
-#if JERKGRAM_PERF_AUDIT
+public enum JgrmWave1Instrumentation {
+#if JGRM_PERF_AUDIT
     private static let lock = NSLock()
     private static var counters: [String: Int] = [:]
 #endif
     @inline(__always) public static func add(_ counter: String, _ delta: Int = 1) {
-#if JERKGRAM_PERF_AUDIT
+#if JGRM_PERF_AUDIT
         lock.lock(); counters[counter, default: 0] += delta; lock.unlock()
 #endif
     }
     public static func snapshot() -> [String: Int] {
-#if JERKGRAM_PERF_AUDIT
+#if JGRM_PERF_AUDIT
         lock.lock(); defer { lock.unlock() }; return counters
 #else
         return [:]

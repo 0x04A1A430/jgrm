@@ -329,14 +329,14 @@ filegroup(
 )
 
 alternate_icon_folders = [
-    "JerkGramSteelReveal",
-    "JerkGramSteelSolid",
-    "JerkGramRustReveal",
-    "JerkGramRustSolid",
-    "JerkGramInkReveal",
-    "JerkGramInkSolid",
-    "JerkGramOliveReveal",
-    "JerkGramOliveSolid",
+    "JgrmSteelReveal",
+    "JgrmSteelSolid",
+    "JgrmRustReveal",
+    "JgrmRustSolid",
+    "JgrmInkReveal",
+    "JgrmInkSolid",
+    "JgrmOliveReveal",
+    "JgrmOliveSolid",
     "BlackIcon",
     "BlackClassicIcon",
     "BlackFilledIcon",
@@ -353,8 +353,8 @@ alternate_icon_folders = [
 
 composer_icon_folders = [
     "Telegram",
-    "JerkgramGlassReveal",
-    "JerkgramGlassSolid",
+    "JgrmGlassReveal",
+    "JgrmGlassSolid",
 ]
 
 [
@@ -376,9 +376,9 @@ composer_icon_folders = [
 ]
 
 filegroup(
-    name = "JerkgramGlassUIPreviews",
+    name = "JgrmGlassUIPreviews",
     srcs = glob([
-        "Telegram-iOS/JerkgramGlassUIPreviews/*.png",
+        "Telegram-iOS/JgrmGlassUIPreviews/*.png",
     ]),
 )
 
@@ -1827,7 +1827,7 @@ plist_fragment(
     <string>Telegram</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
-    <key>JerkgramReleaseMetadataVersion</key>
+    <key>JgrmReleaseMetadataVersion</key>
     <integer>1</integer>
     <key>CFBundleSignature</key>
     <string>????</string>
@@ -2069,7 +2069,7 @@ ios_application(
         ":UrlTypesInfoPlist",
     ],
     app_icons = [ ":{}_icon".format(name) for name in composer_icon_folders ],
-    primary_app_icon = "JerkgramGlassReveal",
+    primary_app_icon = "JgrmGlassReveal",
     alternate_icons = [
         ":{}".format(name) for name in alternate_icon_folders
     ],
@@ -2077,7 +2077,7 @@ ios_application(
         ":LaunchScreen",
         "//third-party/recaptcha:RecaptchaEnterprisePrivacyBundle",
         "//third-party/webrtc/absl:AbseilPrivacyBundle",
-        ":JerkgramGlassUIPreviews",
+        ":JgrmGlassUIPreviews",
         #":DefaultAppIcon",
     ] + ([":WidgetRuntimeExtension_ExtensionPoint"] if telegram_has_widget_runtime_extension else []),
     frameworks = [

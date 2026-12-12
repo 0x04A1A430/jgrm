@@ -36,8 +36,8 @@ final class GiftsListView: UIView {
     /// (`GiftItemComponent.tintsColors`), their avatars drawn in the theme of every look (`baseTheme`).
     var tintsColors = false
     var baseTheme: (() -> PresentationTheme?)?
-    var jerkgramGlassEnabled: Bool?
-    var jerkgramUsesNativePaneAppearance = false
+    var jgrmGlassEnabled: Bool?
+    var jgrmUsesNativePaneAppearance = false
     private let context: AccountContext
     private let peerId: EnginePeer.Id
     let profileGifts: ProfileGiftsContext
@@ -511,7 +511,7 @@ final class GiftsListView: UIView {
             return 0.0
         }
         
-        let ghostBaseGlassEnabled = self.jerkgramGlassEnabled ?? (
+        let ghostBaseGlassEnabled = self.jgrmGlassEnabled ?? (
             GhostBaseGlassStyle.allowsTransparentSurfaces && GhostBaseProfileBlurSettings.loadEnabled() != nil
         )
         
@@ -793,7 +793,7 @@ final class GiftsListView: UIView {
                                     dismissImpl = { [weak controller] in
                                         controller?.dismissAnimated()
                                     }
-                                    if self.jerkgramUsesNativePaneAppearance {
+                                    if self.jgrmUsesNativePaneAppearance {
                                         controller.useProfileGiftAppearance()
                                     }
                                     self.parentController?.push(controller)

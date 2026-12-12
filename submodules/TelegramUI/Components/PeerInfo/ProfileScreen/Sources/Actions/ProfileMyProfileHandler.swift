@@ -117,10 +117,10 @@ final class ProfileMyProfileHandler: ProfileActionHandler {
                 environment.toast(.actionSucceeded(title: nil, text: toastText, cancel: nil, destructive: false))
             })
             if let controller = environment.controller {
-                picker.jerkgramSettingsBackdropProvider = { [weak controller] existing in
-                    return controller?.makeJerkgramPersonalChannelBackdrop(existing: existing)
+                picker.jgrmSettingsBackdropProvider = { [weak controller] existing in
+                    return controller?.makeJgrmPersonalChannelBackdrop(existing: existing)
                 }
-                picker.jerkgramSettingsScope = true
+                picker.jgrmSettingsScope = true
             }
             environment.push(picker)
         })

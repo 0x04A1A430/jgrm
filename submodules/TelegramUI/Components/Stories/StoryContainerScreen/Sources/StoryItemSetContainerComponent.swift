@@ -7553,10 +7553,10 @@ public final class StoryItemSetContainerComponent: Component {
                             }
                             self.beginPictureInPicture()
                         })))
-                    } else if !component.slice.item.storyItem.isForwardingDisabled || ((UserDefaults.standard.object(forKey: "jerkgram.Stories.Save") as? Bool) ?? false) {
+                    } else if !component.slice.item.storyItem.isForwardingDisabled || ((UserDefaults.standard.object(forKey: "jgrm.Stories.Save") as? Bool) ?? false) {
                         let saveText: String = component.strings.Story_Context_SaveToGallery
                         items.append(.action(ContextMenuActionItem(text: saveText, icon: { theme in
-                            return generateTintedImage(image: UIImage(bundleImageName: (accountUser.isPremium || ((UserDefaults.standard.object(forKey: "jerkgram.Stories.Save") as? Bool) ?? false)) ? "Chat/Context Menu/Download" : "Chat/Context Menu/DownloadLocked"), color: theme.contextMenu.primaryColor)
+                            return generateTintedImage(image: UIImage(bundleImageName: (accountUser.isPremium || ((UserDefaults.standard.object(forKey: "jgrm.Stories.Save") as? Bool) ?? false)) ? "Chat/Context Menu/Download" : "Chat/Context Menu/DownloadLocked"), color: theme.contextMenu.primaryColor)
                         }, action: { [weak self] _, a in
                             a(.default)
                             
@@ -7564,7 +7564,7 @@ public final class StoryItemSetContainerComponent: Component {
                                 return
                             }
                             
-                            if accountUser.isPremium || ((UserDefaults.standard.object(forKey: "jerkgram.Stories.Save") as? Bool) ?? false) {
+                            if accountUser.isPremium || ((UserDefaults.standard.object(forKey: "jgrm.Stories.Save") as? Bool) ?? false) {
                                 self.requestSave()
                             } else {
                                 self.presentSaveUpgradeScreen()

@@ -66,7 +66,7 @@ final class AccountStateEventHub {
     }
 
     private let displayAlertsPipe = ValuePipe<[(text: String, isDropAuth: Bool)]>()
-    func jerkgramDisplayPortableCopyFailure(text: String) {
+    func jgrmDisplayPortableCopyFailure(text: String) {
         self.displayAlertsPipe.putNext([(text: text, isDropAuth: false)])
     }
 
@@ -84,10 +84,10 @@ final class AccountStateEventHub {
         return self.joinChatWebViewDecisionsPipe.signal()
     }
 
-    // MARK: Jerkgram PROFILE_OBSERVER_INVALIDATION_PIPE_V1
-    private let jerkgramObserverInvalidatedPeerIdsPipe = ValuePipe<[PeerId]>()
-    var jerkgramProfileObserverInvalidatedPeerIds: Signal<[PeerId], NoError> {
-        return self.jerkgramObserverInvalidatedPeerIdsPipe.signal()
+    // MARK: Jgrm PROFILE_OBSERVER_INVALIDATION_PIPE_V1
+    private let jgrmObserverInvalidatedPeerIdsPipe = ValuePipe<[PeerId]>()
+    var jgrmProfileObserverInvalidatedPeerIds: Signal<[PeerId], NoError> {
+        return self.jgrmObserverInvalidatedPeerIdsPipe.signal()
     }
 
     private let externallyUpdatedPeerIdsPipe = ValuePipe<[PeerId]>()
@@ -300,8 +300,8 @@ final class AccountStateEventHub {
             self.joinChatWebViewDecisionsPipe.putNext(events.joinChatWebViewDecisions)
         }
 
-        if !events.jerkgramObserverInvalidatedPeerIds.isEmpty {
-            self.jerkgramObserverInvalidatedPeerIdsPipe.putNext(Array(events.jerkgramObserverInvalidatedPeerIds))
+        if !events.jgrmObserverInvalidatedPeerIds.isEmpty {
+            self.jgrmObserverInvalidatedPeerIdsPipe.putNext(Array(events.jgrmObserverInvalidatedPeerIds))
         }
 
         if !events.externallyUpdatedPeerId.isEmpty {

@@ -168,7 +168,7 @@ public enum ProfileAction: Equatable {
     // The tabs' messages (report K §1.2–§1.4, §5.3)
     case viewMessageInChat(ProfileMessageRef)
     case copyLink(String)
-    case copyJerkgramProfileValue(String)
+    case copyJgrmProfileValue(String)
     case forwardMessages([ProfileMessageRef])
     case forwardMessagesWithoutAuthor([ProfileMessageRef])
     case deleteMessages([ProfileMessageRef], forEveryone: Bool)

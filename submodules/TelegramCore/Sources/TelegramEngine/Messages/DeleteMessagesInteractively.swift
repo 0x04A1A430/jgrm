@@ -1,5 +1,5 @@
 import Foundation
-import JerkgramCore
+import JgrmCore
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
@@ -69,15 +69,15 @@ func _internal_deleteMessagesInteractively(account: Account, messageIds: [Messag
 }
     
 func deleteMessagesInteractively(transaction: Transaction, stateManager: AccountStateManager?, postbox: Postbox, messageIds initialMessageIds: [MessageId], type: InteractiveMessagesDeletionType, deleteAllInGroup: Bool = false, removeIfPossiblyDelivered: Bool, accountPeerId: PeerId? = nil) {
-    let captureTicket = accountPeerId.flatMap { JerkgramCaptureRecorder.captureTicket(storageOwner: postbox, accountPeerId: $0.toInt64()) }
+    let captureTicket = accountPeerId.flatMap { JgrmCaptureRecorder.captureTicket(storageOwner: postbox, accountPeerId: $0.toInt64()) }
     let supplementaryAuthorized: Bool = {
-        guard !postbox.jerkgramHistoryIsMainProcess, let accountPeerId,
+        guard !postbox.jgrmHistoryIsMainProcess, let accountPeerId,
               let state = transaction.getState() as? AuthorizedAccountState,
               state.peerId == accountPeerId, !state.isTestingEnvironment else { return false }
         return true
     }()
-    let historyGeneration = JerkgramCaptureRecorder.nativeHistoryGeneration(captureTicket)
-        ?? jerkgramNativeHistoryGeneration(transaction: transaction)
+    let historyGeneration = JgrmCaptureRecorder.nativeHistoryGeneration(captureTicket)
+        ?? jgrmNativeHistoryGeneration(transaction: transaction)
     var messageIds: [MessageAndThreadId] = []
     if deleteAllInGroup {
         var tempIds: [MessageId] = initialMessageIds
@@ -188,10 +188,10 @@ func deleteMessagesInteractively(transaction: Transaction, stateManager: Account
             let isGhostBaseDeleted = ((message.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute)?.isDeleted) ?? false
             let isOwnMessage = (message.author?.id == accountPeerId) || !message.flags.contains(.Incoming)
             if isOwnMessage && !isGhostBaseDeleted,
-               (captureTicket != nil ? JerkgramCaptureRecorder.nativeHistoryIsCurrent(captureTicket) : supplementaryAuthorized),
-               JerkgramRetentionRuntime.shouldCapture(accountPeerId: accountPeerId.toInt64(),
+               (captureTicket != nil ? JgrmCaptureRecorder.nativeHistoryIsCurrent(captureTicket) : supplementaryAuthorized),
+               JgrmRetentionRuntime.shouldCapture(accountPeerId: accountPeerId.toInt64(),
                    chatPeerId: messageId.peerId.toInt64(), isSecretChat: messageId.peerId.namespace == Namespaces.Peer.SecretChat,
-                   legacyToggleKey: "jerkgram.Messages.SaveDeleted") {
+                   legacyToggleKey: "jgrm.Messages.SaveDeleted") {
                 let ownerPeer = accountPeerId.toInt64()
                 let mediaBox = postbox.mediaBox
                 transaction.afterCommit {
@@ -219,7 +219,7 @@ func deleteMessagesInteractively(transaction: Transaction, stateManager: Account
                         ))
                     }
     
-                    jerkgramIndexNativeHistoryCandidate(transaction: transaction, id: currentMessage.id)
+                    jgrmIndexNativeHistoryCandidate(transaction: transaction, id: currentMessage.id)
                     let storeForwardInfo = currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init)
                     return .update(StoreMessage(id: currentMessage.id, customStableId: nil, globallyUniqueId: currentMessage.globallyUniqueId, groupingKey: currentMessage.groupingKey, threadId: currentMessage.threadId, timestamp: currentMessage.timestamp, flags: StoreMessageFlags(currentMessage.flags), tags: currentMessage.tags, globalTags: currentMessage.globalTags, localTags: currentMessage.localTags, forwardInfo: storeForwardInfo, authorId: currentMessage.author?.id, text: currentMessage.text, attributes: updatedAttributes, media: currentMessage.media))
                 })

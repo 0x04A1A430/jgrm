@@ -57,9 +57,9 @@ private struct GhostBasePersonalChannelHistoryV11G: Codable {
 }
 
 private enum GhostBaseProfileReportStoreV11G {
-    static let queue = JerkgramLegacyProfileHistoryLifecycle.shared.queue
-    private static let cacheRegistration: Void = JerkgramLegacyProfileHistoryLifecycle.shared.registerCacheInvalidator(owner: "profile-report") { accountPeerId, testingEnvironment in
-        let prefix = testingEnvironment ? "jerkgram.testing." : "jerkgram."
+    static let queue = JgrmLegacyProfileHistoryLifecycle.shared.queue
+    private static let cacheRegistration: Void = JgrmLegacyProfileHistoryLifecycle.shared.registerCacheInvalidator(owner: "profile-report") { accountPeerId, testingEnvironment in
+        let prefix = testingEnvironment ? "jgrm.testing." : "jgrm."
         let profile = prefix + "ProfileHistory.V11G.\(accountPeerId)."
         let channel = prefix + "ProfileIntel3.PersonalChannel.\(accountPeerId)."
         GhostBaseProfileReportStoreV11G.profileHistories = GhostBaseProfileReportStoreV11G.profileHistories.filter { !$0.key.hasPrefix(profile) }
@@ -84,22 +84,22 @@ private enum GhostBaseProfileReportStoreV11G {
     private static var personalChannelHistories: [String: GhostBasePersonalChannelHistoryV11G] = [:]
     private static var loadedPersonalChannelKeys: Set<String> = []
 
-    static func profileKey(token: JerkgramLegacyProfileHistoryToken, peerId: Int64) -> String {
+    static func profileKey(token: JgrmLegacyProfileHistoryToken, peerId: Int64) -> String {
         return token.defaultsPrefix + "ProfileHistory.V11G.\(token.accountPeerId).\(peerId)"
     }
 
-    static func personalChannelKey(token: JerkgramLegacyProfileHistoryToken, peerId: Int64) -> String {
+    static func personalChannelKey(token: JgrmLegacyProfileHistoryToken, peerId: Int64) -> String {
         // Preserve production PROFILEINTEL3 keys, isolate new testing data.
         return token.defaultsPrefix + "ProfileIntel3.PersonalChannel.\(token.accountPeerId).\(peerId)"
     }
 
     static func recordProfile(
-        token: JerkgramLegacyProfileHistoryToken,
+        token: JgrmLegacyProfileHistoryToken,
         peerId: Int64,
         snapshot: GhostBaseObservedProfileSnapshotV11G
     ) {
         _ = self.cacheRegistration
-        JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
+        JgrmLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
             guard let token else { return }
             let defaults = UserDefaults.standard
             let key = self.profileKey(token: token, peerId: peerId)
@@ -146,12 +146,12 @@ private enum GhostBaseProfileReportStoreV11G {
     }
 
     static func recordPersonalChannel(
-        token: JerkgramLegacyProfileHistoryToken,
+        token: JgrmLegacyProfileHistoryToken,
         peerId: Int64,
         observation: GhostBasePersonalChannelObservationV11G
     ) {
         _ = self.cacheRegistration
-        JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
+        JgrmLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
             guard let token else { return }
             let defaults = UserDefaults.standard
             let key = self.personalChannelKey(token: token, peerId: peerId)
@@ -197,7 +197,7 @@ private enum GhostBaseProfileReportStoreV11G {
         }
     }
 
-    static func profileReport(token: JerkgramLegacyProfileHistoryToken, peerId: Int64) -> String? {
+    static func profileReport(token: JgrmLegacyProfileHistoryToken, peerId: Int64) -> String? {
         let defaults = UserDefaults.standard
         let key = self.profileKey(token: token, peerId: peerId)
 
@@ -382,7 +382,7 @@ private enum GhostBaseProfileReportStoreV11G {
             )
     }
 
-    static func personalChannelReport(token: JerkgramLegacyProfileHistoryToken, peerId: Int64) -> String? {
+    static func personalChannelReport(token: JgrmLegacyProfileHistoryToken, peerId: Int64) -> String? {
         let key = self.personalChannelKey(token: token, peerId: peerId)
 
         guard
@@ -642,7 +642,7 @@ private enum GhostBaseProfileReportStoreV11G {
 }
 
 public func ghostBaseRecordObservedProfileV11G(
-    historyToken: JerkgramLegacyProfileHistoryToken,
+    historyToken: JgrmLegacyProfileHistoryToken,
     peer: EnginePeer,
     cachedData: CachedPeerData?
 ) {
@@ -663,7 +663,7 @@ public func ghostBaseRecordObservedProfileV11G(
 }
 
 public func ghostBaseRecordPersonalChannelObservationV11G(
-    historyToken: JerkgramLegacyProfileHistoryToken,
+    historyToken: JgrmLegacyProfileHistoryToken,
     targetPeerId: EnginePeer.Id,
     personalChannel: PeerInfoPersonalChannelData?
 ) {
@@ -804,14 +804,14 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
         self.scrollNode.backgroundColor = .clear
 
         self.addSubnode(self.scrollNode)
-        for name in ["JerkgramProfileHistoryWillClear", "JerkgramProfileHistoryClearFinished", "JerkgramProfileHistoryAdmissionReady"] {
+        for name in ["JgrmProfileHistoryWillClear", "JgrmProfileHistoryClearFinished", "JgrmProfileHistoryAdmissionReady"] {
             self.clearObservers.append(NotificationCenter.default.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] notification in
                 guard let self, let account = self.account, let sender = notification.object as? Account, sender === account else { return }
                 self.reportGeneration &+= 1
                 self.reportText = nil
                 self.didStartLoading = false
                 self.updateTextLayout(transition: .immediate)
-                if name != "JerkgramProfileHistoryWillClear" && self.wasVisible { self.startLoadingIfNeeded() }
+                if name != "JgrmProfileHistoryWillClear" && self.wasVisible { self.startLoadingIfNeeded() }
             })
         }
     }
@@ -834,7 +834,7 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
             return
         }
 
-        guard let account = self.account, let historyToken = jerkgramLegacyProfileHistoryToken(account: account) else { return }
+        guard let account = self.account, let historyToken = jgrmLegacyProfileHistoryToken(account: account) else { return }
         self.didStartLoading = true
         self.reportGeneration &+= 1
         let generation = self.reportGeneration
@@ -852,7 +852,7 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
         let load: () -> Void = {
             [weak self] in
 
-            guard JerkgramLegacyProfileHistoryLifecycle.shared.isCurrent(historyToken) else { return }
+            guard JgrmLegacyProfileHistoryLifecycle.shared.isCurrent(historyToken) else { return }
             let text =
                 Self.loadReport(
                     accountPeerId: accountPeerId,
@@ -867,7 +867,7 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
 
             DispatchQueue.main.async {
                 guard let self, self.reportGeneration == generation,
-                      JerkgramLegacyProfileHistoryLifecycle.shared.isCurrent(historyToken) else { return }
+                      JgrmLegacyProfileHistoryLifecycle.shared.isCurrent(historyToken) else { return }
 
                 self.reportText =
                     text
@@ -1093,7 +1093,7 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
 
     private static func loadReport(
         accountPeerId: EnginePeer.Id,
-        historyToken: JerkgramLegacyProfileHistoryToken,
+        historyToken: JgrmLegacyProfileHistoryToken,
         peerId: EnginePeer.Id,
         kind: Kind,
         personalChannel: PeerInfoPersonalChannelData?
@@ -1151,7 +1151,7 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
             return
         }
 
-        let strings = presentationData.strings.jerkgram
+        let strings = presentationData.strings.jgrm
         let rawText = self.reportText ?? strings.profileReportLoading
         let text = strings.localizedProfileReport(rawText)
         let sections = Self.reportSections(text)

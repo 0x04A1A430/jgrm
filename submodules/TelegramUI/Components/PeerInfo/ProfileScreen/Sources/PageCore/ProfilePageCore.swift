@@ -100,12 +100,12 @@ final class ProfilePageCore {
     /// The bar's glass for the look, and the one over the photo.
     var ownGlass: PeerInfoNavigationGlass = .plain
     let backdropView: ProfileBackdropView
-    private var jerkgramBackdrop: JerkgramProfileBackdrop?
-    private var jerkgramBackdropIsSettings = false
-    private var jerkgramBackdropCachedData: EngineCachedPeerData?
-    private var jerkgramBackdropVisible = false
-    private weak var jerkgramCompactAvatarOwner: PeerInfoAvatarListItemNode?
-    private let jerkgramCompactAvatarSubscription = MetaDisposable()
+    private var jgrmBackdrop: JgrmProfileBackdrop?
+    private var jgrmBackdropIsSettings = false
+    private var jgrmBackdropCachedData: EngineCachedPeerData?
+    private var jgrmBackdropVisible = false
+    private weak var jgrmCompactAvatarOwner: PeerInfoAvatarListItemNode?
+    private let jgrmCompactAvatarSubscription = MetaDisposable()
     let headerView: ProfileHeaderView
     /// The peer's active stories (slice 2c, today's `PeerInfoScreen.swift:2657-2730`): the ring, the avatar's tap and
     /// the expanded photo's story-set indicator read them.
@@ -227,74 +227,74 @@ final class ProfilePageCore {
         self.motionDriver = ProfileMotionDriver(motion: self.motion)
     }
 
-    func updateJerkgramBackdrop(size: CGSize, cachedData: EngineCachedPeerData?, isSettings: Bool, visible: Bool) -> Bool {
+    func updateJgrmBackdrop(size: CGSize, cachedData: EngineCachedPeerData?, isSettings: Bool, visible: Bool) -> Bool {
         guard GhostBaseGlassStyle.allowsTransparentSurfaces, let settings = GhostBaseProfileBlurSettings.loadEnabled(), let context = self.context, self.presentationData != nil else {
-            self.jerkgramBackdrop?.setVisible(false)
-            self.jerkgramBackdrop?.view.removeFromSuperview()
-            self.jerkgramBackdrop = nil
-            self.suspendJerkgramBackdrop()
+            self.jgrmBackdrop?.setVisible(false)
+            self.jgrmBackdrop?.view.removeFromSuperview()
+            self.jgrmBackdrop = nil
+            self.suspendJgrmBackdrop()
             return false
         }
-        self.jerkgramBackdropVisible = visible
-        self.jerkgramBackdropIsSettings = isSettings
-        self.jerkgramBackdropCachedData = cachedData
-        if self.jerkgramBackdrop == nil, visible {
-            let backdrop = JerkgramProfileBackdrop(context: context, settings: settings, requestUpdate: { [weak self] in
+        self.jgrmBackdropVisible = visible
+        self.jgrmBackdropIsSettings = isSettings
+        self.jgrmBackdropCachedData = cachedData
+        if self.jgrmBackdrop == nil, visible {
+            let backdrop = JgrmProfileBackdrop(context: context, settings: settings, requestUpdate: { [weak self] in
                 DispatchQueue.main.async { [weak self] in
                     self?.host?.pageCoreNeedsUpdate(transition: .immediate)
                 }
             })
-            self.jerkgramBackdrop = backdrop
+            self.jgrmBackdrop = backdrop
             self.backdropView.addSubview(backdrop.view)
         }
         if !visible {
-            self.suspendJerkgramBackdrop()
+            self.suspendJgrmBackdrop()
         }
-        if let backdrop = self.jerkgramBackdrop {
+        if let backdrop = self.jgrmBackdrop {
             backdrop.setVisible(visible)
             backdrop.view.frame = CGRect(origin: .zero, size: size)
-            self.updateJerkgramBackdropSource()
+            self.updateJgrmBackdropSource()
         }
         // A pre-layout preceding viewWillAppear should already choose the neutral
         // palette, but only a visible owner should start loading the scene.
-        return self.jerkgramBackdrop?.usesCustomBackground == true || (!visible && self.peer != nil)
+        return self.jgrmBackdrop?.usesCustomBackground == true || (!visible && self.peer != nil)
     }
 
-    func updateJerkgramBackdropSource() {
-        guard self.jerkgramBackdropVisible, let backdrop = self.jerkgramBackdrop, let presentationData = self.presentationData else { return }
+    func updateJgrmBackdropSource() {
+        guard self.jgrmBackdropVisible, let backdrop = self.jgrmBackdrop, let presentationData = self.presentationData else { return }
         let list = self.photoView.listContainer
         let page = list?.currentItemNode
-        let isExpandedProfile = self.isPhotoExpanded && !self.jerkgramBackdropIsSettings
-        let pageForBackdrop = isExpandedProfile || self.jerkgramBackdropIsSettings || list?.currentIndex == 0 ? page : nil
-        backdrop.update(peer: self.peer, cachedData: self.jerkgramBackdropCachedData, presentationData: presentationData,
-            isSettings: self.jerkgramBackdropIsSettings, avatarNode: pageForBackdrop, isAvatarExpanded: isExpandedProfile)
+        let isExpandedProfile = self.isPhotoExpanded && !self.jgrmBackdropIsSettings
+        let pageForBackdrop = isExpandedProfile || self.jgrmBackdropIsSettings || list?.currentIndex == 0 ? page : nil
+        backdrop.update(peer: self.peer, cachedData: self.jgrmBackdropCachedData, presentationData: presentationData,
+            isSettings: self.jgrmBackdropIsSettings, avatarNode: pageForBackdrop, isAvatarExpanded: isExpandedProfile)
         let compactOwner = !self.isPhotoExpanded && list?.currentIndex == 0 ? page : nil
-        if self.jerkgramCompactAvatarOwner !== compactOwner {
-            self.jerkgramCompactAvatarOwner = compactOwner
-            self.jerkgramCompactAvatarSubscription.set(compactOwner.flatMap { owner in
-                return (owner.jerkgramBackdropVideo |> deliverOnMainQueue).start(next: { [weak self, weak owner] source in
-                    guard let self, let owner, self.jerkgramCompactAvatarOwner === owner else { return }
+        if self.jgrmCompactAvatarOwner !== compactOwner {
+            self.jgrmCompactAvatarOwner = compactOwner
+            self.jgrmCompactAvatarSubscription.set(compactOwner.flatMap { owner in
+                return (owner.jgrmBackdropVideo |> deliverOnMainQueue).start(next: { [weak self, weak owner] source in
+                    guard let self, let owner, self.jgrmCompactAvatarOwner === owner else { return }
                     self.headerView.updateAvatarVideoSource(source)
                 })
             })
         }
-        self.headerView.updateAvatarVideoSource(compactOwner?.jerkgramBackdropVideoNode)
+        self.headerView.updateAvatarVideoSource(compactOwner?.jgrmBackdropVideoNode)
     }
 
-    func suspendJerkgramBackdrop() {
-        self.jerkgramBackdropVisible = false
-        self.jerkgramCompactAvatarOwner = nil
-        self.jerkgramCompactAvatarSubscription.set(nil)
+    func suspendJgrmBackdrop() {
+        self.jgrmBackdropVisible = false
+        self.jgrmCompactAvatarOwner = nil
+        self.jgrmCompactAvatarSubscription.set(nil)
         self.headerView.updateAvatarVideoSource(nil)
-        self.jerkgramBackdrop?.setVisible(false)
+        self.jgrmBackdrop?.setVisible(false)
     }
 
-    func makeJerkgramSettingsBackdropView(existing: UIView?) -> UIView? {
-        return self.jerkgramBackdrop?.makeSettingsBackdropView(existing: existing)
+    func makeJgrmSettingsBackdropView(existing: UIView?) -> UIView? {
+        return self.jgrmBackdrop?.makeSettingsBackdropView(existing: existing)
     }
 
     deinit {
-        self.jerkgramCompactAvatarSubscription.dispose()
+        self.jgrmCompactAvatarSubscription.dispose()
         self.storyListDisposable?.dispose()
     }
 
@@ -339,7 +339,7 @@ final class ProfilePageCore {
         self.photoView.onListChanged = { [weak self] in
             self?.updateAvatarHasMenu()
             DispatchQueue.main.async { [weak self] in
-                self?.updateJerkgramBackdropSource()
+                self?.updateJgrmBackdropSource()
             }
         }
         self.headerView.onAvatarLongPress = { [weak self] sourceView, gesture in

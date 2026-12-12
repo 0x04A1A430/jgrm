@@ -183,8 +183,8 @@ private enum AddedAccountsResult {
 private var testHasInstance = false
 
 
-private func jerkgramBuild135ProjectAccountSettings(accountPeerId: Int64) {
-    jerkgramActivateAccountSettings(accountPeerId: accountPeerId)
+private func jgrmBuild135ProjectAccountSettings(accountPeerId: Int64) {
+    jgrmActivateAccountSettings(accountPeerId: accountPeerId)
 }
 
 public final class SharedAccountContextImpl: SharedAccountContext {
@@ -948,7 +948,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                     self.activeAccountsValue!.primary?.account.resetCachedData()
                     self.activeAccountsValue!.primary = primary
                     if let primary {
-                        jerkgramBuild135ProjectAccountSettings(accountPeerId: primary.account.peerId.toInt64())
+                        jgrmBuild135ProjectAccountSettings(accountPeerId: primary.account.peerId.toInt64())
                     }
                 }
                 if self.activeAccountsValue!.currentAuth?.id != authRecord?.0 {
@@ -2113,7 +2113,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }
         self.switchingData = (settingsController as? (ViewController & SettingsController), chatListController as? ChatListController, chatsBadge, chatsBadgeAccessibilityValue)
         if let target = self.activeAccountsValue?.accounts.first(where: { $0.0 == id })?.1 {
-            jerkgramBuild135ProjectAccountSettings(accountPeerId: target.account.peerId.toInt64())
+            jgrmBuild135ProjectAccountSettings(accountPeerId: target.account.peerId.toInt64())
         }
         
         let _ = self.accountManager.transaction({ transaction -> Bool in
@@ -2817,19 +2817,19 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return presentAddMembersImpl(context: context, updatedPresentationData: updatedPresentationData, parentController: parentController, groupPeer: groupPeer, selectAddMemberDisposable: selectAddMemberDisposable, addMemberDisposable: addMemberDisposable)
     }
     
-    public func jerkgramPreviewEditHistoryMessages(message: EngineMessage) -> [EngineMessage] {
-        return jerkgramBuildPreviewEditHistoryMessages(message: message._asMessage())
+    public func jgrmPreviewEditHistoryMessages(message: EngineMessage) -> [EngineMessage] {
+        return jgrmBuildPreviewEditHistoryMessages(message: message._asMessage())
     }
 
     public func makeChatMessagePreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)? = nil, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, requestUpdate: (() -> Void)?) -> ListViewItem {
         return self.makeStandaloneChatMessageItem(context: context, messages: messages, theme: theme, strings: strings, wallpaper: wallpaper, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, dateTimeFormat: dateTimeFormat, nameOrder: nameOrder, forcedResourceStatus: forcedResourceStatus, tapMessage: tapMessage, clickThroughMessage: clickThroughMessage, backgroundNode: backgroundNode, availableReactions: availableReactions, accountPeer: accountPeer, isCentered: isCentered, isPreview: isPreview, isStandalone: isStandalone, rank: rank, rankRole: rankRole, isGiftMessageComposerPreview: isGiftMessageComposerPreview, activateGiftMessageInput: activateGiftMessageInput, feedActions: nil, requestUpdate: requestUpdate)
     }
 
-    public func jerkgramMakeSettingsPreviewContextController(presentationData: PresentationData, message: EngineMessage, selectAll: Bool, node: ASDisplayNode, recognizer: UIGestureRecognizer?, visibleArea: @escaping () -> CGRect?, historyTitle: String, openHistory: @escaping () -> Void) -> ViewController? {
-        return jerkgramBuildSettingsPreviewContextController(presentationData: presentationData, message: message, selectAll: selectAll, node: node, recognizer: recognizer, visibleArea: visibleArea, historyTitle: historyTitle, openHistory: openHistory)
+    public func jgrmMakeSettingsPreviewContextController(presentationData: PresentationData, message: EngineMessage, selectAll: Bool, node: ASDisplayNode, recognizer: UIGestureRecognizer?, visibleArea: @escaping () -> CGRect?, historyTitle: String, openHistory: @escaping () -> Void) -> ViewController? {
+        return jgrmBuildSettingsPreviewContextController(presentationData: presentationData, message: message, selectAll: selectAll, node: node, recognizer: recognizer, visibleArea: visibleArea, historyTitle: historyTitle, openHistory: openHistory)
     }
 
-    public func jerkgramMakeSettingsPreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)? = nil, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, openMessageContextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)?) -> ListViewItem {
+    public func jgrmMakeSettingsPreviewItem(context: AccountContext, messages: [EngineMessage], theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, chatBubbleCorners: PresentationChatBubbleCorners, dateTimeFormat: PresentationDateTimeFormat, nameOrder: PresentationPersonNameOrder, forcedResourceStatus: FileMediaResourceStatus?, tapMessage: ((EngineMessage) -> Void)?, clickThroughMessage: ((UIView?, CGPoint?) -> Void)? = nil, backgroundNode: ASDisplayNode?, availableReactions: AvailableReactions?, accountPeer: EnginePeer?, isCentered: Bool, isPreview: Bool, isStandalone: Bool, rank: String?, rankRole: ChatRankInfoScreenRole?, isGiftMessageComposerPreview: Bool, activateGiftMessageInput: (() -> Void)?, openMessageContextMenu: ((EngineMessage, Bool, ASDisplayNode, CGRect, UIGestureRecognizer?, CGPoint?) -> Void)?) -> ListViewItem {
         return self.makeStandaloneChatMessageItem(context: context, messages: messages, theme: theme, strings: strings, wallpaper: wallpaper, fontSize: fontSize, chatBubbleCorners: chatBubbleCorners, dateTimeFormat: dateTimeFormat, nameOrder: nameOrder, forcedResourceStatus: forcedResourceStatus, tapMessage: tapMessage, clickThroughMessage: clickThroughMessage, backgroundNode: backgroundNode, availableReactions: availableReactions, accountPeer: accountPeer, isCentered: isCentered, isPreview: isPreview, isStandalone: isStandalone, rank: rank, rankRole: rankRole, isGiftMessageComposerPreview: isGiftMessageComposerPreview, activateGiftMessageInput: activateGiftMessageInput, feedActions: nil, requestUpdate: nil, previewContextMenu: openMessageContextMenu)
     }
 

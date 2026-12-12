@@ -133,7 +133,7 @@ func managedSynchronizeViewStoriesOperations(postbox: Postbox, network: Network,
 }
 
 private func pushStoriesAreSeen(postbox: Postbox, network: Network, stateManager: AccountStateManager, peer: Peer, operation: SynchronizeViewStoriesOperation, once: SyncCoreOutboxAttempt? = nil) -> Signal<Void, NoError> {
-    let ghostBaseReadGhostExtras = JerkgramGhostModePolicy.shared.shouldSuppress(accountPeerId: stateManager.accountPeerId.toInt64(), peerId: peer.id.toInt64(), flag: .readMessages)
+    let ghostBaseReadGhostExtras = JgrmGhostModePolicy.shared.shouldSuppress(accountPeerId: stateManager.accountPeerId.toInt64(), peerId: peer.id.toInt64(), flag: .readMessages)
     if ghostBaseReadGhostExtras {
         return .complete()
     }

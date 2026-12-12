@@ -143,10 +143,10 @@ final class LegacyGlassView: UIView {
         }
         
         // Plain mode: no Liquid Glass warp, the strongest plain backdrop blur.
-        let plainGlass = JerkgramPlainGlassPolicy.isEnabled
+        let plainGlass = JgrmPlainGlassPolicy.isEnabled
         if previousParams?.style != style || plainGlass {
             if let blurFilter = CALayer.blur(), let colorMatrixFilter = CALayer.colorMatrix() {
-                let blurRadius = plainGlass ? JerkgramPlainGlassPolicy.maximumBlurRadius : 2.0
+                let blurRadius = plainGlass ? JgrmPlainGlassPolicy.maximumBlurRadius : 2.0
                 switch style {
                 case .clear:
                     if plainGlass {

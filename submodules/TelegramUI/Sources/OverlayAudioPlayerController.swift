@@ -22,7 +22,7 @@ final class OverlayAudioPlayerControllerImpl: ViewController, OverlayAudioPlayer
     
     var presentsProfilePlaylist = false
 
-    override var jerkgramAcceptsSettingsSurface: Bool {
+    override var jgrmAcceptsSettingsSurface: Bool {
         return !self.presentsProfilePlaylist
     }
 

@@ -167,7 +167,7 @@ public class ItemListSwitchItemNode: ListViewItemNode, ItemListItemNode {
     private var detailTextNode: ItemListTextItemNode?
     private var switchNode: ASDisplayNode & ItemListSwitchNodeImpl
     private let switchGestureNode: ASDisplayNode
-    // Jerkgram native inline disclosure v1 — ItemListSwitchItem
+    // Jgrm native inline disclosure v1 — ItemListSwitchItem
     private var inlineDisclosureButton: UIButton?
     private var disabledOverlayNode: ASDisplayNode?
     
@@ -618,7 +618,7 @@ public class ItemListSwitchItemNode: ListViewItemNode, ItemListItemNode {
                     strongSelf.switchGestureNode.isHidden = item.enableInteractiveChanges && item.enabled
                     if item.inlineDisclosureAction != nil && strongSelf.inlineDisclosureButton == nil {
                         let button = UIButton(type: .system)
-                        button.addTarget(strongSelf, action: #selector(ItemListSwitchItemNode.jerkgramInlineDisclosurePressed), for: .touchUpInside)
+                        button.addTarget(strongSelf, action: #selector(ItemListSwitchItemNode.jgrmInlineDisclosurePressed), for: .touchUpInside)
                         button.isAccessibilityElement = true
                         strongSelf.view.addSubview(button)
                         strongSelf.inlineDisclosureButton = button
@@ -803,7 +803,7 @@ public class ItemListSwitchItemNode: ListViewItemNode, ItemListItemNode {
         self.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.15, removeOnCompletion: false)
     }
     
-    @objc private func jerkgramInlineDisclosurePressed() {
+    @objc private func jgrmInlineDisclosurePressed() {
         self.item?.inlineDisclosureAction?()
     }
 

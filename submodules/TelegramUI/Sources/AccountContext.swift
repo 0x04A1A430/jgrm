@@ -135,9 +135,9 @@ public final class AccountContextImpl: AccountContext {
     }
     public let account: Account
     public let engine: TelegramEngine
-    public let jerkgramLocalAppearance: JerkgramLocalAppearanceStore
-    private var jerkgramAppearanceActiveDisposable: Disposable?
-    private let jerkgramBlockedPeersObserver: JerkgramBlockedPeersObserver?
+    public let jgrmLocalAppearance: JgrmLocalAppearanceStore
+    private var jgrmAppearanceActiveDisposable: Disposable?
+    private let jgrmBlockedPeersObserver: JgrmBlockedPeersObserver?
     
     public let fetchManager: FetchManager
     public let prefetchManager: PrefetchManager?
@@ -318,8 +318,8 @@ public final class AccountContextImpl: AccountContext {
     public private(set) var isPremium: Bool
     
     private var isFrozenDisposable: Disposable?
-    // MARK: Jerkgram PROFILE_OBSERVER_ACCOUNT_REQUESTS_V1
-    private var jerkgramProfileObserverRequestsDisposable: Disposable?
+    // MARK: Jgrm PROFILE_OBSERVER_ACCOUNT_REQUESTS_V1
+    private var jgrmProfileObserverRequestsDisposable: Disposable?
     public private(set) var isFrozen: Bool
     
     public let imageCache: AnyObject?
@@ -332,14 +332,14 @@ public final class AccountContextImpl: AccountContext {
         self.account = account
         self.engine = TelegramEngine(account: account)
         if !temp {
-            self.jerkgramProfileObserverRequestsDisposable = jerkgramProfileObserverManage(
+            self.jgrmProfileObserverRequestsDisposable = jgrmProfileObserverManage(
                 account: account,
                 inForeground: sharedContext.applicationBindings.applicationInForeground
             )
         }
-        self.jerkgramLocalAppearance = JerkgramLocalAppearanceStore(account: account)
-        self.jerkgramBlockedPeersObserver = sharedContext.applicationBindings.isMainApp && !temp
-            ? JerkgramBlockedPeersObserver(account: account)
+        self.jgrmLocalAppearance = JgrmLocalAppearanceStore(account: account)
+        self.jgrmBlockedPeersObserver = sharedContext.applicationBindings.isMainApp && !temp
+            ? JgrmBlockedPeersObserver(account: account)
             : nil
         
         self.imageCache = DirectMediaImageCache(account: account)
@@ -749,17 +749,17 @@ public final class AccountContextImpl: AccountContext {
             }
         }
         if sharedContext.applicationBindings.isMainApp && !temp {
-            self.jerkgramAppearanceActiveDisposable = (sharedContext.activeAccountContexts
+            self.jgrmAppearanceActiveDisposable = (sharedContext.activeAccountContexts
             |> deliverOnMainQueue).start(next: { [weak self] primary, _, _ in
                 guard let self else { return }
-                self.jerkgramLocalAppearance.setActive(primary === self)
+                self.jgrmLocalAppearance.setActive(primary === self)
             })
         }
     }
 
     deinit {
         MessageWidgetAppConfiguration.set(nil, owner: self.messageWidgetSwitchesOwner)
-        self.jerkgramAppearanceActiveDisposable?.dispose()
+        self.jgrmAppearanceActiveDisposable?.dispose()
         if self.walletContext != nil {
             self.account.walletTransferTasksRunning.set(.single(false))
         }
@@ -781,7 +781,7 @@ public final class AccountContextImpl: AccountContext {
         self.userLimitsConfigurationDisposable?.dispose()
         self.peerNameColorsConfigurationDisposable?.dispose()
         self.isFrozenDisposable?.dispose()
-        self.jerkgramProfileObserverRequestsDisposable?.dispose()
+        self.jgrmProfileObserverRequestsDisposable?.dispose()
     }
     
     public func storeSecureIdPassword(password: String) {
@@ -1087,7 +1087,7 @@ public final class AccountContextImpl: AccountContext {
     }
     
     public func requestCall(peerId: EnginePeer.Id, isVideo: Bool, completion: @escaping () -> Void) {
-        if ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.Calls") as? Bool) ?? true) {
+        if ((UserDefaults.standard.object(forKey: "jgrm.Confirm.Calls") as? Bool) ?? true) {
             // An outgoing call leaves only when the user confirms it here (the confirmation can be turned off in
             // Settings). Every call entry point in the app asks through this one.
             let presentationData = self.sharedContext.currentPresentationData.with { $0 }

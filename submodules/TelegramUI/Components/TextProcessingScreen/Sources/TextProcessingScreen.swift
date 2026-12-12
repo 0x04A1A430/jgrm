@@ -2603,7 +2603,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
         self.context = context
         
         let localTranslation: Bool
-        if case .translate = mode { localTranslation = localOnly || (jerkgramEnhancedTranslationEnabled(context: context) && !context.isPremium) } else { localTranslation = false }
+        if case .translate = mode { localTranslation = localOnly || (jgrmEnhancedTranslationEnabled(context: context) && !context.isPremium) } else { localTranslation = false }
         let rawStyles = await (localTranslation ? .single([]) : context.engine.messages.composeAIMessageStyles()).get()
         var styles: [Style] = []
         let resolvedEmojiFiles: [Int64: TelegramMediaFile] = await context.engine.stickers.resolveInlineStickersLocal(fileIds: Array(Set(rawStyles.compactMap({ style in

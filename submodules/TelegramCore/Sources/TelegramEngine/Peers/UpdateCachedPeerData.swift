@@ -155,7 +155,7 @@ func fetchAndUpdateSupplementalCachedPeerData(peerId rawPeerId: PeerId, accountP
 }
 
 func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPeerId: PeerId, sourceMessageId: EngineMessage.Id? = nil, network: Network, postbox: Postbox) -> Signal<Bool, NoError> {
-    let legacyToken = jerkgramLegacyProfileHistoryToken(postbox: postbox, accountPeerId: accountPeerId)
+    let legacyToken = jgrmLegacyProfileHistoryToken(postbox: postbox, accountPeerId: accountPeerId)
     return postbox.combinedView(keys: [.basicPeer(rawPeerId)])
     |> mapToSignal { views -> Signal<Bool, NoError> in
         if accountPeerId == rawPeerId {
@@ -290,10 +290,10 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                             switch fullUser {
                             case let .userFull(userFullData):
                                 let userFullNotifySettings = userFullData.notifySettings
-                                // MARK: Jerkgram PROFILE_OBSERVER_FULL_USER_V1
-                                updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers, jerkgramObserverExcludingPeerId: peerId, jerkgramHistoryAdmission: .admitted(legacyToken))
+                                // MARK: Jgrm PROFILE_OBSERVER_FULL_USER_V1
+                                updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers, jgrmObserverExcludingPeerId: peerId, jgrmHistoryAdmission: .admitted(legacyToken))
                                 if let observedUser = transaction.getPeer(peerId) as? TelegramUser {
-                                    jerkgramProfileObserverFullUser(transaction: transaction, accountPeerId: accountPeerId, user: observedUser, about: userFullData.about, legacyToken: legacyToken)
+                                    jgrmProfileObserverFullUser(transaction: transaction, accountPeerId: accountPeerId, user: observedUser, about: userFullData.about, legacyToken: legacyToken)
                                 }
                                 transaction.updateCurrentPeerNotificationSettings([peerId: TelegramPeerNotificationSettings(apiSettings: userFullNotifySettings)])
                             }

@@ -1,5 +1,5 @@
 import Foundation
-import JerkgramCore
+import JgrmCore
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
@@ -180,8 +180,8 @@ final class ReplayContext {
     /// Input. The account's own peer, which several operations and steps treat apart.
     let accountPeerId: PeerId
     // Capture the exact active Postbox owner and clear epochs at replay entry.
-    let jerkgramArchiveCaptureTicket: JerkgramArchiveCaptureTicket?
-    let jerkgramProfileHistoryAdmission: JerkgramProfileHistoryAdmission
+    let jgrmArchiveCaptureTicket: JgrmArchiveCaptureTicket?
+    let jgrmProfileHistoryAdmission: JgrmProfileHistoryAdmission
     /// Input. Deletions remove cached resources from it; secret chats store media in it.
     let mediaBox: MediaBox
     /// Input. Secret chats only: updating one and decrypting its added messages.
@@ -359,8 +359,8 @@ final class ReplayContext {
         self.accountManager = accountManager
         self.postbox = postbox
         self.accountPeerId = accountPeerId
-        self.jerkgramArchiveCaptureTicket = JerkgramCaptureRecorder.captureTicket(storageOwner: postbox, accountPeerId: accountPeerId.toInt64())
-        self.jerkgramProfileHistoryAdmission = .admitted(jerkgramLegacyProfileHistoryToken(postbox: postbox, accountPeerId: accountPeerId))
+        self.jgrmArchiveCaptureTicket = JgrmCaptureRecorder.captureTicket(storageOwner: postbox, accountPeerId: accountPeerId.toInt64())
+        self.jgrmProfileHistoryAdmission = .admitted(jgrmLegacyProfileHistoryToken(postbox: postbox, accountPeerId: accountPeerId))
         self.mediaBox = mediaBox
         self.encryptionProvider = encryptionProvider
         self.transaction = transaction
@@ -480,9 +480,9 @@ final class ReplayContext {
                     self.applyMergeApiChats(chats)
                 case let .MergeApiUsers(users):
                     self.applyMergeApiUsers(users)
-                // MARK: Jerkgram PROFILE_OBSERVER_PUBLIC_NAME_DISPATCH_V1
+                // MARK: Jgrm PROFILE_OBSERVER_PUBLIC_NAME_DISPATCH_V1
                 case let .UpdatePeer(id, f, publicName):
-                    self.applyUpdatePeer(id, f, jerkgramObserverPublicName: publicName)
+                    self.applyUpdatePeer(id, f, jgrmObserverPublicName: publicName)
                 case let .UpdateCachedPeerData(id, f):
                     self.applyUpdateCachedPeerData(id, f)
                 case let .UpdateMessagesPinned(messageIds, pinned):

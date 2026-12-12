@@ -11,7 +11,7 @@ import CoreMedia
 import AVFoundation
 
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -446,7 +446,7 @@ private final class EmbeddedBroadcastUploadImpl: BroadcastUploadImpl {
     }
     
     private func finishWithError(stage: String, path: String? = nil) {
-        let errorString = BuildConfig.jerkgramExtensionBoundarySummary(
+        let errorString = BuildConfig.jgrmExtensionBoundarySummary(
             process: "Broadcast", stage: stage, path: path
         )
         let error = NSError(domain: "BroadcastUploadExtension", code: 117, userInfo: [
@@ -465,8 +465,8 @@ private final class EmbeddedBroadcastUploadImpl: BroadcastUploadImpl {
         let baseAppBundleId = String(appBundleIdentifier[..<lastDotRange.lowerBound])
 
 
-        let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+        let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "broadcast",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -475,7 +475,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
 )
 
         let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "broadcast",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -487,14 +487,14 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             self.finishWithError(stage: "container")
             return
         }
-        let classification = BuildConfig.jerkgramExtensionContainerClassification(path: appGroupUrl.path)
+        let classification = BuildConfig.jgrmExtensionContainerClassification(path: appGroupUrl.path)
         if classification != "shared" {
             self.finishWithError(stage: "coordination", path: appGroupUrl.path)
             return
         }
 
         let rootPath = rootPathForBasePath(appGroupUrl.path)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "broadcast",
     stage: "root",
     appGroupIdentifier: appGroupName,
@@ -508,7 +508,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         let _ = try? FileManager.default.createDirectory(atPath: logsPath, withIntermediateDirectories: true, attributes: nil)
 
         let embeddedBroadcastImplementationTypePath = rootPath + "/broadcast-coordination-type-v2"
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "broadcast",
     stage: "broadcastCoordination",
     appGroupIdentifier: appGroupName,

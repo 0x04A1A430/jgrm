@@ -1534,8 +1534,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
     }
     
     func containerLayoutUpdated(_ layout: ContainerViewLayout, navigationBarHeight: CGFloat, transition protoTransition: ContainedViewLayoutTransition, listViewTransaction: (ListViewUpdateSizeAndInsets, CGFloat, Bool, @escaping () -> Void) -> Void, updateExtraNavigationBarBackgroundHeight: (CGFloat, CGFloat, ContainedViewLayoutTransition) -> Void) {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.keyboardLayout)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.keyboardLayout)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         let transition: ContainedViewLayoutTransition
         if let _ = self.scheduledAnimateInAsOverlayFromNode {
             transition = .immediate
@@ -1573,7 +1573,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             }
         }
         
-        let ghostBaseAllowCapture = JerkgramProtectedContentPolicy.allowsCapture
+        let ghostBaseAllowCapture = JgrmProtectedContentPolicy.allowsCapture
         let isSecret = self.chatLocation.peerId?.namespace == Namespaces.Peer.SecretChat || self.chatLocation.peerId?.isVerificationCodes == true || (!ghostBaseAllowCapture && self.chatPresentationInterfaceState.copyProtectionEnabled)
         if self.historyNodeContainer.isSecret != isSecret {
             #if DEBUG
@@ -2039,7 +2039,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             )
         }
         
-        if !hideTopPanels, hasTranslationPanel, !((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideTranslateBar") as? Bool) ?? false), let translationState = self.chatPresentationInterfaceState.translationState {
+        if !hideTopPanels, hasTranslationPanel, !((UserDefaults.standard.object(forKey: "jgrm.Chat.HideTranslateBar") as? Bool) ?? false), let translationState = self.chatPresentationInterfaceState.translationState {
             headerPanels.append(HeaderPanelContainerComponent.Panel(
                 key: "translate",
                 orderIndex: 5,
@@ -4909,8 +4909,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
     }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.historyScroll)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.historyScroll)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         if let scrollContainerNode = self.scrollContainerNode, scrollView === scrollContainerNode.view {
             let dismissStatus = abs(scrollView.contentOffset.y) > 50.0
             if dismissStatus != self.scrollViewDismissStatus {
@@ -5583,8 +5583,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
     }
 
     func sendCurrentMessage(silentPosting: Bool? = nil, scheduleTime: Int32? = nil, repeatPeriod: Int32? = nil, postpone: Bool = false, messageEffect: ChatSendMessageEffect? = nil, sendWithoutFormatting: Bool = false, completion: @escaping () -> Void = {}) {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.sendCurrent)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.sendCurrent)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         guard let textInputPanelNode = self.inputPanelNode as? ChatTextInputPanelNode else {
             return
         }
@@ -5608,7 +5608,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 isScheduledMessages = true
             }
             
-            let ghostBaseRuntimeScheduledSend = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil && !isScheduledMessages
+            let ghostBaseRuntimeScheduledSend = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil && !isScheduledMessages
 
             if let _ = effectivePresentationInterfaceState.slowmodeState, !isScheduledMessages && scheduleTime == nil && !ghostBaseRuntimeScheduledSend {
                 if let rect = self.frameForInputActionButton() {
@@ -6028,7 +6028,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                     completion()
 
                     let textInputPanelNode = self.inputPanelNode as? ChatTextInputPanelNode
-                    let isAccepted = JerkgramPerformanceDiagnostics.shared.measureOperation(.sendEnqueue) { self.sendMessages(messages, silentPosting, scheduleTime, repeatPeriod, messages.count > 1, postpone) }
+                    let isAccepted = JgrmPerformanceDiagnostics.shared.measureOperation(.sendEnqueue) { self.sendMessages(messages, silentPosting, scheduleTime, repeatPeriod, messages.count > 1, postpone) }
                     // Dictation tells a send that went (the field empties on the history's next update) from one the chat
                     // refused (the text stays) by this.
                     if isAccepted {
@@ -6041,7 +6041,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                         self.controller?.layoutActionOnViewTransitionAction = nil
                     }
                     if isAccepted {
-                    let ghostBaseScheduledSendEnabled = (JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false
+                    let ghostBaseScheduledSendEnabled = (JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false
 
                     if ghostBaseScheduledSendEnabled && scheduleTime == nil {
                         self.collapseInput()

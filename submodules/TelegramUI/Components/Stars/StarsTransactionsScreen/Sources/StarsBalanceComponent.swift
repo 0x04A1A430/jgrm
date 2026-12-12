@@ -14,10 +14,10 @@ import TelegramCore
 import PremiumDiamondComponent
 
 private func ghostBaseLocalStarsAmountForDisplay() -> StarsAmount? {
-    guard ((UserDefaults.standard.object(forKey: "jerkgram.Stars.LocalBalance.Enabled") as? Bool) ?? false) else {
+    guard ((UserDefaults.standard.object(forKey: "jgrm.Stars.LocalBalance.Enabled") as? Bool) ?? false) else {
         return nil
     }
-    guard let rawValue = UserDefaults.standard.object(forKey: "jerkgram.Stars.LocalBalance.Amount") as? String else {
+    guard let rawValue = UserDefaults.standard.object(forKey: "jgrm.Stars.LocalBalance.Amount") as? String else {
         return nil
     }
 
@@ -544,7 +544,7 @@ func stringForRemainingTime(_ duration: Int32) -> String {
 
 // Data-only adapter for local editors. The original currency component owns all
 // typography, currency resources, alignment and layout; no duplicate renderer.
-public func jerkgramNativeLocalBalanceComponent(theme: PresentationTheme, strings: PresentationStrings,
+public func jgrmNativeLocalBalanceComponent(theme: PresentationTheme, strings: PresentationStrings,
     dateTimeFormat: PresentationDateTimeFormat, formattedAmount: String, title: String, isGram: Bool) -> AnyComponent<Empty> {
     return AnyComponent(StarsBalanceComponent(theme: theme, strings: strings, dateTimeFormat: dateTimeFormat,
         count: StarsAmount(value: 0, nanos: 0), currency: isGram ? .ton : .stars, rate: nil,

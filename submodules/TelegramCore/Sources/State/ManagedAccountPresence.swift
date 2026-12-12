@@ -43,7 +43,7 @@ private final class AccountPresenceManagerImpl {
     }
     
     private func updatePresence(_ isOnline: Bool) {
-        let ghostBaseHideOnline = (UserDefaults.standard.object(forKey: "jerkgram.GhostMode.Presence") as? Bool) ?? false
+        let ghostBaseHideOnline = (UserDefaults.standard.object(forKey: "jgrm.GhostMode.Presence") as? Bool) ?? false
         let effectiveIsOnline = ghostBaseHideOnline ? false : isOnline
 
         let request: Signal<Api.Bool, MTRpcError>

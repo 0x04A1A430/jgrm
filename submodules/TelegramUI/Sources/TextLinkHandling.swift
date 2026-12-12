@@ -132,7 +132,7 @@ func handleTextLinkActionImpl(context: AccountContext, peerId: EnginePeer.Id?, n
     
     // Reuse Official Telegram's t.me/@idN parser for textual numeric
     // mentions instead of introducing a second peer lookup implementation.
-    let jerkgramNumericMentionPeerId: (String) -> Int64? = { mention in
+    let jgrmNumericMentionPeerId: (String) -> Int64? = { mention in
         var value = mention.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if value.hasPrefix("@") {
@@ -156,7 +156,7 @@ func handleTextLinkActionImpl(context: AccountContext, peerId: EnginePeer.Id?, n
     }
 
     let openPeerMentionImpl: (String) -> Void = { mention in
-        if let idValue = jerkgramNumericMentionPeerId(mention) {
+        if let idValue = jgrmNumericMentionPeerId(mention) {
             openLinkImpl("https://t.me/@id\(idValue)")
             return
         }

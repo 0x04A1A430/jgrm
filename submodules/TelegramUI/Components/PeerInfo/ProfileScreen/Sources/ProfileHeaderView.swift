@@ -1148,7 +1148,7 @@ final class ProfileHeaderView: UIView {
     /// The peer's story ring, or none (slice 2c). `isLoading`: the viewer is preloading the stories (today's indefinite
     /// ring, `AvatarNode.pushLoadingStatus`). The per-tick pass places it.
     func updateStoryRing(_ ring: ProfileStoryRing?, colors: AvatarStoryIndicatorComponent.Colors, isLoading: Bool, transition: ComponentTransition) {
-        let ring = ((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideStoryRing") as? Bool) ?? false) ? nil : ring
+        let ring = ((UserDefaults.standard.object(forKey: "jgrm.Profile.HideStoryRing") as? Bool) ?? false) ? nil : ring
         let avatarSide = self.rest.avatarFrame.width
         guard let ring, avatarSide > 0.0 else {
             self.storyRingScale = 1.0

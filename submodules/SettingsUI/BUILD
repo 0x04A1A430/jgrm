@@ -17,7 +17,7 @@ swift_library(
         "//submodules/SegmentedControlNode",
         "//submodules/Components/SheetComponent",
         "//third-party/ZipArchive:ZipArchive",
-        "//submodules/JerkgramCore:JerkgramCore",
+        "//submodules/JgrmCore:JgrmCore",
         "//submodules/ChatListFilterSettingsHeaderItem:ChatListFilterSettingsHeaderItem",
         "//submodules/TelegramUI/Components/Premium/PremiumStarComponent:PremiumStarComponent",
         "//submodules/BuildConfig:BuildConfig",

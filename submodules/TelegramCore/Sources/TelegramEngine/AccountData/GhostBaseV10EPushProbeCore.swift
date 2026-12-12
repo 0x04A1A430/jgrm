@@ -2,16 +2,16 @@ import Foundation
 
 /// Process-local diagnostic snapshot shared by the core and UI. These are
 /// disposable push implementation counters, never user history/preferences.
-public struct JerkgramPushProbeSnapshot {
+public struct JgrmPushProbeSnapshot {
     fileprivate let integers: [String: Int]
     fileprivate let strings: [String: String]
     public func integer(forKey key: String) -> Int { self.integers[key] ?? 0 }
     public func string(forKey key: String) -> String? { self.strings[key] }
 }
 
-public enum JerkgramPushProbe {
+public enum JgrmPushProbe {
     private static let lock = NSLock()
-    private static let prefix = "jerkgram.V10E.Push."
+    private static let prefix = "jgrm.V10E.Push."
     private static let baseEvents = [
         "authorizedRegisterForRemoteNotifications", "didFailRegisterDeviceToken", "didReceiveRemoteNotification",
         "didRegisterDeviceToken", "invalidationRegisterForRemoteNotifications", "notificationSettingsRead",
@@ -88,18 +88,18 @@ public enum JerkgramPushProbe {
         lock.lock(); strings[prefix + "LastRegisterDeviceType"] = summary; lock.unlock()
     }
 
-    public static func snapshot() -> JerkgramPushProbeSnapshot {
+    public static func snapshot() -> JgrmPushProbeSnapshot {
         _ = dropObsoletePersistedDiagnostics
         lock.lock(); defer { lock.unlock() }
-        return JerkgramPushProbeSnapshot(integers: integers, strings: strings)
+        return JgrmPushProbeSnapshot(integers: integers, strings: strings)
     }
 }
 
 enum GhostBaseV10EPushProbeCore {
-    static func record(_ name: String, amount: Int = 1) { JerkgramPushProbe.record(name, amount: amount) }
-    static func set(_ key: String, _ value: String) { JerkgramPushProbe.set(key, value) }
+    static func record(_ name: String, amount: Int = 1) { JgrmPushProbe.record(name, amount: amount) }
+    static func set(_ key: String, _ value: String) { JgrmPushProbe.set(key, value) }
     static func count(_ name: String) -> Int {
-        return JerkgramPushProbe.snapshot().integer(forKey: "jerkgram.V10E.Push." + name + ".Count")
+        return JgrmPushProbe.snapshot().integer(forKey: "jgrm.V10E.Push." + name + ".Count")
     }
 
     static func typeStatus(prefix: String) -> String {
@@ -138,7 +138,7 @@ enum GhostBaseV10EPushProbeCore {
         let t9Status = typeStatus(prefix: "registerDeviceType9")
 
         let summary = "last=\(lastType)/\(kind); type1=\(t1Status) E/R/S/I/ERR=\(t1Entry)/\(t1Request)/\(t1Success)/\(t1Invalidated)/\(t1Error); type9=\(t9Status) E/R/S/I/ERR=\(t9Entry)/\(t9Request)/\(t9Success)/\(t9Invalidated)/\(t9Error)"
-        JerkgramPushProbe.setTypeSummary(summary)
+        JgrmPushProbe.setTypeSummary(summary)
     }
 
 }

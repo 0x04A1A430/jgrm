@@ -17,7 +17,7 @@ import WalletContext
 import NewsFeedSupport
 import PeerInfoData
 
-private func jerkgramSettingsRowHidden(_ key: String) -> Bool {
+private func jgrmSettingsRowHidden(_ key: String) -> Bool {
     return (UserDefaults.standard.object(forKey: key) as? Bool) ?? false
 }
 
@@ -42,8 +42,8 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         return []
     }
     
-    let hideOwnPhone = jerkgramOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
-    let isBotAccount = jerkgramSettingsIsBotAccount(context: context, peer: data.peer)
+    let hideOwnPhone = jgrmOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
+    let isBotAccount = jgrmSettingsIsBotAccount(context: context, peer: data.peer)
     var items: [SettingsSection: [PeerInfoScreenItem]] = [:]
     for section in SettingsSection.allCases {
         items[section] = []
@@ -92,7 +92,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
     }
     
     if let settings = data.globalSettings {
-        let hideSuggestions = jerkgramSettingsRowHidden("jerkgram.Settings.HideSuggestions")
+        let hideSuggestions = jgrmSettingsRowHidden("jgrm.Settings.HideSuggestions")
         if !hideSuggestions, settings.premiumGracePeriod {
             items[.phone]!.append(PeerInfoScreenInfoItem(id: 0, title: "Your access to Telegram Premium will expire soon!", text: .markdown("Unfortunately, your latest payment didn't come through. To keep your access to exclusive features, please renew the subscription."), isWarning: true, linkAction: nil))
             items[.phone]!.append(PeerInfoScreenActionItem(id: 1, text: "Restore Subscription", action: {
@@ -105,7 +105,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
                     interaction.openFaq(presentationData.strings.Settings_CheckPhoneNumberFAQAnchor)
                 }
             }))
-            items[.phone]!.append(PeerInfoScreenActionItem(id: 1, text: hideOwnPhone ? presentationData.strings.jerkgram.keepCurrentPhoneNumber : presentationData.strings.Settings_KeepPhoneNumber(phoneNumber).string, action: {
+            items[.phone]!.append(PeerInfoScreenActionItem(id: 1, text: hideOwnPhone ? presentationData.strings.jgrm.keepCurrentPhoneNumber : presentationData.strings.Settings_KeepPhoneNumber(phoneNumber).string, action: {
                 let _ = context.engine.notices.dismissServerProvidedSuggestion(suggestion: ServerProvidedSuggestion.validatePhoneNumber.id).startStandalone()
             }))
             items[.phone]!.append(PeerInfoScreenActionItem(id: 2, text: presentationData.strings.Settings_ChangePhoneNumber, action: {
@@ -155,7 +155,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
                 }))
             }
             
-            if !jerkgramSettingsRowHidden("jerkgram.Settings.HideInviteFriends") {
+            if !jgrmSettingsRowHidden("jgrm.Settings.HideInviteFriends") {
                 items[.accounts]!.append(PeerInfoScreenActionItem(id: 100, text: presentationData.strings.Settings_AddAccount, icon: PresentationResourcesItemList.plusIconImage(presentationData.theme), action: {
                     interaction.openSettings(.addAccount)
                 }))
@@ -166,9 +166,9 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.profile)
         }))
 
-        for entry in jerkgramSettingsRootEntries(strings: presentationData.strings, isBotAccount: isBotAccount) {
+        for entry in jgrmSettingsRootEntries(strings: presentationData.strings, isBotAccount: isBotAccount) {
             items[.ghostbase]!.append(PeerInfoScreenDisclosureItem(id: entry.id, text: entry.title, icon: entry.icon, action: {
-                UserDefaults.standard.set(entry.page, forKey: "jerkgram.Settings.InitialPage")
+                UserDefaults.standard.set(entry.page, forKey: "jgrm.Settings.InitialPage")
                 interaction.openSettings(.ghostbase)
             }))
         }
@@ -242,7 +242,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         }
     }
     
-    if !jerkgramSettingsRowHidden("jerkgram.Settings.HideSavedMessages") {
+    if !jgrmSettingsRowHidden("jgrm.Settings.HideSavedMessages") {
         items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 1, text: presentationData.strings.Settings_SavedMessages, icon: PresentationResourcesSettings.savedMessages, action: {
             interaction.openSettings(.savedMessages)
         }))
@@ -276,7 +276,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         devicesLabel = ""
     }
     
-    if !jerkgramSettingsRowHidden("jerkgram.Settings.HideDevices") {
+    if !jgrmSettingsRowHidden("jgrm.Settings.HideDevices") {
         items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 3, label: .text(devicesLabel), text: presentationData.strings.Settings_Devices, icon: PresentationResourcesSettings.devices, action: {
             interaction.openSettings(.devices)
         }))
@@ -315,7 +315,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
     
     let premiumConfiguration = PremiumConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     let isPremiumDisabled = premiumConfiguration.isPremiumDisabled
-    let hidePremium = jerkgramSettingsRowHidden("jerkgram.Settings.HidePremium")
+    let hidePremium = jgrmSettingsRowHidden("jgrm.Settings.HidePremium")
     if !hidePremium, !isPremiumDisabled || context.isPremium {
         items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 100, label: .text(""), text: presentationData.strings.Settings_Premium, icon: PresentationResourcesSettings.premium, action: {
             interaction.openSettings(.premium)
@@ -381,7 +381,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         }
     }
     
-    if !jerkgramSettingsRowHidden("jerkgram.Settings.HideSupport") {
+    if !jgrmSettingsRowHidden("jgrm.Settings.HideSupport") {
         items[.support]!.append(PeerInfoScreenDisclosureItem(id: 0, text: presentationData.strings.Settings_Support, icon: PresentationResourcesSettings.support, action: {
             interaction.openSettings(.support)
         }))
@@ -511,7 +511,7 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
     }
     
     if case let .user(user) = data.peer {
-        let hideOwnPhone = user.id == context.account.peerId && jerkgramOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
+        let hideOwnPhone = user.id == context.account.peerId && jgrmOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64())
         items[.info]!.append(PeerInfoScreenDisclosureItem(id: ItemPhoneNumber, label: .text(hideOwnPhone ? "" : (user.phone.flatMap({ formatPhoneNumber(context: context, number: $0) }) ?? "")), text: presentationData.strings.Settings_PhoneNumber, icon: PresentationResourcesSettings.recentCalls, action: {
             interaction.openSettings(.phoneNumber)
         }))
@@ -575,7 +575,7 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
     }))
     items[.info]!.append(PeerInfoScreenCommentItem(id: ItemPeerChatAutomationHelp, text: presentationData.strings.Settings_ChatAutomationInfo))
     
-    if !jerkgramSettingsRowHidden("jerkgram.Settings.HideInviteFriends") {
+    if !jgrmSettingsRowHidden("jgrm.Settings.HideInviteFriends") {
         items[.account]!.append(PeerInfoScreenActionItem(id: ItemAddAccount, text: presentationData.strings.Settings_AddAnotherAccount, alignment: .center, action: {
             interaction.openSettings(.addAccount)
         }))

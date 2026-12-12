@@ -433,8 +433,8 @@ private final class FetchImpl {
         private var requiredRanges: [RequiredRange] = []
         
         private var defaultPartSize: Int64
-        private var jerkgramBoost: JerkgramDownloadBoostPolicy.Parameters
-        private let jerkgramBoostIsStory: Bool
+        private var jgrmBoost: JgrmDownloadBoostPolicy.Parameters
+        private let jgrmBoostIsStory: Bool
         private let cdnPartSize: Int64
         private let fastDownloads: Bool
         private var masterPendingParts: Int
@@ -506,15 +506,15 @@ private final class FetchImpl {
                 }
             }
             
-            self.jerkgramBoostIsStory = isStory
+            self.jgrmBoostIsStory = isStory
             self.fastDownloads = network.engineKind == .rust
-            self.jerkgramBoost = JerkgramDownloadBoostPolicy.parameters(mode: JerkgramDownloadBoostSettings.mode(accountPeerId: accountPeerId.toInt64()), size: size, isStory: isStory, fastDownloads: self.fastDownloads, encrypted: encryptionKey != nil)
-            self.defaultPartSize = self.jerkgramBoost.partSize
+            self.jgrmBoost = JgrmDownloadBoostPolicy.parameters(mode: JgrmDownloadBoostSettings.mode(accountPeerId: accountPeerId.toInt64()), size: size, isStory: isStory, fastDownloads: self.fastDownloads, encrypted: encryptionKey != nil)
+            self.defaultPartSize = self.jgrmBoost.partSize
             self.cdnPartSize = 128 * 1024
-            self.masterPendingParts = self.jerkgramBoost.maxPendingParts
+            self.masterPendingParts = self.jgrmBoost.maxPendingParts
             self.cdnPendingParts = self.fastDownloads ? fastDownloadCdnPendingParts : 6
-            if self.jerkgramBoost.mode != .off && JerkgramDownloadBoostSettings.takeDebugLogSlot() {
-                Logger.shared.log("JerkgramDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=DC rust=" + String(self.fastDownloads) + " part=" + String(self.defaultPartSize) + " pending=" + String(self.masterPendingParts) + " initialWindow=" + String(self.jerkgramBoost.initialWindow))
+            if self.jgrmBoost.mode != .off && JgrmDownloadBoostSettings.takeDebugLogSlot() {
+                Logger.shared.log("JgrmDownloadBoost", "mode=" + self.jgrmBoost.mode.rawValue + " path=DC rust=" + String(self.fastDownloads) + " part=" + String(self.defaultPartSize) + " pending=" + String(self.masterPendingParts) + " initialWindow=" + String(self.jgrmBoost.initialWindow))
             }
             
             // The resource id tells concurrent downloads apart; an Api value prints only its constructor name.
@@ -540,9 +540,9 @@ private final class FetchImpl {
         }
         
         private func update() {
-            let effectiveBoost = JerkgramDownloadBoostPolicy.parameters(mode: JerkgramDownloadBoostSettings.mode(accountPeerId: self.accountPeerId.toInt64()), size: self.size, isStory: self.jerkgramBoostIsStory, fastDownloads: self.fastDownloads, encrypted: self.encryptionKey != nil)
-            if effectiveBoost.mode != self.jerkgramBoost.mode {
-                self.jerkgramBoost = effectiveBoost
+            let effectiveBoost = JgrmDownloadBoostPolicy.parameters(mode: JgrmDownloadBoostSettings.mode(accountPeerId: self.accountPeerId.toInt64()), size: self.size, isStory: self.jgrmBoostIsStory, fastDownloads: self.fastDownloads, encrypted: self.encryptionKey != nil)
+            if effectiveBoost.mode != self.jgrmBoost.mode {
+                self.jgrmBoost = effectiveBoost
                 self.defaultPartSize = effectiveBoost.partSize
                 self.masterPendingParts = effectiveBoost.maxPendingParts
                 if case let .fetching(state)? = self.state, case .datacenter = state.fetchLocation {
@@ -567,7 +567,7 @@ private final class FetchImpl {
                     maxPartSize: 1 * 1024 * 1024,
                     partAlignment: 4 * 1024,
                     partDivision: 1 * 1024 * 1024,
-                    maxPendingParts: self.masterPendingParts, initialWindow: self.jerkgramBoost.initialWindow,
+                    maxPendingParts: self.masterPendingParts, initialWindow: self.jgrmBoost.initialWindow,
                     decryptionState: decryptionState
                 ))
             }
@@ -865,7 +865,7 @@ private final class FetchImpl {
                                 maxPartSize: self.defaultPartSize,
                                 partAlignment: 4 * 1024,
                                 partDivision: 1 * 1024 * 1024,
-                                maxPendingParts: self.masterPendingParts, initialWindow: self.jerkgramBoost.initialWindow,
+                                maxPendingParts: self.masterPendingParts, initialWindow: self.jgrmBoost.initialWindow,
                                 decryptionState: nil
                             ))
                             
@@ -1088,8 +1088,8 @@ private final class FetchImpl {
                             )
                         }
                     case let .cdnRedirect(cdnData):
-                        if self.jerkgramBoost.mode != .off && JerkgramDownloadBoostSettings.takeDebugLogSlot() {
-                            Logger.shared.log("JerkgramDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=CDN stock part=" + String(self.cdnPartSize) + " pending=" + String(self.cdnPendingParts))
+                        if self.jgrmBoost.mode != .off && JgrmDownloadBoostSettings.takeDebugLogSlot() {
+                            Logger.shared.log("JgrmDownloadBoost", "mode=" + self.jgrmBoost.mode.rawValue + " path=CDN stock part=" + String(self.cdnPartSize) + " pending=" + String(self.cdnPendingParts))
                         }
                         self.cdnReuploadCounts.removeAll()
                         self.cdnReuploadGenerations.removeAll()
@@ -1251,7 +1251,7 @@ private final class FetchImpl {
             let span = max(0.25, now - state.recentParts[0].time)
             let throughput = Double(state.recentParts.reduce(Int64(0), { $0 + $1.bytes })) / span
             if throughput >= fastDownloadLargePartThroughput {
-                state.partSize = min(state.maxPartSize, self.jerkgramBoost.adaptiveLargePartSize)
+                state.partSize = min(state.maxPartSize, self.jgrmBoost.adaptiveLargePartSize)
             } else if throughput < fastDownloadSmallPartThroughput {
                 state.partSize = max(state.minPartSize, fastDownloadSmallPartSize)
             }
@@ -1338,7 +1338,7 @@ private final class FetchImpl {
                 maxPartSize: 1 * 1024 * 1024,
                 partAlignment: 4 * 1024,
                 partDivision: 1 * 1024 * 1024,
-                maxPendingParts: self.masterPendingParts, initialWindow: self.jerkgramBoost.initialWindow,
+                maxPendingParts: self.masterPendingParts, initialWindow: self.jgrmBoost.initialWindow,
                 decryptionState: nil
             )
             if case let .fetching(previous) = self.state {

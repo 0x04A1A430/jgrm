@@ -7233,7 +7233,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
 
     public func useProfileGiftAppearance() {
         self.usesProfileGiftAppearance = true
-        self.jerkgramSettingsScope = false
+        self.jgrmSettingsScope = false
     }
 
     public enum Subject: Equatable {

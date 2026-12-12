@@ -38,14 +38,14 @@ final class PeerInfoScreenItemSectionContainerNode: ASDisplayNode {
         self.addSubnode(self.bottomSeparatorNode)
     }
     
-    func updateJerkgramVisualState(glassEnabled: Bool) {
+    func updateJgrmVisualState(glassEnabled: Bool) {
         self.ghostBaseGlassEnabled = glassEnabled
     }
 
     func update(context: AccountContext, width: CGFloat, safeInsets: UIEdgeInsets, hasCorners: Bool, presentationData: PresentationData, items: [PeerInfoScreenItem], transition: ContainedViewLayoutTransition) -> CGFloat {
         if self.ghostBaseGlassEnabled {
             let isDark = presentationData.theme.overallDarkAppearance
-            self.backgroundNode.backgroundColor = jerkgramProfileCardTint(isDark: isDark)
+            self.backgroundNode.backgroundColor = jgrmProfileCardTint(isDark: isDark)
             self.itemContainerNode.backgroundColor = .clear
             self.topSeparatorNode.backgroundColor = .clear
             self.bottomSeparatorNode.backgroundColor = .clear

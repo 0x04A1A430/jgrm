@@ -1801,7 +1801,7 @@ open class NavigationController: UINavigationController, ContainableController, 
             }
             if i > 0, let previous = viewControllers[i - 1] as? ViewController {
                 let source = (previous as? TabBarController)?.currentController ?? previous
-                controller.jerkgramInheritSettingsSurface(from: source)
+                controller.jgrmInheritSettingsSurface(from: source)
             }
             if let customNavigationData = controller.customNavigationData {
                 var found = false

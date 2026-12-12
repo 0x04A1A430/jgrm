@@ -235,7 +235,7 @@ func profileMenuItemAppearance(_ item: ProfileMenuItem, strings: PresentationStr
         return ProfileMenuItemAppearance(text: strings.MyProfile_BirthdayActionCopy, icon: contextIcon("Copy"), actsAfterDismissal: true)
     case .copyBio:
         return ProfileMenuItemAppearance(text: strings.MyProfile_BioActionCopy, icon: contextIcon("Copy"), actsAfterDismissal: true)
-    case .copyJerkgramProfileValue:
+    case .copyJgrmProfileValue:
         return ProfileMenuItemAppearance(text: strings.Conversation_ContextMenuCopy, icon: contextIcon("Copy"), actsAfterDismissal: true)
     case .copyDescription:
         // Today's group or channel description (`PeerInfoScreenOpenBio.swift`).
@@ -259,7 +259,7 @@ func profileMenuItemAppearance(_ item: ProfileMenuItem, strings: PresentationStr
     case .copyLink:
         return ProfileMenuItemAppearance(text: strings.Conversation_ContextMenuCopyLink, icon: contextIcon("Copy"), dismissesWithoutContent: false)
     case .forwardWithoutAuthor:
-        return ProfileMenuItemAppearance(text: strings.jerkgram.forwardWithoutAuthor, icon: contextIcon("Forward"), actsAfterDismissal: true)
+        return ProfileMenuItemAppearance(text: strings.jgrm.forwardWithoutAuthor, icon: contextIcon("Forward"), actsAfterDismissal: true)
     case .forward:
         return ProfileMenuItemAppearance(text: strings.Conversation_ContextMenuForward, icon: contextIcon("Forward"), actsAfterDismissal: true)
     case .delete:

@@ -72,7 +72,7 @@ final class UserAppearanceScreenComponent: Component {
     ) {
         self.context = context
         self.localAppearance = localAppearance
-        self.localAppearanceGeneration = localAppearance ? context.jerkgramLocalAppearance.snapshot.activityGeneration : nil
+        self.localAppearanceGeneration = localAppearance ? context.jgrmLocalAppearance.snapshot.activityGeneration : nil
     }
 
     static func ==(lhs: UserAppearanceScreenComponent, rhs: UserAppearanceScreenComponent) -> Bool {
@@ -96,9 +96,9 @@ final class UserAppearanceScreenComponent: Component {
         
         static func get(context: AccountContext, localAppearance: Bool) -> Signal<ContentsData, NoError> {
             if localAppearance {
-                return context.jerkgramLocalAppearance.updates
+                return context.jgrmLocalAppearance.updates
                 |> map { snapshot in
-                    let peer = snapshot.eligible ? context.jerkgramLocalAppearance.project(snapshot.ownUser.map(EnginePeer.user), snapshot: snapshot) : nil
+                    let peer = snapshot.eligible ? context.jgrmLocalAppearance.project(snapshot.ownUser.map(EnginePeer.user), snapshot: snapshot) : nil
                     return ContentsData(peer: peer, gifts: [], starGifts: [])
                 }
             }
@@ -747,7 +747,7 @@ final class UserAppearanceScreenComponent: Component {
                 return
             }
             if component.localAppearance {
-                let store = component.context.jerkgramLocalAppearance
+                let store = component.context.jgrmLocalAppearance
                 guard store.snapshot.colorsUnlocked,
                     self.selectedProfileGift == nil, self.selectedNameGift == nil else { return }
                 let nameColor: Int32?
@@ -945,7 +945,7 @@ final class UserAppearanceScreenComponent: Component {
                 selectedItems.insert(EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: currentFileId))
             }
             
-            if component.localAppearance, case .status = subject, !component.context.jerkgramLocalAppearance.snapshot.emojiUnlocked { return }
+            if component.localAppearance, case .status = subject, !component.context.jgrmLocalAppearance.snapshot.emojiUnlocked { return }
             let mappedSubject: EmojiPagerContentComponent.Subject
             switch subject {
             case .reply, .profile:
@@ -2065,7 +2065,7 @@ public class UserAppearanceScreen: ViewControllerComponentContainer {
         focusOnItemTag: UserAppearanceEntryTag? = nil,
         localAppearance: Bool = false
     ) {
-        let localAppearance = localAppearance || context.jerkgramLocalAppearance.snapshot.colorsUnlocked
+        let localAppearance = localAppearance || context.jgrmLocalAppearance.snapshot.colorsUnlocked
         self.context = context
         self.focusOnItemTag = focusOnItemTag
 

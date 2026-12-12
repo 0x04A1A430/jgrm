@@ -31,11 +31,11 @@ public final class Transaction {
         self.postbox = postbox
     }
 
-    /// Opaque process-local owner identity for Jerkgram local history capture.
+    /// Opaque process-local owner identity for Jgrm local history capture.
     /// Not a path, persisted identifier, or authorization credential.
-    public var jerkgramHistoryOwnerInstance: UUID? {
+    public var jgrmHistoryOwnerInstance: UUID? {
         assert(self.queue.isCurrent()); assert(!self.disposed)
-        return self.postbox?.jerkgramHistoryOwnerInstance
+        return self.postbox?.jgrmHistoryOwnerInstance
     }
 
     /// Runs `f` on the Postbox queue once this transaction has committed, after everything it wrote can be read
@@ -90,31 +90,31 @@ public final class Transaction {
         }
     }
     public func localSavedTagsCatalogue(selfPeerId: PeerId) -> Result<LocalSavedTagsCatalogue, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsRead { try $0.catalogue(selfPeerId: selfPeerId) }
     }
     public func localSavedTagsForMessage(selfPeerId: PeerId, messageId: MessageId) -> Result<[String], LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsRead { try $0.tags(selfPeerId: selfPeerId, messageId: messageId) }
     }
     public func localSavedTagsPage(selfPeerId: PeerId, tagId: String, cursor: LocalSavedTagsCursor?, direction: LocalSavedTagsDirection, limit: Int = 45) -> Result<LocalSavedTagsPage, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsRead { try $0.page(selfPeerId: selfPeerId, tagId: tagId, cursor: cursor, direction: direction, limit: limit) }
     }
     public func createLocalSavedTag(selfPeerId: PeerId, name: String) -> Result<LocalSavedTag, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsWrite(selfPeerId: selfPeerId) { try $0.create(selfPeerId: selfPeerId, name: name) }
     }
     public func renameLocalSavedTag(selfPeerId: PeerId, tagId: String, name: String) -> Result<Int64, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsWrite(selfPeerId: selfPeerId) { try $0.rename(selfPeerId: selfPeerId, tagId: tagId, name: name) }
     }
     public func deleteLocalSavedTag(selfPeerId: PeerId, tagId: String) -> Result<Int64, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsWrite(selfPeerId: selfPeerId) { try $0.delete(selfPeerId: selfPeerId, tagId: tagId) }
     }
     public func setLocalSavedTag(selfPeerId: PeerId, tagId: String, messages: [LocalSavedTagMessage], assigned: Bool) -> Result<Int64, LocalSavedTagsError> {
-        guard JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
+        guard JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: selfPeerId.toInt64()) else { return .failure(.unavailable) }
         return localSavedTagsWrite(selfPeerId: selfPeerId) { try $0.set(selfPeerId: selfPeerId, tagId: tagId, messages: messages, assigned: assigned) }
     }
     public func updateLocalSavedTagsMetadata(selfPeerId: PeerId, messages: [LocalSavedTagMessage]) -> Result<Int64, LocalSavedTagsError> {
@@ -2190,7 +2190,7 @@ final class PostboxImpl {
     /// Opened by the main app, not an extension: only it runs the one-time counter conversion.
     let isMainProcess: Bool
     private let basePath: String
-    let jerkgramHistoryOwnerInstance: UUID
+    let jgrmHistoryOwnerInstance: UUID
     let valueBox: SqliteValueBox
     private let tempDir: TempBoxDirectory?
     
@@ -2495,14 +2495,14 @@ final class PostboxImpl {
         self.currentAfterCommitActions.append(f)
     }
 
-    init(queue: Queue, basePath: String, jerkgramHistoryOwnerInstance: UUID, seedConfiguration: SeedConfiguration, valueBox: SqliteValueBox, timestampForAbsoluteTimeBasedOperations: Int32, isMainProcess: Bool, isTemporary: Bool, tempDir: TempBoxDirectory?, useCaches: Bool, isInTransaction: Atomic<Bool>) {
+    init(queue: Queue, basePath: String, jgrmHistoryOwnerInstance: UUID, seedConfiguration: SeedConfiguration, valueBox: SqliteValueBox, timestampForAbsoluteTimeBasedOperations: Int32, isMainProcess: Bool, isTemporary: Bool, tempDir: TempBoxDirectory?, useCaches: Bool, isInTransaction: Atomic<Bool>) {
         assert(queue.isCurrent())
 
         let startTime = CFAbsoluteTimeGetCurrent()
 
         self.queue = queue
         self.basePath = basePath
-        self.jerkgramHistoryOwnerInstance = jerkgramHistoryOwnerInstance
+        self.jgrmHistoryOwnerInstance = jgrmHistoryOwnerInstance
         self.seedConfiguration = seedConfiguration
         self.isMainProcess = isMainProcess
         self.tempDir = tempDir
@@ -2582,7 +2582,7 @@ final class PostboxImpl {
         self.peerOperationLogMetadataTable = PeerOperationLogMetadataTable(valueBox: self.valueBox, table: PeerOperationLogMetadataTable.tableSpec(29), useCaches: useCaches)
         self.peerMergedOperationLogIndexTable = PeerMergedOperationLogIndexTable(valueBox: self.valueBox, table: PeerMergedOperationLogIndexTable.tableSpec(30), useCaches: useCaches, metadataTable: self.peerOperationLogMetadataTable)
         self.peerOperationLogTable = PeerOperationLogTable(valueBox: self.valueBox, table: PeerOperationLogTable.tableSpec(31), useCaches: useCaches, metadataTable: self.peerOperationLogMetadataTable, mergedIndexTable: self.peerMergedOperationLogIndexTable)
-        // Dedicated Jerkgram allocation, disjoint from pinned Telegram IDs0...85.
+        // Dedicated Jgrm allocation, disjoint from pinned Telegram IDs0...85.
         // Construction is lazy: no catalogue, membership or preferences reads.
         self.localSavedTagsTable = LocalSavedTagsTable(valueBox: self.valueBox, table: LocalSavedTagsTable.tableSpec(0x4A470001), useCaches: useCaches)
         self.preferencesTable = PreferencesTable(valueBox: self.valueBox, table: PreferencesTable.tableSpec(35), useCaches: useCaches)
@@ -5720,8 +5720,8 @@ public class Postbox {
     
     let queue: Queue
     private let impl: QueueLocalObject<PostboxImpl>
-    public let jerkgramHistoryOwnerInstance = UUID()
-    public let jerkgramHistoryIsMainProcess: Bool
+    public let jgrmHistoryOwnerInstance = UUID()
+    public let jgrmHistoryIsMainProcess: Bool
 
     public let seedConfiguration: SeedConfiguration
     public let mediaBox: MediaBox
@@ -5741,7 +5741,7 @@ public class Postbox {
         mediaEncryptionKey: MediaBoxEncryptionKey? = nil
     ) {
         self.queue = queue
-        self.jerkgramHistoryIsMainProcess = isMainProcess
+        self.jgrmHistoryIsMainProcess = isMainProcess
 
         self.seedConfiguration = seedConfiguration
 
@@ -5752,13 +5752,13 @@ public class Postbox {
         }
 
         let isInTransaction = self.isInTransaction
-        let jerkgramHistoryOwnerInstance = self.jerkgramHistoryOwnerInstance
+        let jgrmHistoryOwnerInstance = self.jgrmHistoryOwnerInstance
         
         self.impl = QueueLocalObject(queue: queue, generate: {
             let impl = PostboxImpl(
                 queue: queue,
                 basePath: basePath,
-                jerkgramHistoryOwnerInstance: jerkgramHistoryOwnerInstance,
+                jgrmHistoryOwnerInstance: jgrmHistoryOwnerInstance,
                 seedConfiguration: seedConfiguration,
                 valueBox: valueBox,
                 timestampForAbsoluteTimeBasedOperations: timestampForAbsoluteTimeBasedOperations,

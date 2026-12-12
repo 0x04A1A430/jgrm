@@ -1503,7 +1503,7 @@ func fetchMessageHistoryHole(accountPeerId: PeerId, source: FetchMessageHistoryH
         // The newest id the space proves before the request goes out (`historyFillHolesKeptBelowNewerStore`): read before
         // any attempt is sent, so a message stored (or an anchor raised) after it counts as in flight.
         return postbox.transaction { transaction -> (Peer?, Int64, Peer?, MessageId.Id?, Bool) in
-            let isBot = jerkgramIsBotAccount(accountPeerId: accountPeerId, peer: transaction.getPeer(accountPeerId))
+            let isBot = jgrmIsBotAccount(accountPeerId: accountPeerId, peer: transaction.getPeer(accountPeerId))
             switch peerInput {
             case let .direct(peerId, threadId):
                 let peer = transaction.getPeer(peerId)

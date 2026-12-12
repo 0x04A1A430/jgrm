@@ -124,7 +124,7 @@ public final class StarsBalanceOverlayComponent: Component {
                         let tonBalance: Signal<Int64, NoError> = component.tonBalance ?? (tonContext.state |> map { $0?.balance.value ?? 0 })
                         self.balanceDisposable = combineLatest(queue: Queue.mainQueue(),
                             starsContext.state,
-                            JerkgramLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: tonBalance)
+                            JgrmLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: tonBalance)
                         ).start(next: { [weak self] starsState, tonBalance in
                             guard let self else {
                                 return

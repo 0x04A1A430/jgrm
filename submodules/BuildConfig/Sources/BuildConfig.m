@@ -1,5 +1,5 @@
 #import <BuildConfig/BuildConfig.h>
-#import "JerkgramNativeKeyFile.h"
+#import "JgrmNativeKeyFile.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -381,7 +381,7 @@ static bool fillNativeKeyRandom(uint8_t *bytes, size_t count) {
         return nil;
     }
     uint8_t bytes[48];
-    if (!JerkgramLoadNativeKeyFile(rootPath.fileSystemRepresentation, bytes, fillNativeKeyRandom)) {
+    if (!JgrmLoadNativeKeyFile(rootPath.fileSystemRepresentation, bytes, fillNativeKeyRandom)) {
         // Never rotate or overwrite an inaccessible native owner.
         NSLog(@"Native database key unavailable; existing storage preserved");
         return nil;
@@ -478,13 +478,13 @@ static bool fillNativeKeyRandom(uint8_t *bytes, size_t count) {
 @end
 
 
-static NSString *JerkgramDiagnosticsDirectory(NSString *sharedContainerPath) {
+static NSString *JgrmDiagnosticsDirectory(NSString *sharedContainerPath) {
     // Diagnostics can run before the native database key exists. Keep their
     // independent owner outside telegram-data so logging cannot provision it.
-    return [sharedContainerPath stringByAppendingPathComponent:@"jerkgram-extension-diagnostics"];
+    return [sharedContainerPath stringByAppendingPathComponent:@"jgrm-extension-diagnostics"];
 }
 
-static NSString *JerkgramResolvedDiagnosticsGroup(void) {
+static NSString *JgrmResolvedDiagnosticsGroup(void) {
     NSMutableArray<NSURL *> *profileURLs = [[NSMutableArray alloc] init];
     NSURL *bundleURL = NSBundle.mainBundle.bundleURL;
     [profileURLs addObject:[bundleURL URLByAppendingPathComponent:@"embedded.mobileprovision"]];
@@ -530,17 +530,17 @@ static NSString *JerkgramResolvedDiagnosticsGroup(void) {
     return [@"group." stringByAppendingString:NSBundle.mainBundle.bundleIdentifier ?: @""];
 }
 
-static NSString *JerkgramKnownDiagnosticString(id value, NSArray<NSString *> *allowed) {
+static NSString *JgrmKnownDiagnosticString(id value, NSArray<NSString *> *allowed) {
     return [value isKindOfClass:NSString.class] && [allowed containsObject:value] ? value : @"unknown";
 }
 
-static NSDictionary *JerkgramCategoricalExtensionRecord(NSDictionary *record) {
-    NSString *process = JerkgramKnownDiagnosticString(record[@"process"], @[@"app", @"broadcast", @"notificationContent", @"notificationService", @"share", @"widget", @"siri"]);
-    NSString *stage = JerkgramKnownDiagnosticString(record[@"stage"], @[@"account", @"broadcastCoordination", @"container", @"encryption", @"profile", @"root"]);
-    NSString *detail = JerkgramKnownDiagnosticString(record[@"detail"], @[@"account metadata owner initialized", @"account-backed implementation initialization", @"containerURL resolved", @"coordination selector ready", @"encryption parameters ready", @"selected app-group identifier", @"telegram-data root ready"]);
-    NSString *classification = JerkgramKnownDiagnosticString(record[@"containerClass"], @[@"missing", @"shared", @"processLocal", @"other"]);
+static NSDictionary *JgrmCategoricalExtensionRecord(NSDictionary *record) {
+    NSString *process = JgrmKnownDiagnosticString(record[@"process"], @[@"app", @"broadcast", @"notificationContent", @"notificationService", @"share", @"widget", @"siri"]);
+    NSString *stage = JgrmKnownDiagnosticString(record[@"stage"], @[@"account", @"broadcastCoordination", @"container", @"encryption", @"profile", @"root"]);
+    NSString *detail = JgrmKnownDiagnosticString(record[@"detail"], @[@"account metadata owner initialized", @"account-backed implementation initialization", @"containerURL resolved", @"coordination selector ready", @"encryption parameters ready", @"selected app-group identifier", @"telegram-data root ready"]);
+    NSString *classification = JgrmKnownDiagnosticString(record[@"containerClass"], @[@"missing", @"shared", @"processLocal", @"other"]);
     if ([classification isEqualToString:@"unknown"] && [record[@"sharedContainerPath"] isKindOfClass:NSString.class]) {
-        classification = [BuildConfig jerkgramExtensionContainerClassificationForPath:record[@"sharedContainerPath"]];
+        classification = [BuildConfig jgrmExtensionContainerClassificationForPath:record[@"sharedContainerPath"]];
     }
     id group = record[@"groupPresent"];
     BOOL groupPresent = [group isKindOfClass:NSNumber.class] ? [group boolValue] :
@@ -549,24 +549,24 @@ static NSDictionary *JerkgramCategoricalExtensionRecord(NSDictionary *record) {
         @"containerClass": classification, @"detail": detail};
 }
 
-@implementation BuildConfig (JerkgramExtensionDiagnostics)
+@implementation BuildConfig (JgrmExtensionDiagnostics)
 
-+ (void)jerkgramRecordExtensionDiagnosticWithProcess:(NSString *)process
++ (void)jgrmRecordExtensionDiagnosticWithProcess:(NSString *)process
     stage:(NSString *)stage
     appGroupIdentifier:(NSString *)appGroupIdentifier
     sharedContainerPath:(NSString *)sharedContainerPath
     detail:(NSString *)detail {
-    NSDictionary *record = JerkgramCategoricalExtensionRecord(@{
+    NSDictionary *record = JgrmCategoricalExtensionRecord(@{
         @"process": process ?: @"unknown", @"stage": stage ?: @"unknown",
         @"groupPresent": @(appGroupIdentifier.length != 0),
-        @"containerClass": [self jerkgramExtensionContainerClassificationForPath:sharedContainerPath],
+        @"containerClass": [self jgrmExtensionContainerClassificationForPath:sharedContainerPath],
         @"detail": detail ?: @"unknown"
     });
-    NSLog(@"[JerkgramExtension] %@ %@ container=%@", record[@"process"], record[@"stage"], record[@"containerClass"]);
+    NSLog(@"[JgrmExtension] %@ %@ container=%@", record[@"process"], record[@"stage"], record[@"containerClass"]);
     if (sharedContainerPath.length == 0) return;
     // Owned bounded diagnostics only. The group/path is required to locate
     // the local owner, never copied to a diagnostic value or external report.
-    NSString *directory = JerkgramDiagnosticsDirectory(sharedContainerPath);
+    NSString *directory = JgrmDiagnosticsDirectory(sharedContainerPath);
     NSFileManager *manager = NSFileManager.defaultManager;
     [manager createDirectoryAtPath:directory withIntermediateDirectories:YES
         attributes:@{NSFileProtectionKey: NSFileProtectionCompleteUntilFirstUserAuthentication} error:nil];
@@ -579,12 +579,12 @@ static NSDictionary *JerkgramCategoricalExtensionRecord(NSDictionary *record) {
     [fileURL setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
 }
 
-+ (NSString *)jerkgramExtensionDiagnosticsReport {
-    NSString *group = JerkgramResolvedDiagnosticsGroup();
++ (NSString *)jgrmExtensionDiagnosticsReport {
+    NSString *group = JgrmResolvedDiagnosticsGroup();
     NSURL *container = [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:group];
     if (container == nil) return @"{\"schemaVersion\":2,\"error\":\"shared-container-unavailable\"}";
-    NSURL *directory = [NSURL fileURLWithPath:JerkgramDiagnosticsDirectory(container.path) isDirectory:YES];
-    NSURL *legacyDirectory = [container URLByAppendingPathComponent:@"telegram-data/jerkgram-extension-diagnostics" isDirectory:YES];
+    NSURL *directory = [NSURL fileURLWithPath:JgrmDiagnosticsDirectory(container.path) isDirectory:YES];
+    NSURL *legacyDirectory = [container URLByAppendingPathComponent:@"telegram-data/jgrm-extension-diagnostics" isDirectory:YES];
     NSMutableArray *records = [[NSMutableArray alloc] init];
     // Read only the known finite per-role files. Sanitize older schema-1
     // records rather than exposing historic group/path/detail values.
@@ -601,18 +601,18 @@ static NSDictionary *JerkgramCategoricalExtensionRecord(NSDictionary *record) {
             if (data.length == 0 || data.length > 8192) continue;
             id raw = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
             if ([raw isKindOfClass:NSDictionary.class]) {
-                [records addObject:JerkgramCategoricalExtensionRecord(raw)];
+                [records addObject:JgrmCategoricalExtensionRecord(raw)];
                 break;
             }
         }
     }
-    NSDictionary *report = @{@"schemaVersion": @2, @"containerClass": [self jerkgramExtensionContainerClassificationForPath:container.path], @"records": records};
+    NSDictionary *report = @{@"schemaVersion": @2, @"containerClass": [self jgrmExtensionContainerClassificationForPath:container.path], @"records": records};
     NSData *json = [NSJSONSerialization dataWithJSONObject:report options:(NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys) error:nil];
     return [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding] ?: @"{}";
 }
 
 
-+ (NSString *)jerkgramExtensionContainerClassificationForPath:(NSString *)path {
++ (NSString *)jgrmExtensionContainerClassificationForPath:(NSString *)path {
     if (path.length == 0) {
         return @"missing";
     }
@@ -625,14 +625,14 @@ static NSDictionary *JerkgramCategoricalExtensionRecord(NSDictionary *record) {
     return @"other";
 }
 
-+ (NSString *)jerkgramExtensionBoundarySummaryWithProcess:(NSString *)process
++ (NSString *)jgrmExtensionBoundarySummaryWithProcess:(NSString *)process
     stage:(NSString *)stage
     path:(NSString *)path {
-    NSString *classification = [self jerkgramExtensionContainerClassificationForPath:path];
+    NSString *classification = [self jgrmExtensionContainerClassificationForPath:path];
     NSString *safeProcess = process.length == 0 ? @"extension" : process;
     NSString *safeStage = stage.length == 0 ? @"unknown" : stage;
     return [NSString stringWithFormat:
-        @"Jerkgram %@: %@ failed (container=%@). Open the main app once, then retry. If this remains processLocal, the signer isolated the App Group.",
+        @"Jgrm %@: %@ failed (container=%@). Open the main app once, then retry. If this remains processLocal, the signer isolated the App Group.",
         safeProcess, safeStage, classification];
 }
 

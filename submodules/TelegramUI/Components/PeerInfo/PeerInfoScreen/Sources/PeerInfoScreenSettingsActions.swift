@@ -235,8 +235,8 @@ extension PeerInfoScreenNode {
                         textAlertController(
                             context: self.context,
                             updatedPresentationData: self.controller?.updatedPresentationData,
-                            title: self.presentationData.strings.jerkgram.botLogoutTitle,
-                            text: self.presentationData.strings.jerkgram.botLogoutText,
+                            title: self.presentationData.strings.jgrm.botLogoutTitle,
+                            text: self.presentationData.strings.jgrm.botLogoutText,
                             actions: [
                                 TextAlertAction(
                                     type: .genericAction,
@@ -245,13 +245,13 @@ extension PeerInfoScreenNode {
                                 ),
                                 TextAlertAction(
                                     type: .defaultAction,
-                                    title: self.presentationData.strings.jerkgram.botLogoutAction,
+                                    title: self.presentationData.strings.jgrm.botLogoutAction,
                                     action: { [weak self] in
                                         guard let self else {
                                             return
                                         }
                                         UserDefaults.standard.removeObject(
-                                            forKey: "jerkgram.BotAccount.\(user.id.toInt64())"
+                                            forKey: "jgrm.BotAccount.\(user.id.toInt64())"
                                         )
                                         let _ = logoutFromAccount(
                                             id: self.context.account.id,

@@ -29,10 +29,10 @@ import PresentationDataUtils
 import EdgeEffect
 
 private func ghostBaseLocalStarsAmountForDisplay() -> StarsAmount? {
-    guard ((UserDefaults.standard.object(forKey: "jerkgram.Stars.LocalBalance.Enabled") as? Bool) ?? false) else {
+    guard ((UserDefaults.standard.object(forKey: "jgrm.Stars.LocalBalance.Enabled") as? Bool) ?? false) else {
         return nil
     }
-    guard let rawValue = UserDefaults.standard.object(forKey: "jerkgram.Stars.LocalBalance.Amount") as? String else {
+    guard let rawValue = UserDefaults.standard.object(forKey: "jgrm.Stars.LocalBalance.Amount") as? String else {
         return nil
     }
 
@@ -231,7 +231,7 @@ final class StarsTransactionsScreenComponent: Component {
             if let notification, (notification.userInfo?["accountPeerId"] as? NSNumber)?.int64Value != accountPeerId { return }
             let value: Int64?
             if component.starsContext.ton, component.starsContext === component.context.tonContext {
-                value = JerkgramLocalGramBalance.visualBalance(accountPeerId: accountPeerId)
+                value = JgrmLocalGramBalance.visualBalance(accountPeerId: accountPeerId)
             } else { value = nil }
             guard value != self.localGramVisualBalance else { return }
             self.localGramVisualBalance = value
@@ -256,7 +256,7 @@ final class StarsTransactionsScreenComponent: Component {
             self.topEdgeEffectView = EdgeEffectView()
                                     
             super.init(frame: frame)
-            for name in [JerkgramLocalGramBalance.changed, Notification.Name("JerkgramSettingsDidImport")] {
+            for name in [JgrmLocalGramBalance.changed, Notification.Name("JgrmSettingsDidImport")] {
                 self.localGramObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
                     self?.refreshLocalGramBalance(notification: notification)
                 })

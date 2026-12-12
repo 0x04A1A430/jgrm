@@ -143,18 +143,18 @@ private func ghostBaseV10SApplyStandaloneSchedule(
 ) {
     let standardDefaults = UserDefaults.standard
     let sharedDefaults = UserDefaults(
-        suiteName: "group.com.jerkgram.ios"
+        suiteName: "group.com.jgrm.ios"
     )
 
     let standardEnabled = (
         standardDefaults.object(
-            forKey: "jerkgram.GhostMode.ScheduledSend"
+            forKey: "jgrm.GhostMode.ScheduledSend"
         ) as? Bool
     ) ?? false
 
     let sharedEnabled = (
         sharedDefaults?.object(
-            forKey: "jerkgram.GhostMode.ScheduledSend"
+            forKey: "jgrm.GhostMode.ScheduledSend"
         ) as? Bool
     ) ?? false
 
@@ -179,7 +179,7 @@ private func ghostBaseV10SApplyStandaloneSchedule(
     )
 
     let counterKey =
-        "jerkgram.SH2.StandaloneScheduledIntercept.Count"
+        "jgrm.SH2.StandaloneScheduledIntercept.Count"
 
     let nextCount = max(
         standardDefaults.integer(forKey: counterKey),
@@ -191,12 +191,12 @@ private func ghostBaseV10SApplyStandaloneSchedule(
 
     standardDefaults.set(
         "\(peerId)",
-        forKey: "jerkgram.SH2.LastStandalonePeerId"
+        forKey: "jgrm.SH2.LastStandalonePeerId"
     )
 
     standardDefaults.set(
         Int(scheduleTime),
-        forKey: "jerkgram.SH2.LastStandaloneScheduleTime"
+        forKey: "jgrm.SH2.LastStandaloneScheduleTime"
     )
 }
 

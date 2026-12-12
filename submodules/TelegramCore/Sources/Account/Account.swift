@@ -5,7 +5,7 @@ import MtProtoKit
 internal import TelegramApi
 import CryptoUtils
 import EncryptionProvider
-import JerkgramCore
+import JgrmCore
 
 private let accountRecordToActiveKeychainId = Atomic<[AccountRecordId: Int]>(value: [:])
 
@@ -400,8 +400,8 @@ public func accountWithId(accountManager: AccountManager<TelegramAccountManagerT
                                         return initializedNetwork(accountId: id, arguments: networkArguments, supplementary: supplementary, datacenterId: Int(authorizedState.masterDatacenterId), keychain: keychain, basePath: path, testingEnvironment: authorizedState.isTestingEnvironment, languageCode: localizationSettings?.primaryComponent.languageCode, proxySettings: proxySettings, networkSettings: networkSettings, networkEngine: networkEngine, phoneNumber: phoneNumber, useRequestTimeoutTimers: useRequestTimeoutTimers, appConfiguration: appConfig, awaitsLaunchLead: !supplementary)
                                         |> map { network -> AccountResult in
                                             let account = Account(accountManager: accountManager, id: id, basePath: path, testingEnvironment: authorizedState.isTestingEnvironment, postbox: postbox, network: network, networkArguments: networkArguments, peerId: authorizedState.peerId, auxiliaryMethods: auxiliaryMethods, supplementary: supplementary, isSupportUser: isSupportUser, useLeanSyncCore: useLeanSyncCore)
-                                            // MARK: Jerkgram PROFILE_OBSERVER_ACCOUNT_KEY_V1
-                                            if !supplementary { jerkgramProfileObserverRegister(account: account, encryptionParameters: encryptionParameters) }
+                                            // MARK: Jgrm PROFILE_OBSERVER_ACCOUNT_KEY_V1
+                                            if !supplementary { jgrmProfileObserverRegister(account: account, encryptionParameters: encryptionParameters) }
                                             return .authorized(account)
                                         }
                                     }
@@ -1000,14 +1000,14 @@ public enum AccountNetworkState: Equatable {
     case online(proxy: AccountNetworkProxyState?)
 }
 
-public enum JerkgramActivityGhostRuntime {
+public enum JgrmActivityGhostRuntime {
     // Kept for existing settings projection callers; policy updates publish
     // their account snapshot directly and have no global cache to invalidate.
     public static func invalidate() {
     }
 
     public static func shouldSuppress(accountPeerId: PeerId, peerId: PeerId, _ activity: PeerInputActivity) -> Bool {
-        let flag: JerkgramGhostFlag
+        let flag: JgrmGhostFlag
         switch activity {
         case .typingText:
             flag = .typingActions
@@ -1024,30 +1024,30 @@ public enum JerkgramActivityGhostRuntime {
         default:
             return false
         }
-        return JerkgramGhostModePolicy.shared.shouldSuppress(
+        return JgrmGhostModePolicy.shared.shouldSuppress(
             accountPeerId: accountPeerId.toInt64(), peerId: peerId.toInt64(), flag: flag)
     }
 }
 
-public enum JerkgramHotSettings {
+public enum JgrmHotSettings {
     public static let keys: Set<String> = [
-        "jerkgram.Appearance.MessageSeconds",
-        "jerkgram.GhostMode.ScheduledSend",
-        "jerkgram.Messages.SendTextStyle",
-        "jerkgram.Messages.ShowDeleted",
-        "jerkgram.Messages.ShowEditHistory",
-        "jerkgram.ProtectedContent.AllowScreenRecording",
-        "jerkgram.ProtectedContent.AllowScreenshots",
-        "jerkgram.ProtectedContent.ChatCopy",
-        "jerkgram.ProtectedContent.ChatForward",
-        "jerkgram.ProtectedContent.ChatSave",
-        "jerkgram.ProtectedContent.Enabled",
-        "jerkgram.ProtectedContent.GalleryCopy",
-        "jerkgram.ProtectedContent.GallerySave",
-        "jerkgram.ProtectedContent.GalleryShare",
-        "jerkgram.ProtectedContent.OneTimeSave",
-        "jerkgram.ProtectedContent.OneTimeScreenRecording",
-        "jerkgram.ProtectedContent.OneTimeScreenshots",
+        "jgrm.Appearance.MessageSeconds",
+        "jgrm.GhostMode.ScheduledSend",
+        "jgrm.Messages.SendTextStyle",
+        "jgrm.Messages.ShowDeleted",
+        "jgrm.Messages.ShowEditHistory",
+        "jgrm.ProtectedContent.AllowScreenRecording",
+        "jgrm.ProtectedContent.AllowScreenshots",
+        "jgrm.ProtectedContent.ChatCopy",
+        "jgrm.ProtectedContent.ChatForward",
+        "jgrm.ProtectedContent.ChatSave",
+        "jgrm.ProtectedContent.Enabled",
+        "jgrm.ProtectedContent.GalleryCopy",
+        "jgrm.ProtectedContent.GallerySave",
+        "jgrm.ProtectedContent.GalleryShare",
+        "jgrm.ProtectedContent.OneTimeSave",
+        "jgrm.ProtectedContent.OneTimeScreenRecording",
+        "jgrm.ProtectedContent.OneTimeScreenshots",
     ]
     private static let lock = NSLock()
     private static var snapshot: [String: Any]?
@@ -1328,7 +1328,7 @@ public enum NetworkSpeedLimitedEvent {
 
 private func ghostBaseBotSafeModeEnabled(_ peerId: PeerId) -> Bool {
     return UserDefaults.standard.bool(
-        forKey: "jerkgram.BotAccount.\(peerId.toInt64())"
+        forKey: "jgrm.BotAccount.\(peerId.toInt64())"
     )
 }
 
@@ -1338,10 +1338,10 @@ private func ghostBaseBotSafeRecord(
 ) {
     let timestamp = Int64(Date().timeIntervalSince1970)
     let value = "BOTSAFE1 t=\(timestamp) peer=\(peerId.toInt64()) \(event)"
-    UserDefaults.standard.set(value, forKey: "jerkgram.BotSafe.LastEvent")
+    UserDefaults.standard.set(value, forKey: "jgrm.BotSafe.LastEvent")
     UserDefaults.standard.set(
         value,
-        forKey: "jerkgram.BotSafe.LastEvent.\(peerId.toInt64())"
+        forKey: "jgrm.BotSafe.LastEvent.\(peerId.toInt64())"
     )
     Logger.shared.log("BOTSAFE1", value)
 }
@@ -1359,12 +1359,12 @@ public class Account {
     public let network: Network
     public let networkArguments: NetworkInitializationArguments
     public let peerId: PeerId
-    private let ghostModePolicyRegistration: JerkgramGhostModePolicy.Registration
-    private let jerkgramArchiveRegistration: JerkgramArchiveAccountRegistration
+    private let ghostModePolicyRegistration: JgrmGhostModePolicy.Registration
+    private let jgrmArchiveRegistration: JgrmArchiveAccountRegistration
 
     /// Exact live Account, not a peer-only/current-account guess.
-    public func jerkgramArchiveAccessAllowed() -> Bool {
-        return self.jerkgramArchiveRegistration.allowsAccess
+    public func jgrmArchiveAccessAllowed() -> Bool {
+        return self.jgrmArchiveRegistration.allowsAccess
     }
 
     
@@ -1376,7 +1376,7 @@ public class Account {
 
     // Queried only when a send includes a locally retained deleted reply.
     // The app language may differ from the device language.
-    func jerkgramDeletedReplyLanguageCode() -> Signal<String, NoError> {
+    func jgrmDeletedReplyLanguageCode() -> Signal<String, NoError> {
         return self.accountManager.sharedData(keys: [SharedDataKeys.localizationSettings])
         |> take(1)
         |> map { data in
@@ -1487,8 +1487,8 @@ public class Account {
         self.peerId = peerId
         // Load before creating any account-owned consumers, and pin until all
         // managed operations are disposed by Account deinit.
-        self.ghostModePolicyRegistration = JerkgramGhostModePolicy.shared.retain(accountPeerId: peerId.toInt64())
-        self.jerkgramArchiveRegistration = JerkgramCaptureRecorder.registerAccount(namespace: accountManager,
+        self.ghostModePolicyRegistration = JgrmGhostModePolicy.shared.retain(accountPeerId: peerId.toInt64())
+        self.jgrmArchiveRegistration = JgrmCaptureRecorder.registerAccount(namespace: accountManager,
             recordId: id.int64, storageOwner: postbox, mediaOwner: postbox.mediaBox, accountPeerId: peerId.toInt64(),
             testing: testingEnvironment, supplementary: supplementary)
 
@@ -1630,15 +1630,15 @@ public class Account {
                     )
                 }
                 strongSelf.botBridgeDiagnostics.lifecycle(.serverLogout)
-                strongSelf.stateManager.jerkgramCancelBotBridgeHistory(reason: .loggedOut)
-                strongSelf.jerkgramArchiveRegistration.retire()
+                strongSelf.stateManager.jgrmCancelBotBridgeHistory(reason: .loggedOut)
+                strongSelf.jgrmArchiveRegistration.retire()
                 strongSelf._loggedOut.set(true)
                 strongSelf.callSessionManager.dropAll()
             }
         }
         self.network.didReceiveSoftAuthResetError = { [weak self] in
             self?.botBridgeDiagnostics.lifecycle(.softReset, terminal: false)
-            self?.stateManager.jerkgramCancelBotBridgeHistory(reason: .softReset)
+            self?.stateManager.jgrmCancelBotBridgeHistory(reason: .softReset)
             if ghostBaseBotSafeMode {
                 ghostBaseBotSafeRecord(
                     peerId: peerId,
@@ -1765,19 +1765,19 @@ public class Account {
             }))
         }        
         if !supplementary && !testingEnvironment {
-            self.managedOperationsDisposable.add(managedJerkgramNativeMediaRetention(account: self).start())
+            self.managedOperationsDisposable.add(managedJgrmNativeMediaRetention(account: self).start())
             // Pending native clear carries an explicit persisted user intent.
             // Use a short-lived weak subscription to avoid pinning Account.
             let resumeNativeClear = Signal<Never, NoError> { [weak self] subscriber in
                 guard let account = self else { subscriber.putCompletion(); return EmptyDisposable }
-                return jerkgramResumeNativeMessageHistoryClear(account: account).start(completed: subscriber.putCompletion)
+                return jgrmResumeNativeMessageHistoryClear(account: account).start(completed: subscriber.putCompletion)
             }
             self.managedOperationsDisposable.add(resumeNativeClear.start())
-            self.managedOperationsDisposable.add(managedJerkgramNativeHistoryRetention(account: self).start())
+            self.managedOperationsDisposable.add(managedJgrmNativeHistoryRetention(account: self).start())
         }
         // Retire even if the account object outlives removal/logout in the
         // records view. An initial missing auth record is not proof of logout.
-        let archiveRegistration = self.jerkgramArchiveRegistration
+        let archiveRegistration = self.jgrmArchiveRegistration
         let observedArchiveRecord = Atomic<Bool>(value: false)
         self.managedOperationsDisposable.add(accountManager.accountRecords().start(next: { view in
             if let record = view.records.first(where: { $0.id == id }) {
@@ -1950,10 +1950,10 @@ public class Account {
 
 
         if !supplementary {
-            self.stateManager.jerkgramStartBotBridgeHistory(recordId: id.int64, admit: { [weak self] generation in
+            self.stateManager.jgrmStartBotBridgeHistory(recordId: id.int64, admit: { [weak self] generation in
                 guard let self = self else { return false }
                 return self.botBridgeDiagnostics.admit(namespace: self.accountManager, record: id.int64, generation: generation, registration: self.network.botBridgeRegistration, directoryName: accountRecordIdPathName(id), cancelHistory: { [weak manager = self.stateManager] kind in
-                    manager?.jerkgramCancelBotBridgeHistory(reason: (kind == .softReset || kind == .authKeyUnknown) ? .softReset : (kind == .deinitialized ? .cancelled : .loggedOut))
+                    manager?.jgrmCancelBotBridgeHistory(reason: (kind == .softReset || kind == .authKeyUnknown) ? .softReset : (kind == .deinitialized ? .cancelled : .loggedOut))
                 })
             }, event: { [weak owner = self.botBridgeDiagnostics] event in
                 owner?.history(event)
@@ -1968,9 +1968,9 @@ public class Account {
     }
     
     deinit {
-        self.jerkgramArchiveRegistration.retire()
+        self.jgrmArchiveRegistration.retire()
         self.botBridgeDiagnostics.teardown(namespace: self.accountManager, record: self.id.int64, registration: self.network.botBridgeRegistration)
-        self.stateManager.jerkgramCancelBotBridgeHistory(reason: .cancelled)
+        self.stateManager.jgrmCancelBotBridgeHistory(reason: .cancelled)
         self.managedContactsDisposable.dispose()
         self.managedStickerPacksDisposable.dispose()
         self.managedServiceViewsDisposable.dispose()
@@ -2064,7 +2064,7 @@ public class Account {
     }
     
     public func updateLocalInputActivity(peerId: PeerActivitySpace, activity: PeerInputActivity, isPresent: Bool) {
-        if isPresent && JerkgramActivityGhostRuntime.shouldSuppress(accountPeerId: self.peerId, peerId: peerId.peerId, activity) {
+        if isPresent && JgrmActivityGhostRuntime.shouldSuppress(accountPeerId: self.peerId, peerId: peerId.peerId, activity) {
             return
         }
 

@@ -1,5 +1,5 @@
 import Foundation
-import JerkgramCore
+import JgrmCore
 import Postbox
 internal import TelegramApi
 
@@ -23,9 +23,9 @@ public struct GhostBaseKnownUser: Codable, Equatable {
 }
 
 private enum GhostBasePresenceStoreV11G {
-    static let queue = JerkgramLegacyProfileHistoryLifecycle.shared.queue
-    private static let cacheRegistration: Void = JerkgramLegacyProfileHistoryLifecycle.shared.registerCacheInvalidator(owner: "presence") { accountPeerId, testingEnvironment in
-        let prefix = testingEnvironment ? "jerkgram.testing." : "jerkgram."
+    static let queue = JgrmLegacyProfileHistoryLifecycle.shared.queue
+    private static let cacheRegistration: Void = JgrmLegacyProfileHistoryLifecycle.shared.registerCacheInvalidator(owner: "presence") { accountPeerId, testingEnvironment in
+        let prefix = testingEnvironment ? "jgrm.testing." : "jgrm."
         let history = prefix + "PresenceHistory1.\(accountPeerId)."
         let known = prefix + "PresenceGlobal1.KnownUser.\(accountPeerId)."
         GhostBasePresenceStoreV11G.histories = GhostBasePresenceStoreV11G.histories.filter { !$0.key.hasPrefix(history) }
@@ -43,7 +43,7 @@ private enum GhostBasePresenceStoreV11G {
     private static var knownUsers: [String: GhostBaseKnownUser] = [:]
     private static var loadedKnownUserKeys: Set<String> = []
 
-    static func historyKey(token: JerkgramLegacyProfileHistoryToken, peerId: PeerId) -> String {
+    static func historyKey(token: JgrmLegacyProfileHistoryToken, peerId: PeerId) -> String {
         return token.defaultsPrefix + "PresenceHistory1.\(token.accountPeerId).\(peerId.toInt64())"
     }
 
@@ -53,7 +53,7 @@ private enum GhostBasePresenceStoreV11G {
     // Later observations start with an empty history; unrelated account keys
     // and the separate known-user/watch state remain intact.
     static func clearHistory(accountPeerId: Int64, defaults: UserDefaults) {
-        let prefixes = ["jerkgram.", "GhostBase.", "jgrm."].map {
+        let prefixes = ["jgrm.", "GhostBase.", "jgrm."].map {
             $0 + "PresenceHistory1.\(accountPeerId)."
         }
         func belongs(_ key: String) -> Bool {
@@ -70,11 +70,11 @@ private enum GhostBasePresenceStoreV11G {
         }
     }
 
-    static func knownUserIdsKey(_ token: JerkgramLegacyProfileHistoryToken) -> String {
+    static func knownUserIdsKey(_ token: JgrmLegacyProfileHistoryToken) -> String {
         return token.defaultsPrefix + "PresenceGlobal1.KnownUserIds.\(token.accountPeerId)"
     }
 
-    static func knownUserKey(token: JerkgramLegacyProfileHistoryToken, peerId: PeerId) -> String {
+    static func knownUserKey(token: JgrmLegacyProfileHistoryToken, peerId: PeerId) -> String {
         return token.defaultsPrefix + "PresenceGlobal1.KnownUser.\(token.accountPeerId).\(peerId.toInt64())"
     }
 
@@ -152,13 +152,13 @@ private enum GhostBasePresenceStoreV11G {
     }
 
     static func recordPresence(
-        token: JerkgramLegacyProfileHistoryToken,
+        token: JgrmLegacyProfileHistoryToken,
         peerId: PeerId,
         presence: TelegramUserPresence
     ) {
         guard let event = self.event(presence) else { return }
         _ = self.cacheRegistration
-        JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
+        JgrmLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
             guard let token else { return }
             let key = self.historyKey(token: token, peerId: peerId)
             let defaults = UserDefaults.standard
@@ -196,7 +196,7 @@ private enum GhostBasePresenceStoreV11G {
     }
 
     static func registerKnownUser(
-        token: JerkgramLegacyProfileHistoryToken,
+        token: JgrmLegacyProfileHistoryToken,
         user: TelegramUser
     ) {
         let peerId = user.id
@@ -205,7 +205,7 @@ private enum GhostBasePresenceStoreV11G {
         let isBot = user.botInfo != nil
 
         _ = self.cacheRegistration
-        JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
+        JgrmLegacyProfileHistoryLifecycle.shared.enqueue(token) { token in
             guard let token else { return }
             let defaults = UserDefaults.standard
             let key = self.knownUserKey(token: token, peerId: peerId)
@@ -281,19 +281,19 @@ private enum GhostBasePresenceStoreV11G {
 
 /// Legacy presence owner boundary. Used exclusively from the profile-history
 /// clear operation, not from the UI or the capture hot path.
-func jerkgramClearLegacyPresenceHistory(accountPeerId: Int64, defaults: UserDefaults) {
+func jgrmClearLegacyPresenceHistory(accountPeerId: Int64, defaults: UserDefaults) {
     GhostBasePresenceStoreV11G.clearHistory(accountPeerId: accountPeerId, defaults: defaults)
 }
 
-enum JerkgramProfileHistoryAdmission {
+enum JgrmProfileHistoryAdmission {
     case current
-    case admitted(JerkgramLegacyProfileHistoryToken?)
-    func resolve(transaction: Transaction, accountPeerId: PeerId) -> JerkgramLegacyProfileHistoryToken? {
+    case admitted(JgrmLegacyProfileHistoryToken?)
+    func resolve(transaction: Transaction, accountPeerId: PeerId) -> JgrmLegacyProfileHistoryToken? {
         switch self {
-        case .current: return jerkgramLegacyProfileHistoryToken(transaction: transaction, accountPeerId: accountPeerId)
+        case .current: return jgrmLegacyProfileHistoryToken(transaction: transaction, accountPeerId: accountPeerId)
         case let .admitted(token):
-            guard let token, JerkgramLegacyProfileHistoryLifecycle.shared.isCurrent(token),
-                  jerkgramLegacyProfileHistoryToken(transaction: transaction, accountPeerId: accountPeerId) == token else { return nil }
+            guard let token, JgrmLegacyProfileHistoryLifecycle.shared.isCurrent(token),
+                  jgrmLegacyProfileHistoryToken(transaction: transaction, accountPeerId: accountPeerId) == token else { return nil }
             return token
         }
     }
@@ -304,15 +304,15 @@ private func ghostBaseRecordPresence(
     accountPeerId: PeerId,
     peerId: PeerId,
     presence: TelegramUserPresence,
-    token: JerkgramLegacyProfileHistoryToken?
+    token: JgrmLegacyProfileHistoryToken?
 ) {
     guard let token else { return }
     // Both writers observe the same admission generation and exact native owner.
-    jerkgramProfileObserverPresence(transaction: transaction, accountPeerId: accountPeerId, peerId: peerId, presence: presence, legacyToken: token)
+    jgrmProfileObserverPresence(transaction: transaction, accountPeerId: accountPeerId, peerId: peerId, presence: presence, legacyToken: token)
     GhostBasePresenceStoreV11G.recordPresence(token: token, peerId: peerId, presence: presence)
 }
 
-private func ghostBaseRegisterKnownUser(token: JerkgramLegacyProfileHistoryToken?, user: TelegramUser) {
+private func ghostBaseRegisterKnownUser(token: JgrmLegacyProfileHistoryToken?, user: TelegramUser) {
     guard let token else { return }
     GhostBasePresenceStoreV11G.registerKnownUser(token: token, user: user)
 }
@@ -320,9 +320,9 @@ private func ghostBaseRegisterKnownUser(token: JerkgramLegacyProfileHistoryToken
 public func ghostBasePresenceHistoryEvents(
     accountPeerId: PeerId,
     peerId: PeerId,
-    historyToken: JerkgramLegacyProfileHistoryToken? = nil
+    historyToken: JgrmLegacyProfileHistoryToken? = nil
 ) -> [GhostBasePresenceHistoryEvent] {
-    let lifecycle = JerkgramLegacyProfileHistoryLifecycle.shared
+    let lifecycle = JgrmLegacyProfileHistoryLifecycle.shared
     guard let token = historyToken ?? lifecycle.token(accountPeerId: accountPeerId.toInt64()), lifecycle.isCurrent(token), token.accountPeerId == accountPeerId.toInt64() else { return [] }
     let key = GhostBasePresenceStoreV11G.historyKey(token: token, peerId: peerId)
     guard let data = UserDefaults.standard.data(forKey: key),
@@ -339,7 +339,7 @@ public func ghostBasePresenceHistoryEvents(
 public func ghostBasePresenceHistoryReport(
     accountPeerId: PeerId,
     peerId: PeerId,
-    historyToken: JerkgramLegacyProfileHistoryToken? = nil
+    historyToken: JgrmLegacyProfileHistoryToken? = nil
 ) -> String? {
     let events = ghostBasePresenceHistoryEvents(accountPeerId: accountPeerId, peerId: peerId, historyToken: historyToken)
     guard !events.isEmpty else {
@@ -375,7 +375,7 @@ public func ghostBasePresenceHistoryReport(
 public func ghostBaseKnownUsers(
     accountPeerId: PeerId
 ) -> [GhostBaseKnownUser] {
-    let lifecycle = JerkgramLegacyProfileHistoryLifecycle.shared
+    let lifecycle = JgrmLegacyProfileHistoryLifecycle.shared
     guard let token = lifecycle.token(accountPeerId: accountPeerId.toInt64()), lifecycle.isCurrent(token) else { return [] }
     let defaults = UserDefaults.standard
     let ids = (defaults.array(forKey: GhostBasePresenceStoreV11G.knownUserIdsKey(token)) as? [NSNumber])?.map { $0.int64Value } ?? []
@@ -434,7 +434,7 @@ func shouldExcludePeerFromChatList(transaction: Transaction, peerId: PeerId, pee
         return false
     }
 
-    if jerkgramIsRetainedExcludedChat(peer) { return false }
+    if jgrmIsRetainedExcludedChat(peer) { return false }
     if let group = peer as? TelegramGroup {
         if group.flags.contains(.deactivated) {
             return true
@@ -545,8 +545,8 @@ func shouldKeepUserStoriesInFeed(peerId: PeerId, isContactOrMember: Bool) -> Boo
     return isContactOrMember
 }
 
-func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: AccumulatedPeers, jerkgramObserverExcludingPeerId: PeerId? = nil, jerkgramHistoryAdmission: JerkgramProfileHistoryAdmission = .current) {
-    let historyToken = jerkgramHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
+func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: AccumulatedPeers, jgrmObserverExcludingPeerId: PeerId? = nil, jgrmHistoryAdmission: JgrmProfileHistoryAdmission = .current) {
+    let historyToken = jgrmHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
     var parsedPeers: [Peer] = []
     for (_, user) in peers.users {
         if let telegramUser = TelegramUser.merge(transaction.getPeer(user.peerId) as? TelegramUser, rhs: user) {
@@ -625,10 +625,10 @@ func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: Accumul
         }
     }
     updatePeersCustom(transaction: transaction, peers: parsedPeers, accountPeerId: accountPeerId, update: { _, updated in updated })
-    // MARK: Jerkgram PROFILE_OBSERVER_PEER_UPDATES_V1
-    jerkgramProfileObserverUpdatedPeers(transaction: transaction, accountPeerId: accountPeerId, peers: peers, excludingPeerId: jerkgramObserverExcludingPeerId, legacyToken: historyToken)
+    // MARK: Jgrm PROFILE_OBSERVER_PEER_UPDATES_V1
+    jgrmProfileObserverUpdatedPeers(transaction: transaction, accountPeerId: accountPeerId, peers: peers, excludingPeerId: jgrmObserverExcludingPeerId, legacyToken: historyToken)
     
-    updatePeerPresences(transaction: transaction, accountPeerId: accountPeerId, peerPresences: peers.users, jerkgramHistoryAdmission: .admitted(historyToken))
+    updatePeerPresences(transaction: transaction, accountPeerId: accountPeerId, peerPresences: peers.users, jgrmHistoryAdmission: .admitted(historyToken))
 }
 
 func _internal_updatePeerIsContact(transaction: Transaction, user: TelegramUser, isContact: Bool) {
@@ -761,12 +761,12 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], accountPe
             updated = mergeCommunity(lhs: previous as? TelegramCommunity, rhs: updatedCommunity)
         }
         
-        if jerkgramIsRetainedExcludedChat(previous), let channel = updated as? TelegramChannel, channel.participationStatus == .member {
-            transaction.removeItemCacheEntry(id: jerkgramRetainedMembersKey(peerId: peerId))
+        if jgrmIsRetainedExcludedChat(previous), let channel = updated as? TelegramChannel, channel.participationStatus == .member {
+            transaction.removeItemCacheEntry(id: jgrmRetainedMembersKey(peerId: peerId))
         }
-        let retainEnabled = accountPeerId.map { JerkgramRetentionRuntime.shouldRetainExcludedHistory(accountPeerId: $0.toInt64(), chatPeerId: peerId.toInt64()) } ?? false
-        updated = jerkgramRetainExcludedPeer(previous: previous, updated: updated, enabled: retainEnabled)
-        if jerkgramIsRetainedExcludedChat(updated) {
+        let retainEnabled = accountPeerId.map { JgrmRetentionRuntime.shouldRetainExcludedHistory(accountPeerId: $0.toInt64(), chatPeerId: peerId.toInt64()) } ?? false
+        updated = jgrmRetainExcludedPeer(previous: previous, updated: updated, enabled: retainEnabled)
+        if jgrmIsRetainedExcludedChat(updated) {
             if transaction.getPeerChatListInclusion(peerId) == .notIncluded {
                 transaction.updatePeerChatListInclusion(peerId, inclusion: .ifHasMessagesOrOneOf(groupId: .root, pinningIndex: nil, minTimestamp: Int32(Date().timeIntervalSince1970)))
             }
@@ -875,8 +875,8 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], accountPe
     })
 }
 
-func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: Api.User], jerkgramHistoryAdmission: JerkgramProfileHistoryAdmission = .current) {
-    let historyToken = jerkgramHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
+func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: Api.User], jgrmHistoryAdmission: JgrmProfileHistoryAdmission = .current) {
+    let historyToken = jgrmHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
     var parsedPresences: [PeerId: PeerPresence] = [:]
     for (peerId, user) in peerPresences {
         guard let presence = TelegramUserPresence(apiUser: user) else {
@@ -911,8 +911,8 @@ func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPr
     })
 }
 
-func updatePeerPresencesClean(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: UpdatedApiPresence], jerkgramHistoryAdmission: JerkgramProfileHistoryAdmission = .current) {
-    let historyToken = jerkgramHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
+func updatePeerPresencesClean(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: UpdatedApiPresence], jgrmHistoryAdmission: JgrmProfileHistoryAdmission = .current) {
+    let historyToken = jgrmHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
     var parsedPresences: [PeerId: PeerPresence] = [:]
     for (peerId, status) in peerPresences {
         let presence = TelegramUserPresence(apiStatus: status.status)
@@ -940,8 +940,8 @@ func updatePeerPresencesClean(transaction: Transaction, accountPeerId: PeerId, p
     })
 }
 
-func updatePeerPresenceLastActivities(transaction: Transaction, accountPeerId: PeerId, activities: [PeerId: Int32], jerkgramHistoryAdmission: JerkgramProfileHistoryAdmission = .current) {
-    let historyToken = jerkgramHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
+func updatePeerPresenceLastActivities(transaction: Transaction, accountPeerId: PeerId, activities: [PeerId: Int32], jgrmHistoryAdmission: JgrmProfileHistoryAdmission = .current) {
+    let historyToken = jgrmHistoryAdmission.resolve(transaction: transaction, accountPeerId: accountPeerId)
     var activities = activities
     if activities[accountPeerId] != nil {
         activities.removeValue(forKey: accountPeerId)

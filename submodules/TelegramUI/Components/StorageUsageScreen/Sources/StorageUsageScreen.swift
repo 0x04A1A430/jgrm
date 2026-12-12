@@ -3809,7 +3809,7 @@ private final class StorageUsageListContextExtractedContentSource: ContextExtrac
 
 
 /// UIKit bridge hosting Telegram's original ClearCache overlay and layout.
-public final class JerkgramStorageClearProgressView: UIView {
+public final class JgrmStorageClearProgressView: UIView {
     private let overlay: StorageUsageClearProgressOverlayNode
     private var bottomInset: CGFloat = 0.0
 

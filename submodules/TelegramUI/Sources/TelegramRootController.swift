@@ -176,7 +176,7 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
     }
     
     private static let ghostBaseRamEnabledKey =
-        "jerkgram.Appearance.ShowRamUnderClock"
+        "jgrm.Appearance.ShowRamUnderClock"
 
     private func ghostBaseSetupRamOverlay() {
         self.ghostBaseRamDefaultsObserver = NotificationCenter.default.addObserver(
@@ -259,7 +259,7 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
 
         private func ghostBaseUpdateRamValue() {
         guard self.ghostBaseRamLabel != nil else { return }
-        JerkgramMemorySampler.shared.sample(consumer: "ramOverlay") { [weak self] bytes in
+        JgrmMemorySampler.shared.sample(consumer: "ramOverlay") { [weak self] bytes in
             guard let label = self?.ghostBaseRamLabel else { return }
             if bytes > 0 {
                 let megabytes = Int((bytes + 524_288) / 1_048_576)
@@ -374,7 +374,7 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
             controllers.append(contactsController)
         }
         
-        if showCallsTab && !UserDefaults.standard.bool(forKey: "jerkgram.BotAccount.\(self.context.account.peerId.toInt64())") {
+        if showCallsTab && !UserDefaults.standard.bool(forKey: "jgrm.BotAccount.\(self.context.account.peerId.toInt64())") {
             controllers.append(callListController)
         }
         if showNewsTab {
@@ -431,7 +431,7 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
         if !showNewsTab {
             controllers.append(self.contactsController!)
         }
-        if showCallsTab && !UserDefaults.standard.bool(forKey: "jerkgram.BotAccount.\(self.context.account.peerId.toInt64())") {
+        if showCallsTab && !UserDefaults.standard.bool(forKey: "jgrm.BotAccount.\(self.context.account.peerId.toInt64())") {
             controllers.append(self.callListController!)
         }
         if showNewsTab, let newsController = self.newsController {

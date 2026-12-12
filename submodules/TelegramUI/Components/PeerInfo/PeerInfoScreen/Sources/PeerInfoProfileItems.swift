@@ -19,7 +19,7 @@ import BoostLevelIconComponent
 import PeerInfoData
 
 // JG170 metadata policy begin
-private enum JerkgramProfileMetadataPolicy {
+private enum JgrmProfileMetadataPolicy {
     // Production DC locations: https://docs.pyrogram.org/faq/what-are-the-ip-addresses-of-telegram-data-centers
     // This identifies avatar storage, never the person's location or phone country.
     static func avatarDataCenterText(_ id: Int, isRussian: Bool) -> String {
@@ -121,28 +121,28 @@ public struct GhostBaseProfileMetricsSettings {
     public static func load() -> GhostBaseProfileMetricsSettings {
         let defaults = UserDefaults.standard
         return GhostBaseProfileMetricsSettings(
-            enabled: defaults.object(forKey: "jerkgram.Profile.Enabled") as? Bool ?? true,
-            showIds: defaults.object(forKey: "jerkgram.Profile.ShowIds") as? Bool ?? true,
-            showDCs: defaults.object(forKey: "jerkgram.Profile.ShowDCs") as? Bool ?? true,
-            showRegistration: defaults.object(forKey: "jerkgram.Profile.ShowRegistration") as? Bool ?? true,
-            hideOwnPhone: defaults.object(forKey: "jerkgram.Appearance.HideOwnPhone") as? Bool ?? false
+            enabled: defaults.object(forKey: "jgrm.Profile.Enabled") as? Bool ?? true,
+            showIds: defaults.object(forKey: "jgrm.Profile.ShowIds") as? Bool ?? true,
+            showDCs: defaults.object(forKey: "jgrm.Profile.ShowDCs") as? Bool ?? true,
+            showRegistration: defaults.object(forKey: "jgrm.Profile.ShowRegistration") as? Bool ?? true,
+            hideOwnPhone: defaults.object(forKey: "jgrm.Appearance.HideOwnPhone") as? Bool ?? false
         )
     }
 }
 
-public struct JerkgramProfileMetric {
+public struct JgrmProfileMetric {
     public let id: String
     public let label: String
     public let value: String
     public let copyable: Bool
 }
 
-public func jerkgramProfileMetrics(settings: GhostBaseProfileMetricsSettings, peer: EnginePeer, cachedData: EngineCachedPeerData?, accountPeerId: EnginePeer.Id, strings: PresentationStrings) -> [JerkgramProfileMetric] {
+public func jgrmProfileMetrics(settings: GhostBaseProfileMetricsSettings, peer: EnginePeer, cachedData: EngineCachedPeerData?, accountPeerId: EnginePeer.Id, strings: PresentationStrings) -> [JgrmProfileMetric] {
     guard settings.enabled else { return [] }
-    let localized = strings.jerkgram
-    var result: [JerkgramProfileMetric] = []
-    if case let .user(user) = peer, JerkgramProfileMetadataPolicy.showMutualContact(isMutual: user.flags.contains(.mutualContact), isSelf: user.id == accountPeerId, isBot: user.botInfo != nil) {
-        result.append(JerkgramProfileMetric(id: "contact", label: localized.profileContact, value: localized.mutualContact, copyable: false))
+    let localized = strings.jgrm
+    var result: [JgrmProfileMetric] = []
+    if case let .user(user) = peer, JgrmProfileMetadataPolicy.showMutualContact(isMutual: user.flags.contains(.mutualContact), isSelf: user.id == accountPeerId, isBot: user.botInfo != nil) {
+        result.append(JgrmProfileMetric(id: "contact", label: localized.profileContact, value: localized.mutualContact, copyable: false))
     }
     if settings.showIds {
         let peerId = peer.id.id._internalGetInt64Value()
@@ -152,21 +152,21 @@ public func jerkgramProfileMetrics(settings: GhostBaseProfileMetricsSettings, pe
         } else {
             idText = String(peerId)
         }
-        result.append(JerkgramProfileMetric(id: "id", label: "Telegram ID", value: idText, copyable: true))
+        result.append(JgrmProfileMetric(id: "id", label: "Telegram ID", value: idText, copyable: true))
     }
     if settings.showDCs, let resource = peer.smallProfileImage?.resource as? CloudPeerPhotoSizeMediaResource {
-        let value = JerkgramProfileMetadataPolicy.avatarDataCenterText(resource.datacenterId, isRussian: localized.languageCode == "ru")
-        result.append(JerkgramProfileMetric(id: "dc", label: "DC", value: value, copyable: true))
+        let value = JgrmProfileMetadataPolicy.avatarDataCenterText(resource.datacenterId, isRussian: localized.languageCode == "ru")
+        result.append(JgrmProfileMetric(id: "dc", label: "DC", value: value, copyable: true))
     }
     if settings.showRegistration, case let .user(user) = peer, user.botInfo == nil, !user.isDeleted {
         let currentYear = Calendar(identifier: .gregorian).component(.year, from: Date())
         let reportedValue = (cachedData as? CachedUserData)?.peerStatusSettings?.registrationDate
-        if let reported = reportedValue.flatMap({ JerkgramProfileMetadataPolicy.registrationMonth($0, currentYear: currentYear) }) {
+        if let reported = reportedValue.flatMap({ JgrmProfileMetadataPolicy.registrationMonth($0, currentYear: currentYear) }) {
             let value = stringForMonth(strings: strings, month: Int32(reported.month - 1), ofYear: Int32(reported.year - 1900))
-            result.append(JerkgramProfileMetric(id: "registration", label: localized.registrationDate, value: value, copyable: true))
-        } else if let range = JerkgramProfileMetadataPolicy.estimatedYears(userId: user.id.id._internalGetInt64Value()) {
+            result.append(JgrmProfileMetric(id: "registration", label: localized.registrationDate, value: value, copyable: true))
+        } else if let range = JgrmProfileMetadataPolicy.estimatedYears(userId: user.id.id._internalGetInt64Value()) {
             let value = range.lowerBound == range.upperBound ? "≈ \(range.lowerBound)" : "≈ \(range.lowerBound)–\(range.upperBound)"
-            result.append(JerkgramProfileMetric(id: "registration", label: localized.registrationEstimate, value: value, copyable: true))
+            result.append(JgrmProfileMetric(id: "registration", label: localized.registrationEstimate, value: value, copyable: true))
         }
     }
     return result
@@ -174,7 +174,7 @@ public func jerkgramProfileMetrics(settings: GhostBaseProfileMetricsSettings, pe
 
 private enum GhostBaseProfileAuxiliaryStoreV11G {
     static let queue = DispatchQueue(
-        label: "jerkgram.ProfileAuxiliaryStore.V11G",
+        label: "jgrm.ProfileAuxiliaryStore.V11G",
         qos: .utility
     )
 
@@ -228,13 +228,13 @@ func infoItems(
 
 
     if let peer = data.peer {
-        let metrics = jerkgramProfileMetrics(settings: ghostBaseMetricsSettings, peer: peer, cachedData: data.cachedData, accountPeerId: context.account.peerId, strings: presentationData.strings)
+        let metrics = jgrmProfileMetrics(settings: ghostBaseMetricsSettings, peer: peer, cachedData: data.cachedData, accountPeerId: context.account.peerId, strings: presentationData.strings)
         for metric in metrics {
             let copyMenu: ((ASDisplayNode, ContextGesture?, CGPoint?) -> Void)? = metric.copyable ? { sourceNode, gesture, _ in
-                interaction.openPeerInfoContextMenu(.copyJerkgramMetric(metric.value, gesture), sourceNode, nil)
+                interaction.openPeerInfoContextMenu(.copyJgrmMetric(metric.value, gesture), sourceNode, nil)
             } : nil
             items[.peerInfo]!.append(PeerInfoScreenLabeledValueItem(
-                id: "jerkgram.\(metric.id)", label: metric.label, text: metric.value,
+                id: "jgrm.\(metric.id)", label: metric.label, text: metric.value,
                 textColor: .primary, action: nil, contextAction: copyMenu,
                 requestLayout: { _ in interaction.requestLayout(false) }
             ))
@@ -610,7 +610,7 @@ func infoItems(
         }
         
         if !isMyProfile {
-            if !data.isContact, user.botInfo == nil, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideAddToContacts") as? Bool) ?? false) {
+            if !data.isContact, user.botInfo == nil, !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideAddToContacts") as? Bool) ?? false) {
                 items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: ItemAddToContacts, text: presentationData.strings.PeerInfo_AddToContacts, action: {
                     interaction.openAddContact()
                 }))
@@ -1464,7 +1464,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                     let colorImage = generateSettingsMenuPeerColorsLabelIcon(colors: colors)
                     
                     var boostIcon: UIImage?
-                    if !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideBoost") as? Bool) ?? false), let approximateBoostLevel = channel.approximateBoostLevel, approximateBoostLevel < 1 {
+                    if !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideBoost") as? Bool) ?? false), let approximateBoostLevel = channel.approximateBoostLevel, approximateBoostLevel < 1 {
                         boostIcon = generateDisclosureActionBoostLevelBadgeImage(text: presentationData.strings.Channel_Info_BoostLevelPlusBadge("1").string)
                     }
                     items[.peerSettings]!.append(PeerInfoScreenDisclosureItem(id: ItemPeerColor, label: .image(colorImage, colorImage.size), additionalBadgeIcon: boostIcon, text: presentationData.strings.Channel_Info_AppearanceItem, icon: PresentationResourcesSettings.chatAppearance, action: {
@@ -1757,7 +1757,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                         let colorImage = generateSettingsMenuPeerColorsLabelIcon(colors: colors)
                         
                         var boostIcon: UIImage?
-                        if !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideBoost") as? Bool) ?? false), let approximateBoostLevel = channel.approximateBoostLevel, approximateBoostLevel < 1 {
+                        if !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideBoost") as? Bool) ?? false), let approximateBoostLevel = channel.approximateBoostLevel, approximateBoostLevel < 1 {
                             boostIcon = generateDisclosureActionBoostLevelBadgeImage(text: presentationData.strings.Channel_Info_BoostLevelPlusBadge("1").string)
                         } else {
                             boostIcon = nil

@@ -430,7 +430,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
     /// bubble is on screen.
     private static func isCaptureProtected(item: ChatMessageBubbleContentItem) -> Bool {
         return (item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected())
-            && !(JerkgramProtectedContentPolicy.allowsCapture && JerkgramProtectedContentPolicy.isOrdinaryMessage(item.message))
+            && !(JgrmProtectedContentPolicy.allowsCapture && JgrmProtectedContentPolicy.isOrdinaryMessage(item.message))
     }
 
     /// Builds (or reuses) the V2View. Same-message stableVersion bumps (streamed AI chunks) reuse
@@ -717,7 +717,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
                 let showMoreExpanded = (showMoreExpandedState?.messageId == item.message.id) ? (showMoreExpandedState?.value ?? false) : false
                 let page = (showMoreExpanded ? attribute.fullInstantPage : nil) ?? attribute.instantPage
                 if let lastBlock = page.blocks.last, richDataBlockEndsWithVisualMedia(lastBlock) {
-                    let reactions = jerkgramVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message)
+                    let reactions = jgrmVisibleMessageReactions(accountPeerId: item.context.account.peerId, message: item.message)
                     let hasReactions = !(reactions?.reactions.isEmpty ?? true)
                     let inline = shouldDisplayInlineDateReactions(message: EngineMessage(item.message), isPremium: item.associatedData.isPremium, forceInline: item.associatedData.forceInlineReactions)
                     wantsReactionsOutside = hasReactions && !inline
@@ -2595,7 +2595,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
         }
 
         let enableCopy = (!messageItem.associatedData.isCopyProtectionEnabled && !messageItem.message.isCopyProtected()) || messageItem.message.id.peerId.isVerificationCodes
-            || JerkgramProtectedContentPolicy.allows(.chatCopy, for: messageItem.message)
+            || JgrmProtectedContentPolicy.allows(.chatCopy, for: messageItem.message)
         textSelectionNode.enableCopy = enableCopy
 
         var enableOtherActions = true

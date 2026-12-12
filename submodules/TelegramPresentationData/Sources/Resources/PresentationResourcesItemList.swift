@@ -362,7 +362,7 @@ public struct PresentationResourcesItemList {
     }
     
     private static let ghostBaseGlassCornerSuppressionKey =
-        "jerkgram.PresentationResourcesItemList.SuppressGlassCornerFiller"
+        "jgrm.PresentationResourcesItemList.SuppressGlassCornerFiller"
 
     public static func withGhostBaseGlassCornerFillerSuppressed<T>(
         _ body: () -> T
@@ -387,7 +387,7 @@ public struct PresentationResourcesItemList {
             return nil
         }
         if !top && !bottom {
-            return theme.list.blocksBackgroundColor.cgColor.alpha == 0.0 ? JerkgramListCornerSpec.middleImage : nil
+            return theme.list.blocksBackgroundColor.cgColor.alpha == 0.0 ? JgrmListCornerSpec.middleImage : nil
         }
         let key: PresentationResourceKey
         if top && bottom {
@@ -421,7 +421,7 @@ public struct PresentationResourcesItemList {
                 context.fillPath()
             })?.stretchableImage(withLeftCapWidth: 28, topCapHeight: 28)
             if let image, theme.list.blocksBackgroundColor.cgColor.alpha == 0.0 {
-                objc_setAssociatedObject(image, &jerkgramCornerImageKey, JerkgramListCornerSpec(top: top, bottom: bottom, radius: glass ? 26.0 : 11.0), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                objc_setAssociatedObject(image, &jgrmCornerImageKey, JgrmListCornerSpec(top: top, bottom: bottom, radius: glass ? 26.0 : 11.0), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
             return image
         })
@@ -431,23 +431,23 @@ public struct PresentationResourcesItemList {
         var imageNode: ASImageNode?
         for child in node.subnodes ?? [] {
             if let candidate = child as? ASImageNode, let image = candidate.image,
-               objc_getAssociatedObject(image, &jerkgramCornerImageKey) is JerkgramListCornerSpec {
+               objc_getAssociatedObject(image, &jgrmCornerImageKey) is JgrmListCornerSpec {
                 imageNode = candidate
                 break
             }
         }
-        let previous = objc_getAssociatedObject(node, &jerkgramCornerLayerKey) as? JerkgramListCornerLayer
+        let previous = objc_getAssociatedObject(node, &jgrmCornerLayerKey) as? JgrmListCornerLayer
         guard let imageNode, let image = imageNode.image,
-              let spec = objc_getAssociatedObject(image, &jerkgramCornerImageKey) as? JerkgramListCornerSpec else {
+              let spec = objc_getAssociatedObject(image, &jgrmCornerImageKey) as? JgrmListCornerSpec else {
             if let previous {
                 if node.layer.mask === previous.layer { node.layer.mask = nil }
                 previous.imageNode?.isHidden = false
-                objc_setAssociatedObject(node, &jerkgramCornerLayerKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                objc_setAssociatedObject(node, &jgrmCornerLayerKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             }
             return
         }
         guard node.layer.mask == nil || node.layer.mask === previous?.layer else { return }
-        let owned = previous ?? JerkgramListCornerLayer()
+        let owned = previous ?? JgrmListCornerLayer()
         let rect = imageNode.frame
         guard rect.width > 0.0, rect.height > 0.0 else { return }
         var corners: UIRectCorner = []
@@ -467,7 +467,7 @@ public struct PresentationResourcesItemList {
         owned.imageNode = imageNode
         imageNode.isHidden = true
         node.layer.mask = owned.layer
-        objc_setAssociatedObject(node, &jerkgramCornerLayerKey, owned, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(node, &jgrmCornerLayerKey, owned, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
     
     public static func uploadToneIcon(_ theme: PresentationTheme) -> UIImage? {
@@ -577,15 +577,15 @@ public struct PresentationResourcesItemList {
     }
 }
 
-private var jerkgramCornerImageKey: UInt8 = 0
-private var jerkgramCornerLayerKey: UInt8 = 0
-private final class JerkgramListCornerSpec {
+private var jgrmCornerImageKey: UInt8 = 0
+private var jgrmCornerLayerKey: UInt8 = 0
+private final class JgrmListCornerSpec {
     static let middleImage: UIImage? = {
         let image = generateImage(CGSize(width: 1.0, height: 1.0), rotatedContext: { size, context in
             context.clear(CGRect(origin: .zero, size: size))
         })
         if let image {
-            objc_setAssociatedObject(image, &jerkgramCornerImageKey, JerkgramListCornerSpec(top: false, bottom: false, radius: 0.0), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            objc_setAssociatedObject(image, &jgrmCornerImageKey, JgrmListCornerSpec(top: false, bottom: false, radius: 0.0), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         return image
     }()
@@ -594,7 +594,7 @@ private final class JerkgramListCornerSpec {
     let radius: CGFloat
     init(top: Bool, bottom: Bool, radius: CGFloat) { self.top = top; self.bottom = bottom; self.radius = radius }
 }
-private final class JerkgramListCornerLayer {
+private final class JgrmListCornerLayer {
     let layer = CAShapeLayer()
     weak var imageNode: ASImageNode?
     var geometry = ""

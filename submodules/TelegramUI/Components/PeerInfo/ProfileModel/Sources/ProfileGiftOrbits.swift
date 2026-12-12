@@ -49,7 +49,7 @@ public enum ProfileGiftOrbitsKind: Equatable {
 }
 
 public func profileShowsGiftOrbits(kind: ProfileGiftOrbitsKind) -> Bool {
-    if (UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftOrbits") as? Bool) ?? false {
+    if (UserDefaults.standard.object(forKey: "jgrm.Profile.HideGiftOrbits") as? Bool) ?? false {
         return false
     }
     switch kind {

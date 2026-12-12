@@ -728,11 +728,11 @@ final class ChatListV2ScreenComponent: Component {
         }
 
         /// The folder has a code set and this app run has not unlocked it.
-        private func jerkgramFolderLocked(_ id: ChatListV2FolderId) -> Bool {
+        private func jgrmFolderLocked(_ id: ChatListV2FolderId) -> Bool {
             guard let filterId = id.filterId, let component = self.component else {
                 return false
             }
-            return JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: component.context.account.peerId)
+            return JgrmFolderLock.isLocked(filterId: filterId, accountPeerId: component.context.account.peerId)
         }
 
         /// A tab's tap (`ChatListContainerNode.switchToFilter`): the selected tab scrolls to top; another switches with a
@@ -750,9 +750,9 @@ final class ChatListV2ScreenComponent: Component {
                 return
             }
             // A locked folder opens only after Face ID or its code.
-            if let filterId = id.filterId, self.jerkgramFolderLocked(id) {
+            if let filterId = id.filterId, self.jgrmFolderLocked(id) {
                 if let screen = self.environment?.controller() as? ChatListV2Screen {
-                    screen.jerkgramPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
+                    screen.jgrmPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
                         guard unlocked else {
                             return
                         }
@@ -1158,7 +1158,7 @@ final class ChatListV2ScreenComponent: Component {
                 // the code).
                 if !fraction.isZero {
                     let directionIndex = fraction > 0.0 ? selectedIndex - 1 : selectedIndex + 1
-                    if directionIndex >= 0, directionIndex < order.count, self.jerkgramFolderLocked(order[directionIndex]) {
+                    if directionIndex >= 0, directionIndex < order.count, self.jgrmFolderLocked(order[directionIndex]) {
                         fraction = 0.0
                         self.pagerFractionOffset = 0.0
                     }
@@ -1194,14 +1194,14 @@ final class ChatListV2ScreenComponent: Component {
                 if index != selectedIndex, index < order.count {
                     let id = order[index]
                     // A locked folder stops the swipe: the pages go back and the code is asked for; the switch runs then.
-                    if self.jerkgramFolderLocked(id), let filterId = id.filterId {
+                    if self.jgrmFolderLocked(id), let filterId = id.filterId {
                         self.pagerFraction = 0.0
                         self.pagerFractionOffset = 0.0
                         self.requestUpdate(transition: ComponentTransition(animation: .curve(duration: 0.45, curve: .spring)))
                         self.headerHost?.tabsView?.updateTabSwitchFraction(fraction: 0.0, isDragging: false, transition: .immediate)
                         self.pinnedFractionMaybeChanged(transition: .immediate)
                         if let screen = self.environment?.controller() as? ChatListV2Screen {
-                            screen.jerkgramPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
+                            screen.jgrmPresentFolderLockPrompt(filterId: filterId, completion: { [weak self] unlocked in
                                 guard unlocked else {
                                     return
                                 }

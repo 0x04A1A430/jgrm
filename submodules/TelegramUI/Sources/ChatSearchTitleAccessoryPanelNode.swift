@@ -30,7 +30,7 @@ private let backgroundTagImage: UIImage? = {
 }()
 
 // Only native strip inputs participate; unrelated chat/panel updates do no work.
-struct JerkgramLocalSavedTagsRenderKey: Equatable {
+struct JgrmLocalSavedTagsRenderKey: Equatable {
     let revision: Int64?
     let selectedId: String?
     let theme: ObjectIdentifier
@@ -40,9 +40,9 @@ struct JerkgramLocalSavedTagsRenderKey: Equatable {
     let rightInset: CGFloat
     let available: Bool
 }
-struct JerkgramLocalSavedTagsRenderGate {
-    private var previous: JerkgramLocalSavedTagsRenderKey?
-    mutating func update(_ key: JerkgramLocalSavedTagsRenderKey) -> Bool {
+struct JgrmLocalSavedTagsRenderGate {
+    private var previous: JgrmLocalSavedTagsRenderKey?
+    mutating func update(_ key: JgrmLocalSavedTagsRenderKey) -> Bool {
         guard self.previous != key else { return false }
         self.previous = key
         return true
@@ -501,7 +501,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
     private let localAccounts = MetaDisposable()
     private var localTags: [(id: String, name: String, count: Int32)] = []
     private var localRevision: Int64?
-    private var localRenderGate = JerkgramLocalSavedTagsRenderGate()
+    private var localRenderGate = JgrmLocalSavedTagsRenderGate()
     private var localButtons: [LocalButton] = []
     private var localItemViews: [String: ItemView] = [:]
     private var localReactionFiles: [(MessageReaction.Reaction, TelegramMediaFile)] = []
@@ -669,11 +669,11 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
     
     private func openLocalTagEditor(id: String?) {
         guard let service = self.localService,
-            JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.context.account.peerId.toInt64()) else { return }
-        let generation = JerkgramLocalPremiumPolicy.generation
+            JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.context.account.peerId.toInt64()) else { return }
+        let generation = JgrmLocalPremiumPolicy.generation
         self.localPromptLoad.set((self.context.availableReactions |> filter { $0 != nil } |> take(1) |> deliverOnMainQueue).start(next: { [weak self, weak service] reactions in
             guard let self, let service, self.localService === service, let params = self.params,
-                JerkgramLocalPremiumPolicy.generation == generation,
+                JgrmLocalPremiumPolicy.generation == generation,
                 let candidate = reactions?.reactions.first(where: { $0.value == .builtin("👍") }) ?? reactions?.reactions.first else { return }
             let reaction = candidate.value
             let file = candidate.selectAnimation._parse()
@@ -684,7 +684,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
             value: current?.name ?? "", reaction: reaction, file: file, characterLimit: 64,
             apply: { [weak self, weak service] name in
                 guard let self, let service, self.localService === service, let name,
-                    JerkgramLocalPremiumPolicy.generation == generation else { return }
+                    JgrmLocalPremiumPolicy.generation == generation else { return }
                 let mutation: Signal<Result<Int64, LocalSavedTagsError>, NoError>
                 if let id { mutation = service.rename(tagId: id, name: name) }
                 else { mutation = service.create(name: name) |> map { $0.map { _ in Int64(0) } } }
@@ -700,12 +700,12 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
     private func presentLocalTagError(_ error: LocalSavedTagsError) {
         guard let params = self.params else { return }
         self.interfaceInteraction?.presentController(textAlertController(context: self.context, title: nil,
-            text: JerkgramSavedTagsStrings(params.interfaceState.strings).error(error),
+            text: JgrmSavedTagsStrings(params.interfaceState.strings).error(error),
             actions: [TextAlertAction(type: .defaultAction, title: params.interfaceState.strings.Common_OK, action: {})]), nil)
     }
 
     private func updateLocalSavedTags(params: Params) {
-        let key = JerkgramLocalSavedTagsRenderKey(revision: self.localRevision,
+        let key = JgrmLocalSavedTagsRenderKey(revision: self.localRevision,
             selectedId: params.interfaceState.historyFilter?.localSavedTagId,
             theme: ObjectIdentifier(params.interfaceState.theme), strings: ObjectIdentifier(params.interfaceState.strings),
             width: params.width, leftInset: params.leftInset, rightInset: params.rightInset, available: self.localService != nil)
@@ -747,7 +747,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
             view.frame = CGRect(origin: CGPoint(x: x, y: 0.0), size: size)
             x += size.width + 24.0
         }
-        let strings = JerkgramSavedTagsStrings(params.interfaceState.strings)
+        let strings = JgrmSavedTagsStrings(params.interfaceState.strings)
         add(id: "+", item: Item(reaction: .builtin("+"), count: -1, title: strings.text("Tag", "Тег"), file: nil), action: { [weak self] in self?.openLocalTagEditor(id: nil) })
         for tag in self.localTags {
             let emoji = String(tag.name.first ?? "🏷")
@@ -756,7 +756,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
             let title = file == nil ? tag.name : String(tag.name.dropFirst()).trimmingCharacters(in: .whitespaces)
             add(id: tag.id, item: Item(reaction: file == nil ? .builtin("🏷") : reaction, count: Int(tag.count), title: title, file: file), action: { [weak self] in
                 guard let self, self.localService != nil,
-                    JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.context.account.peerId.toInt64()) else { return }
+                    JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.context.account.peerId.toInt64()) else { return }
                 self.interfaceInteraction?.updateHistoryFilter { filter in
                     filter?.localSavedTagId == tag.id ? nil : ChatPresentationInterfaceState.HistoryFilter(localSavedTagId: tag.id)
                 }
@@ -795,7 +795,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
         contentSize.width += containerInsets.left
         if self.localEligible && params.interfaceState.hasLocalSavedTags {
             let button = LocalButton(frame: CGRect(x: contentSize.width, y: 5.0, width: 86.0, height: 30.0))
-            button.setTitle(JerkgramSavedTagsStrings(params.interfaceState.strings).title, for: .normal)
+            button.setTitle(JgrmSavedTagsStrings(params.interfaceState.strings).title, for: .normal)
             button.setTitleColor(params.interfaceState.theme.list.itemAccentColor, for: .normal)
             button.action = { [weak self] in
                 guard let self else { return }

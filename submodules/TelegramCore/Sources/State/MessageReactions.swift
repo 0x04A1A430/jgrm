@@ -744,7 +744,7 @@ public extension EngineMessageReactionListContext.State {
         var items: [EngineMessageReactionListContext.Item] = []
         let reactionsAttribute: ReactionsMessageAttribute?
         if let accountPeerId {
-            reactionsAttribute = jerkgramFilteredMessageReactions(
+            reactionsAttribute = jgrmFilteredMessageReactions(
                 accountPeerId: accountPeerId,
                 message: message._asMessage(),
                 attribute: message._asMessage().reactionsAttribute
@@ -925,14 +925,14 @@ public final class EngineMessageReactionListContext {
                             
                             var items: [EngineMessageReactionListContext.Item] = []
                             var blockedItemsOnPage = 0
-                            let filterBlocked = JerkgramBlockedReactionPolicy.isGroupMessage(message._asMessage())
-                                && JerkgramBlockedReactionPolicy.hideBlockedReactions(accountPeerId: accountPeerId)
+                            let filterBlocked = JgrmBlockedReactionPolicy.isGroupMessage(message._asMessage())
+                                && JgrmBlockedReactionPolicy.hideBlockedReactions(accountPeerId: accountPeerId)
                             for reaction in reactions {
                                 switch reaction {
                                 case let .messagePeerReaction(messagePeerReactionData):
                                     let (peer, date, reaction) = (messagePeerReactionData.peerId, messagePeerReactionData.date, messagePeerReactionData.reaction)
                                     let peerId = peer.peerId
-                                    if filterBlocked && peerId != accountPeerId && JerkgramBlockedReactionPolicy.isBlocked(accountPeerId: accountPeerId, peerId: peerId) {
+                                    if filterBlocked && peerId != accountPeerId && JgrmBlockedReactionPolicy.isBlocked(accountPeerId: accountPeerId, peerId: peerId) {
                                         blockedItemsOnPage += 1
                                         continue
                                     }

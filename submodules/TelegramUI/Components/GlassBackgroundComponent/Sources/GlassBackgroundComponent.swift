@@ -674,7 +674,7 @@ public class GlassBackgroundView: UIView {
     }
 
     public override init(frame: CGRect) {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JerkgramPlainGlassPolicy.isEnabled {
+        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JgrmPlainGlassPolicy.isEnabled {
             self.legacyView = nil
             self.legacyHighlightContainerView = nil
             self.legacyHighlightClippingContext = nil
@@ -1072,7 +1072,7 @@ public final class GlassBackgroundContainerView: UIView {
     /// Whether containers merge the glass shapes in them: native glass does, the custom implementation (before iOS 26, or
     /// `GlassBackgroundView.useCustomGlassImpl`) only stacks them.
     public static var mergesShapes: Bool {
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JerkgramPlainGlassPolicy.isEnabled {
+        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JgrmPlainGlassPolicy.isEnabled {
             return true
         }
         return false
@@ -1080,7 +1080,7 @@ public final class GlassBackgroundContainerView: UIView {
 
     public init(spacing: CGFloat = 7.0) {
         self.spacing = spacing
-        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JerkgramPlainGlassPolicy.isEnabled {
+        if #available(iOS 26.0, *), !GlassBackgroundView.useCustomGlassImpl, !JgrmPlainGlassPolicy.isEnabled {
             let effect = UIGlassContainerEffect()
             effect.spacing = spacing
             let nativeView = UIVisualEffectView(effect: effect)

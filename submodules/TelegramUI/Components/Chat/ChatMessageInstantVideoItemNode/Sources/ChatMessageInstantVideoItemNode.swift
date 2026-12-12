@@ -387,7 +387,7 @@ public class ChatMessageInstantVideoItemNode: ChatMessageItemView, ASGestureReco
                 }
                 
                 if (item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected() || item.message.containsSecretMedia)
-                    && !JerkgramProtectedContentPolicy.allows(.chatForward, for: item.message) {
+                    && !JgrmProtectedContentPolicy.allows(.chatForward, for: item.message) {
                     needsShareButton = false
                 }
             }

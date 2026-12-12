@@ -22,10 +22,10 @@ public enum ChannelMembersCategory {
 
 func _internal_channelMembers(postbox: Postbox, network: Network, accountPeerId: PeerId, peerId: PeerId, category: ChannelMembersCategory = .recent(.all), offset: Int32 = 0, limit: Int32 = 64, hash: Int64 = 0) -> Signal<[RenderedChannelParticipant]?, NoError> {
     return postbox.transaction { transaction -> Signal<[RenderedChannelParticipant]?, NoError> in
-        if jerkgramIsRetainedExcludedChat(transaction.getPeer(peerId)) {
+        if jgrmIsRetainedExcludedChat(transaction.getPeer(peerId)) {
             switch category {
             case .recent(.all):
-                return .single(jerkgramRetainedChannelMembers(transaction: transaction, peerId: peerId, offset: offset, limit: limit))
+                return .single(jgrmRetainedChannelMembers(transaction: transaction, peerId: peerId, offset: offset, limit: limit))
             default:
                 return .single([])
             }
@@ -118,7 +118,7 @@ func _internal_channelMembers(postbox: Postbox, network: Network, accountPeerId:
                             
                             let knownParticipants = CachedChannelParticipants(apiParticipants: participants).participants
                             if case .recent(.all) = category {
-                                jerkgramSaveKnownChannelMembers(transaction: transaction, accountPeerId: accountPeerId, peerId: peerId, participants: knownParticipants)
+                                jgrmSaveKnownChannelMembers(transaction: transaction, accountPeerId: accountPeerId, peerId: peerId, participants: knownParticipants)
                             }
                             for participant in knownParticipants {
                                 if let peer = parsedPeers.get(participant.peerId) {

@@ -98,7 +98,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
     public struct PeerEntryData: Equatable {
         public internal(set) var index: EngineChatList.Item.Index
         // Presentation-only ordering; native index unchanged.
-        public internal(set) var jerkgramBuild136PresentationSortIndex: EngineChatList.Item.Index?
+        public internal(set) var jgrmBuild136PresentationSortIndex: EngineChatList.Item.Index?
         public internal(set) var presentationData: ChatListPresentationData
         public internal(set) var messages: [EngineMessage]
         public internal(set) var readState: EnginePeerReadCounters?
@@ -129,7 +129,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
         
         init(
             index: EngineChatList.Item.Index,
-            jerkgramBuild136PresentationSortIndex: EngineChatList.Item.Index? = nil,
+            jgrmBuild136PresentationSortIndex: EngineChatList.Item.Index? = nil,
             presentationData: ChatListPresentationData,
             messages: [EngineMessage],
             readState: EnginePeerReadCounters?,
@@ -159,7 +159,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
             displayAsTopicList: Bool
         ) {
             self.index = index
-            self.jerkgramBuild136PresentationSortIndex = jerkgramBuild136PresentationSortIndex
+            self.jgrmBuild136PresentationSortIndex = jgrmBuild136PresentationSortIndex
             self.presentationData = presentationData
             self.messages = messages
             self.readState = readState
@@ -212,7 +212,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
             if lhs.isSpam != rhs.isSpam {
                 return false
             }
-            if lhs.jerkgramBuild136PresentationSortIndex != rhs.jerkgramBuild136PresentationSortIndex {
+            if lhs.jgrmBuild136PresentationSortIndex != rhs.jgrmBuild136PresentationSortIndex {
                 return false
             }
             if lhs.presentationData !== rhs.presentationData {
@@ -459,7 +459,7 @@ public enum ChatListNodeEntry: Comparable, Identifiable {
         case .HeaderEntry:
             return .index(.chatList(.absoluteUpperBound))
         case let .PeerEntry(peerEntry):
-            return .index(peerEntry.jerkgramBuild136PresentationSortIndex ?? peerEntry.index)
+            return .index(peerEntry.jgrmBuild136PresentationSortIndex ?? peerEntry.index)
         case let .HoleEntry(holeIndex, _):
             return .index(.chatList(EngineChatList.Item.Index.ChatList(pinningIndex: nil, messageIndex: holeIndex)))
         case let .GroupReferenceEntry(groupReferenceEntry):
@@ -782,7 +782,7 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
 
         var peerEntryData = ChatListNodeEntry.PeerEntryData(
             index: offsetPinnedIndex(entry.index, offset: pinnedIndexOffset),
-            jerkgramBuild136PresentationSortIndex: entry.jerkgramPresentationIndex,
+            jgrmBuild136PresentationSortIndex: entry.jgrmPresentationIndex,
             presentationData: state.presentationData,
             messages: updatedMessages,
             readState: updatedCombinedReadState,
@@ -1005,7 +1005,7 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
             
             if displayArchiveIntro {
                 //result.append(.ArchiveIntro(presentationData: state.presentationData))
-            } else if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideEmptyStatePromo") as? Bool) ?? false), !contacts.isEmpty && !result.contains(where: { entry in
+            } else if !((UserDefaults.standard.object(forKey: "jgrm.ChatList.HideEmptyStatePromo") as? Bool) ?? false), !contacts.isEmpty && !result.contains(where: { entry in
                 if case .PeerEntry = entry {
                     return true
                 } else {

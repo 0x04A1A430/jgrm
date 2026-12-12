@@ -29,8 +29,8 @@ public final class PeerInfoPaneWrapper {
     public let key: PeerInfoPaneKey
     public let node: PeerInfoPaneNode
     public var isAnimatingOut: Bool = false
-    private var jerkgramVisualRevision: UInt64?
-    private var jerkgramGlassEnabled: Bool?
+    private var jgrmVisualRevision: UInt64?
+    private var jgrmGlassEnabled: Bool?
     private var appliedParams: (CGSize, CGFloat, CGFloat, CGFloat, DeviceMetrics, CGFloat, Bool, CGFloat, CGFloat, PresentationData)?
     
     public init(key: PeerInfoPaneKey, node: PeerInfoPaneNode) {
@@ -38,14 +38,14 @@ public final class PeerInfoPaneWrapper {
         self.node = node
     }
 
-    public func updateJerkgramVisualState(glassEnabled: Bool, revision: UInt64) {
-        if self.jerkgramVisualRevision == revision && self.jerkgramGlassEnabled == glassEnabled {
+    public func updateJgrmVisualState(glassEnabled: Bool, revision: UInt64) {
+        if self.jgrmVisualRevision == revision && self.jgrmGlassEnabled == glassEnabled {
             return
         }
-        self.jerkgramVisualRevision = revision
-        self.jerkgramGlassEnabled = glassEnabled
+        self.jgrmVisualRevision = revision
+        self.jgrmGlassEnabled = glassEnabled
         self.appliedParams = nil
-        self.node.updateJerkgramVisualState(glassEnabled: glassEnabled, revision: revision)
+        self.node.updateJgrmVisualState(glassEnabled: glassEnabled, revision: revision)
     }
 
     public func removeFromContainer() {
@@ -479,7 +479,7 @@ private final class PeerInfoPendingPane {
             // The gifts' owner, the peer `profileGiftsContext` is keyed by: on a secret chat's
             // profile that is the user, not the secret chat `peerId` names.
             let giftPaneNode = PeerInfoGiftsPaneNode(context: context, peerId: data.peer?.id ?? peerId, chatControllerInteraction: chatControllerInteraction, profileGiftsCollections: data.profileGiftsCollectionsContext!, profileGifts: data.profileGiftsContext!, canManage: canManage, canGift: canGift, initialGiftCollectionId: initialGiftCollectionId, ghostBaseGlassEnabled: ghostBaseGlassEnabled)
-            giftPaneNode.jerkgramUsesNativePaneAppearance = usesNativeGiftAppearance
+            giftPaneNode.jgrmUsesNativePaneAppearance = usesNativeGiftAppearance
             giftPaneNode.openShareLink = openShareLink
             paneNode = giftPaneNode
         case .stories, .storyArchive, .botPreview:
@@ -646,7 +646,7 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
     private var ghostBaseGlassEnabled: Bool
     public var usesNativeGiftAppearance = false
 
-    private var jerkgramVisualRevision: UInt64 = 0
+    private var jgrmVisualRevision: UInt64 = 0
     private let context: AccountContext
     private let peerId: EnginePeer.Id
     private let chatLocation: ChatLocation
@@ -814,17 +814,17 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
     
     private let initialPaneKey: PeerInfoPaneKey?
     
-    public func updateJerkgramVisualState(glassEnabled: Bool, revision: UInt64) {
-        guard self.ghostBaseGlassEnabled != glassEnabled || self.jerkgramVisualRevision != revision else {
+    public func updateJgrmVisualState(glassEnabled: Bool, revision: UInt64) {
+        guard self.ghostBaseGlassEnabled != glassEnabled || self.jgrmVisualRevision != revision else {
             return
         }
         self.ghostBaseGlassEnabled = glassEnabled
-        self.jerkgramVisualRevision = revision
+        self.jgrmVisualRevision = revision
         for pane in self.currentPanes.values {
-            pane.updateJerkgramVisualState(glassEnabled: glassEnabled, revision: revision)
+            pane.updateJgrmVisualState(glassEnabled: glassEnabled, revision: revision)
         }
         for pane in self.pendingPanes.values {
-            pane.pane.updateJerkgramVisualState(glassEnabled: glassEnabled, revision: revision)
+            pane.pane.updateJgrmVisualState(glassEnabled: glassEnabled, revision: revision)
         }
     }
 
@@ -1338,7 +1338,7 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
                     }
                 }
                 pane.pane.node.frame = paneFrame
-                pane.pane.updateJerkgramVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jerkgramVisualRevision)
+                pane.pane.updateJgrmVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jgrmVisualRevision)
                 pane.pane.update(size: paneFrame.size, topInset: topInset + effectiveTabsHeight, sideInset: sideInset, bottomInset: bottomInset, deviceMetrics: deviceMetrics, visibleHeight: visibleHeight, isScrollingLockedAtTop: isScrollingLockedAtTop, expandProgress: expansionFraction, navigationHeight: navigationHeight, presentationData: self.paneLayoutPresentationData(key, presentationData), synchronous: true, transition: .immediate)
                 let paneNode = pane.pane.node
                 pane.pane.node.tabBarOffsetUpdated = { [weak self, weak paneNode] transition in
@@ -1355,7 +1355,7 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
         
         for (key, pane) in self.pendingPanes {
             pane.pane.node.frame = paneFrame
-            pane.pane.updateJerkgramVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jerkgramVisualRevision)
+            pane.pane.updateJgrmVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jgrmVisualRevision)
             pane.pane.update(size: paneFrame.size, topInset: effectiveTabsHeight + topInset, sideInset: sideInset, bottomInset: bottomInset, deviceMetrics: deviceMetrics, visibleHeight: visibleHeight, isScrollingLockedAtTop: isScrollingLockedAtTop, expandProgress: expansionFraction, navigationHeight: navigationHeight, presentationData: self.paneLayoutPresentationData(key, presentationData), synchronous: self.currentPaneKey == nil, transition: .immediate)
             
             if pane.isReady {
@@ -1454,7 +1454,7 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
                         paneCompletion()
                     })
                 }
-                pane.updateJerkgramVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jerkgramVisualRevision)
+                pane.updateJgrmVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jgrmVisualRevision)
                 pane.update(size: paneFrame.size, topInset: effectiveTabsHeight + topInset, sideInset: sideInset, bottomInset: bottomInset, deviceMetrics: deviceMetrics, visibleHeight: visibleHeight, isScrollingLockedAtTop: isScrollingLockedAtTop, expandProgress: expansionFraction, navigationHeight: navigationHeight, presentationData: self.paneLayoutPresentationData(key, presentationData), synchronous: paneWasAdded, transition: paneTransition)
             }
         }
@@ -1549,13 +1549,13 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
                         ))
                         canReorder = true
                     case .ghostBaseProfileHistory:
-                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jerkgram.profileHistoryTab, entities: [], enableAnimations: false))
+                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jgrm.profileHistoryTab, entities: [], enableAnimations: false))
                     case .ghostBasePresence:
-                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jerkgram.presenceHistoryTab, entities: [], enableAnimations: false))
+                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jgrm.presenceHistoryTab, entities: [], enableAnimations: false))
                     case .ghostBaseGiftHistory:
-                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jerkgram.giftHistoryTab, entities: [], enableAnimations: false))
+                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jgrm.giftHistoryTab, entities: [], enableAnimations: false))
                     case .ghostBasePersonalChannel:
-                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jerkgram.personalChannelTab, entities: [], enableAnimations: false))
+                        content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.jgrm.personalChannelTab, entities: [], enableAnimations: false))
                     case .polls:
                         content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.PeerInfo_PanePolls, entities: [], enableAnimations: false))
                     }
@@ -1652,7 +1652,7 @@ public final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizer
             pane.pane.node.accessibilityElementsHidden = true
             let paneTransition: ContainedViewLayoutTransition = .immediate
             paneTransition.updateFrame(node: pane.pane.node, frame: paneFrame)
-            pane.pane.updateJerkgramVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jerkgramVisualRevision)
+            pane.pane.updateJgrmVisualState(glassEnabled: self.ghostBaseGlassEnabled, revision: self.jgrmVisualRevision)
             pane.pane.update(size: paneFrame.size, topInset: effectiveTabsHeight + topInset, sideInset: sideInset, bottomInset: bottomInset, deviceMetrics: deviceMetrics, visibleHeight: visibleHeight, isScrollingLockedAtTop: isScrollingLockedAtTop, expandProgress: expansionFraction, navigationHeight: navigationHeight, presentationData: self.paneLayoutPresentationData(key, presentationData), synchronous: true, transition: paneTransition)
         }
         

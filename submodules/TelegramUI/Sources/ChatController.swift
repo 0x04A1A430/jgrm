@@ -158,7 +158,7 @@ import ChatMediaEditorScreen
 import OpenUserGeneratedUrl
 import PeerInfoData
 import PeerInfoCommon
-import JerkgramCore
+import JgrmCore
 
 public final class ChatControllerOverlayPresentationData {
     public let expandData: (ASDisplayNode?, () -> Void)
@@ -252,8 +252,8 @@ struct ScrolledToMessageId: Equatable {
 }
 
 public final class ChatControllerImpl: TelegramBaseController, ChatController, GalleryHiddenMediaTarget, UIDropInteractionDelegate, NotificationOpenHeldChat {    
-    var jerkgramHistoryFilterRequestGeneration: UInt64 = 0
-    public override var jerkgramAcceptsSettingsSurface: Bool { return false }
+    var jgrmHistoryFilterRequestGeneration: UInt64 = 0
+    public override var jgrmAcceptsSettingsSurface: Bool { return false }
 
     var validLayout: ContainerViewLayout?
     
@@ -685,7 +685,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     
     weak var currentPaidMessageUndoController: UndoOverlayController?
     
-    private var jerkgramPremiumObserver: NSObjectProtocol?
+    private var jgrmPremiumObserver: NSObjectProtocol?
     let initTimestamp: Double
     
     public var alwaysShowSearchResultsAsList: Bool = false {
@@ -835,7 +835,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         
         super.init(context: context, navigationBarPresentationData: navigationBarPresentationData)
         
-        self.jerkgramPremiumObserver = NotificationCenter.default.addObserver(forName: JerkgramLocalPremiumPolicy.changed, object: nil, queue: .main) { [weak self] _ in
+        self.jgrmPremiumObserver = NotificationCenter.default.addObserver(forName: JgrmLocalPremiumPolicy.changed, object: nil, queue: .main) { [weak self] _ in
             guard let self, self.isNodeLoaded else { return }
             self.updateChatPresentationInterfaceState(animated: false, interactive: false, { state in
                 if !state.hasLocalSavedTags, state.historyFilter?.localSavedTagId != nil {
@@ -1671,7 +1671,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 message: message,
                 mediaSubject: params.mediaSubject,
                 standalone: standalone,
-                copyProtected: !JerkgramProtectedContentPolicy.allowsCapture && (self.presentationInterfaceState.copyProtectionEnabled || self.presentationInterfaceState.myCopyProtectionEnabled),
+                copyProtected: !JgrmProtectedContentPolicy.allowsCapture && (self.presentationInterfaceState.copyProtectionEnabled || self.presentationInterfaceState.myCopyProtectionEnabled),
                 reverseMessageGalleryOrder: false,
                 mode: mode,
                 navigationController: self.effectiveNavigationController, dismissInput: { [weak self] in
@@ -2002,7 +2002,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             guard let strongSelf = self else {
                 return
             }
-            guard !jerkgramIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
+            guard !jgrmIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
             guard !strongSelf.presentAccountFrozenInfoIfNeeded() else {
                 return
             }
@@ -2498,7 +2498,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 }
             }
 
-            let ghostBaseAllowCapture = JerkgramProtectedContentPolicy.allowsCapture
+            let ghostBaseAllowCapture = JgrmProtectedContentPolicy.allowsCapture
             let isSecret = strongSelf.chatLocation.peerId?.namespace == Namespaces.Peer.SecretChat
             let disableScreenshots = isSecret || (!ghostBaseAllowCapture && (strongSelf.presentationInterfaceState.copyProtectionEnabled || strongSelf.presentationInterfaceState.myCopyProtectionEnabled))
             let pinchController = makePinchController(sourceNode: sourceNode, disableScreenshots: disableScreenshots, getContentAreaInScreenSpace: {
@@ -4331,7 +4331,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             guard let strongSelf = self, let controllerInteraction = strongSelf.controllerInteraction else {
                 return
             }
-            guard !jerkgramIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
+            guard !jgrmIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
             
             guard strongSelf.presentationInterfaceState.subject != .scheduledMessages else {
                 strongSelf.present(textAlertController(context: strongSelf.context, updatedPresentationData: strongSelf.updatedPresentationData, title: nil, text: strongSelf.presentationData.strings.ScheduledMessages_PollUnavailable, actions: [TextAlertAction(type: .defaultAction, title: strongSelf.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
@@ -4465,7 +4465,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             guard let strongSelf = self, let controllerInteraction = strongSelf.controllerInteraction else {
                 return
             }
-            guard !jerkgramIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
+            guard !jgrmIsRetainedExcludedChat(strongSelf.presentationInterfaceState.renderedPeer?.peer) else { return }
 
             guard strongSelf.presentationInterfaceState.subject != .scheduledMessages else {
                 strongSelf.present(textAlertController(context: strongSelf.context, updatedPresentationData: strongSelf.updatedPresentationData, title: nil, text: strongSelf.presentationData.strings.ScheduledMessages_PollUnavailable, actions: [TextAlertAction(type: .defaultAction, title: strongSelf.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
@@ -6997,7 +6997,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
 
     deinit {
         self.isOnScreenPromise.set(false)
-        if let jerkgramPremiumObserver { NotificationCenter.default.removeObserver(jerkgramPremiumObserver) }
+        if let jgrmPremiumObserver { NotificationCenter.default.removeObserver(jgrmPremiumObserver) }
         let _ = ChatControllerCount.modify { value in
             return value - 1
         }
@@ -7608,8 +7608,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
     
     override public func loadDisplayNode() {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.chatOpen)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.chatOpen)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         self.loadDisplayNodeImpl()
         self.galleryPresentationContext.view = self.view
         self.galleryPresentationContext.controllersUpdated = { [weak self] _ in
@@ -7634,7 +7634,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.chatDisplayNode.historyNode.forEachVisibleMessageItemNode { itemNode in
             itemNode.unreadMessageRangeUpdated()
         }
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute("chat", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute("chat", owner: self)
                 
         if self.willAppear {
             self.chatDisplayNode.historyNode.refreshPollActionsForVisibleMessages()
@@ -7807,7 +7807,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.prewarmSideListPanel()
         // The chat's unread counters are on screen again: asked again if it was away.
         self.context.account.viewTracker.updateMessageCounterContextShown(context: self.messageCounterContext, isShown: true)
-        JerkgramPerformanceDiagnostics.shared.setVisibleRoute("chat", owner: self)
+        JgrmPerformanceDiagnostics.shared.setVisibleRoute("chat", owner: self)
         
         self.didAppear = true
         
@@ -8271,7 +8271,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         }
 
         self.walletTransferAnimationsVisible = false
-        JerkgramPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
+        JgrmPerformanceDiagnostics.shared.clearVisibleRoute(owner: self)
         
         if #available(iOS 18.0, *) {
         } else {
@@ -8506,10 +8506,10 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
 
     private func chatContainerLayoutUpdated(_ layout: ContainerViewLayout, transition: ContainedViewLayoutTransition) {
-        let jgLayoutStarted = JerkgramPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
+        let jgLayoutStarted = JgrmPerformanceDiagnostics.shared.isRecording ? ProcessInfo.processInfo.systemUptime : nil
         defer {
             if let jgLayoutStarted {
-                JerkgramPerformanceDiagnostics.shared.measure("chat.layout", milliseconds: (ProcessInfo.processInfo.systemUptime - jgLayoutStarted) * 1000, startedAt: jgLayoutStarted, owner: 0)
+                JgrmPerformanceDiagnostics.shared.measure("chat.layout", milliseconds: (ProcessInfo.processInfo.systemUptime - jgLayoutStarted) * 1000, startedAt: jgLayoutStarted, owner: 0)
             }
         }
 
@@ -8589,8 +8589,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
     
     func updateChatPresentationInterfaceState(transition: ContainedViewLayoutTransition, interactive: Bool, force: Bool = false, saveInterfaceState: Bool = false, _ f: (ChatPresentationInterfaceState) -> ChatPresentationInterfaceState, completion: @escaping (ContainedViewLayoutTransition) -> Void = { _ in }) {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.inputState)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.inputState)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         updateChatPresentationInterfaceStateImpl(
             selfController: self,
             transition: transition,
@@ -9145,10 +9145,10 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
         
     func transformEnqueueMessages(_ messages: [EnqueueMessage], silentPosting: Bool, scheduleTime: Int32? = nil, repeatPeriod: Int32? = nil, postpone: Bool = false) -> [EnqueueMessage] {
-        let ghostBaseScheduledSendEnabled = (JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false
+        let ghostBaseScheduledSendEnabled = (JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false
         let ghostBaseScheduleBaseTime = Int32(Date().timeIntervalSince1970) + 12
 
-        let ghostBaseSendTextStyle = (JerkgramHotSettings.object(forKey: "jerkgram.Messages.SendTextStyle") as? String) ?? "normal"
+        let ghostBaseSendTextStyle = (JgrmHotSettings.object(forKey: "jgrm.Messages.SendTextStyle") as? String) ?? "normal"
 
         let ghostBaseIsScheduledMessages: Bool
         if case .scheduledMessages = self.presentationInterfaceState.subject {
@@ -9395,9 +9395,9 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
     
     func sendMessages(_ messages: [EnqueueMessage], media: Bool = false, postpone: Bool = false, commit: Bool = false, presentSchedulePickerInOverlay: Bool = false) {
-        guard !jerkgramIsRetainedExcludedChat(self.presentationInterfaceState.renderedPeer?.peer) else { return }
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.sendEnqueue)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        guard !jgrmIsRetainedExcludedChat(self.presentationInterfaceState.renderedPeer?.peer) else { return }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.sendEnqueue)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         if case let .customChatContents(customChatContents) = self.subject {
             customChatContents.enqueueMessages(messages: messages)
             return
@@ -9410,8 +9410,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
 
         let _ = (self.shouldDivertMessagesToScheduled(messages: messages)
         |> deliverOnMainQueue).startStandalone(next: { [weak self] shouldDivert in
-            let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.sendDispatch)
-            defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+            let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.sendDispatch)
+            defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
             guard let self else {
                 return
             }
@@ -9553,7 +9553,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 
                 var skipAddingTransitions = false
                 
-                let ghostBaseRuntimeScheduledSend = ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
+                let ghostBaseRuntimeScheduledSend = ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && scheduleTime == nil
 
                 if shouldDivert || ghostBaseRuntimeScheduledSend {
                     skipAddingTransitions = true
@@ -9776,7 +9776,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
             let ghostBaseScheduledSend = (
-                JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool
+                JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool
             ) ?? false
 
             let ghostBaseEffectiveScheduleTime: Int32?
@@ -9931,7 +9931,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         }
     }
     
-    private func jerkgramNumericMentionPeerId(_ source: String) -> Int64? {
+    private func jgrmNumericMentionPeerId(_ source: String) -> Int64? {
         var value = source.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if value.hasPrefix("@") {
@@ -9959,7 +9959,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
 
-            if let idValue = self.jerkgramNumericMentionPeerId(name) {
+            if let idValue = self.jgrmNumericMentionPeerId(name) {
                 self.openUrl("https://t.me/@id\(idValue)", concealed: false)
                 return
             }

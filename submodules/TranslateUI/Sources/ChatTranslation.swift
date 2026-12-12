@@ -233,7 +233,7 @@ public func updateChatTranslationStateInteractively(engine: TelegramEngine, peer
 }
 
 // Foundation-only recognition sample: keep offsets stable for overlapping entities.
-private func jerkgramTranslationRecognitionSample(_ text: String, maskedRanges: [Range<Int>]) -> String {
+private func jgrmTranslationRecognitionSample(_ text: String, maskedRanges: [Range<Int>]) -> String {
     let sample = String(text.prefix(256))
     let utf16 = sample as NSString
     let count = utf16.length
@@ -261,7 +261,7 @@ public func translateMessageIds(context: AccountContext, messageIds: [EngineMess
             if let message = transaction.getMessage(messageId) {
                 if let replyAttribute = message.attributes.first(where: { $0 is ReplyMessageAttribute }) as? ReplyMessageAttribute, let replyMessage = message.associatedMessages[replyAttribute.messageId] {
                     if !replyMessage.text.isEmpty {
-                        if let translation = replyMessage.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == toLang, !translation.jerkgramUnavailable, translation.isValidForMessage(replyMessage, accountPeerId: context.account.peerId.toInt64()) {
+                        if let translation = replyMessage.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == toLang, !translation.jgrmUnavailable, translation.isValidForMessage(replyMessage, accountPeerId: context.account.peerId.toInt64()) {
                         } else {
                             if !messageIdsSet.contains(replyMessage.id) {
                                 messageIdsToTranslate.append(replyMessage.id)
@@ -273,7 +273,7 @@ public func translateMessageIds(context: AccountContext, messageIds: [EngineMess
                 guard message.author?.id != context.account.peerId else {
                     continue
                 }
-                if let translation = message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == toLang, !translation.jerkgramUnavailable, translation.isValidForMessage(message, accountPeerId: context.account.peerId.toInt64()) {
+                if let translation = message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute, translation.toLang == toLang, !translation.jgrmUnavailable, translation.isValidForMessage(message, accountPeerId: context.account.peerId.toInt64()) {
                     continue
                 }
                 
@@ -308,7 +308,7 @@ public func translateMessageIds(context: AccountContext, messageIds: [EngineMess
         
         let translationConfiguration = TranslationConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
         var enableLocalIfPossible = false
-        let enhanced = jerkgramEnhancedTranslationEnabled(context: context) && !context.isPremium
+        let enhanced = jgrmEnhancedTranslationEnabled(context: context) && !context.isPremium
         switch translationConfiguration.auto {
         case .system:
             if #available(iOS 18.0, *) {
@@ -383,7 +383,7 @@ private func chatTranslationLocationState(context: AccountContext, peerId: Engin
             context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.AutoTranslateEnabled(id: peerId))
         )
         |> mapToSignal { settings, autoTranslateEnabled in
-            if !settings.translateChats && !autoTranslateEnabled && !(forcePredict && jerkgramEnhancedTranslationEnabled(context: context)) {
+            if !settings.translateChats && !autoTranslateEnabled && !(forcePredict && jgrmEnhancedTranslationEnabled(context: context)) {
                 return .single(nil)
             }
             
@@ -438,7 +438,7 @@ private func chatTranslationLocationState(context: AccountContext, peerId: Engin
                                             default: return false
                                             }
                                         }.sorted { $0.range.lowerBound > $1.range.lowerBound }
-                                        let text = jerkgramTranslationRecognitionSample(message.text, maskedRanges: entities.map(\.range))
+                                        let text = jgrmTranslationRecognitionSample(message.text, maskedRanges: entities.map(\.range))
                                         guard text.trimmingCharacters(in: .whitespacesAndNewlines).count >= 10 else { continue }
                                         let languageRecognizer = NLLanguageRecognizer()
                                         languageRecognizer.processString(text)

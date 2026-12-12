@@ -1,5 +1,5 @@
 import Foundation
-import JerkgramCore
+import JgrmCore
 import Postbox
 import SwiftSignalKit
 internal import TelegramApi
@@ -75,10 +75,10 @@ private func ghostBaseMergeTranscriptionTextV11H(
 
 private enum GhostBaseRuntimeDiagnosticsV11G {
     private static let queue = DispatchQueue(
-        label: "jerkgram.RuntimeDiagnostics.V11G",
+        label: "jgrm.RuntimeDiagnostics.V11G",
         qos: .utility
     )
-    private static let key = "jerkgram.Runtime.Diagnostics.V11G"
+    private static let key = "jgrm.Runtime.Diagnostics.V11G"
     private static let limit = 200
     private static var lines: [String] = []
     private static var didLoad = false
@@ -97,37 +97,37 @@ private enum GhostBaseRuntimeDiagnosticsV11G {
 /// delivery reports.
 extension ReplayContext {
     private var allowsSupplementaryNativeHistory: Bool {
-        guard !self.postbox.jerkgramHistoryIsMainProcess,
+        guard !self.postbox.jgrmHistoryIsMainProcess,
               let state = self.transaction.getState() as? AuthorizedAccountState,
               state.peerId == self.accountPeerId, !state.isTestingEnvironment else { return false }
         return true
     }
     private var nativeHistoryCaptureAllowed: Bool {
-        if self.jerkgramArchiveCaptureTicket != nil {
-            return JerkgramCaptureRecorder.nativeHistoryIsCurrent(self.jerkgramArchiveCaptureTicket)
+        if self.jgrmArchiveCaptureTicket != nil {
+            return JgrmCaptureRecorder.nativeHistoryIsCurrent(self.jgrmArchiveCaptureTicket)
         }
         return self.allowsSupplementaryNativeHistory
     }
 
-    private func preserveJerkgramMediaAfterCommit(_ message: Message) {
+    private func preserveJgrmMediaAfterCommit(_ message: Message) {
         let accountPeerId = self.accountPeerId.toInt64()
         let mediaBox = self.mediaBox
-        let ticket = self.jerkgramArchiveCaptureTicket
+        let ticket = self.jgrmArchiveCaptureTicket
         let supplementary = self.allowsSupplementaryNativeHistory
         self.transaction.afterCommit {
             ghostBaseScheduleDeletedMediaPreservation(accountPeerId: accountPeerId,
                 mediaBox: mediaBox, message: message, captureTicket: ticket, supplementaryAuthorized: supplementary)
         }
     }
-    private func recordJerkgramCapture(accountPeerId: Int64, chatPeerId: Int64, kind: JerkgramEventKind,
+    private func recordJgrmCapture(accountPeerId: Int64, chatPeerId: Int64, kind: JgrmEventKind,
                                         senderPeerId: Int64?, messageNamespace: Int32?, messageId: Int32?,
-                                        observedAtMs: Int64, payload: JerkgramEventPayload) {
-        guard let ticket = self.jerkgramArchiveCaptureTicket, accountPeerId == self.accountPeerId.toInt64() else { return }
+                                        observedAtMs: Int64, payload: JgrmEventPayload) {
+        guard let ticket = self.jgrmArchiveCaptureTicket, accountPeerId == self.accountPeerId.toInt64() else { return }
         // Copy value fields only: no transaction/ReplayContext retained. The
         // canonical archive receives a committed observation, not a pre-commit
         // replay, and the ticket still fences explicit clear/logout races.
         self.transaction.afterCommit {
-            JerkgramCaptureRecorder.record(ticket: ticket, chatPeerId: chatPeerId, kind: kind,
+            JgrmCaptureRecorder.record(ticket: ticket, chatPeerId: chatPeerId, kind: kind,
                 senderPeerId: senderPeerId, messageNamespace: messageNamespace, messageId: messageId,
                 observedAtMs: observedAtMs, payload: payload)
         }
@@ -254,7 +254,7 @@ extension ReplayContext {
 
         let _ = transaction.addMessages(messages, location: location)
         if atTheTop {
-            jerkgramIncludeBotMessagePeers(transaction: transaction, accountPeerId: accountPeerId, messages: messages)
+            jgrmIncludeBotMessagePeers(transaction: transaction, accountPeerId: accountPeerId, messages: messages)
         }
         if atTheTop {
             for message in messages {
@@ -456,14 +456,14 @@ extension ReplayContext {
         let attributed = transaction.messageIdsForGlobalIds(ids).count
         _internal_removeLocalSavedTagsGlobalIds(transaction: transaction, ids: ids)
         let ghostBaseMessageIds = transaction.messageIdsForGlobalIds(ids)
-        let historyGeneration = JerkgramCaptureRecorder.nativeHistoryGeneration(self.jerkgramArchiveCaptureTicket)
-            ?? jerkgramNativeHistoryGeneration(transaction: transaction)
+        let historyGeneration = JgrmCaptureRecorder.nativeHistoryGeneration(self.jgrmArchiveCaptureTicket)
+            ?? jgrmNativeHistoryGeneration(transaction: transaction)
         let ghostBaseSaveDeleted = self.nativeHistoryCaptureAllowed && ghostBaseMessageIds.allSatisfy { id in
-            JerkgramRetentionRuntime.shouldCapture(
+            JgrmRetentionRuntime.shouldCapture(
                 accountPeerId: accountPeerId.toInt64(),
                 chatPeerId: id.peerId.toInt64(),
                 isSecretChat: id.peerId.namespace == Namespaces.Peer.SecretChat,
-                legacyToggleKey: "jerkgram.Messages.SaveDeleted"
+                legacyToggleKey: "jgrm.Messages.SaveDeleted"
             )
         }
 
@@ -473,8 +473,8 @@ extension ReplayContext {
                     if (currentMessage.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute)?.isDeleted == true {
                         return .skip
                     }
-                    self.preserveJerkgramMediaAfterCommit(currentMessage)
-                    self.recordJerkgramCapture(
+                    self.preserveJgrmMediaAfterCommit(currentMessage)
+                    self.recordJgrmCapture(
                         accountPeerId: accountPeerId.toInt64(),
                         chatPeerId: currentMessage.id.peerId.toInt64(),
                         kind: .deletedMessage,
@@ -482,10 +482,10 @@ extension ReplayContext {
                         messageNamespace: currentMessage.id.namespace,
                         messageId: currentMessage.id.id,
                         observedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0),
-                        payload: JerkgramEventPayload(text: currentMessage.text)
+                        payload: JgrmEventPayload(text: currentMessage.text)
                     )
                     if !currentMessage.media.isEmpty {
-                        self.recordJerkgramCapture(
+                        self.recordJgrmCapture(
                             accountPeerId: accountPeerId.toInt64(),
                             chatPeerId: currentMessage.id.peerId.toInt64(),
                             kind: .recoveredMedia,
@@ -493,7 +493,7 @@ extension ReplayContext {
                             messageNamespace: currentMessage.id.namespace,
                             messageId: currentMessage.id.id,
                             observedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0),
-                            payload: JerkgramEventPayload(
+                            payload: JgrmEventPayload(
                                 mediaKind: "message-media",
                                 metadata: ["itemCount": String(currentMessage.media.count)]
                             )
@@ -529,7 +529,7 @@ extension ReplayContext {
                         )
                     )
 
-                    jerkgramIndexNativeHistoryCandidate(transaction: transaction, id: currentMessage.id)
+                    jgrmIndexNativeHistoryCandidate(transaction: transaction, id: currentMessage.id)
                     return .update(StoreMessage(
                         id: currentMessage.id,
                         customStableId: nil,
@@ -583,14 +583,14 @@ extension ReplayContext {
     
     func applyDeleteMessages(_ ids: [MessageId]) {
         _internal_removeLocalSavedTagsMessages(transaction: transaction, ids: ids)
-        let historyGeneration = JerkgramCaptureRecorder.nativeHistoryGeneration(self.jerkgramArchiveCaptureTicket)
-            ?? jerkgramNativeHistoryGeneration(transaction: transaction)
+        let historyGeneration = JgrmCaptureRecorder.nativeHistoryGeneration(self.jgrmArchiveCaptureTicket)
+            ?? jgrmNativeHistoryGeneration(transaction: transaction)
         let ghostBaseSaveDeleted = self.nativeHistoryCaptureAllowed && ids.allSatisfy { id in
-            JerkgramRetentionRuntime.shouldCapture(
+            JgrmRetentionRuntime.shouldCapture(
                 accountPeerId: accountPeerId.toInt64(),
                 chatPeerId: id.peerId.toInt64(),
                 isSecretChat: id.peerId.namespace == Namespaces.Peer.SecretChat,
-                legacyToggleKey: "jerkgram.Messages.SaveDeleted"
+                legacyToggleKey: "jgrm.Messages.SaveDeleted"
             )
         }
 
@@ -600,8 +600,8 @@ extension ReplayContext {
                       (currentMessage.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute)?.isDeleted != true else {
                     continue
                 }
-                self.preserveJerkgramMediaAfterCommit(currentMessage)
-                self.recordJerkgramCapture(
+                self.preserveJgrmMediaAfterCommit(currentMessage)
+                self.recordJgrmCapture(
                         accountPeerId: accountPeerId.toInt64(),
                         chatPeerId: currentMessage.id.peerId.toInt64(),
                         kind: .deletedMessage,
@@ -609,10 +609,10 @@ extension ReplayContext {
                         messageNamespace: currentMessage.id.namespace,
                         messageId: currentMessage.id.id,
                         observedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0),
-                        payload: JerkgramEventPayload(text: currentMessage.text)
+                        payload: JgrmEventPayload(text: currentMessage.text)
                 )
                     if !currentMessage.media.isEmpty {
-                        self.recordJerkgramCapture(
+                        self.recordJgrmCapture(
                             accountPeerId: accountPeerId.toInt64(),
                             chatPeerId: currentMessage.id.peerId.toInt64(),
                             kind: .recoveredMedia,
@@ -620,7 +620,7 @@ extension ReplayContext {
                             messageNamespace: currentMessage.id.namespace,
                             messageId: currentMessage.id.id,
                             observedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0),
-                            payload: JerkgramEventPayload(
+                            payload: JgrmEventPayload(
                                 mediaKind: "message-media",
                                 metadata: ["itemCount": String(currentMessage.media.count)]
                             )
@@ -656,7 +656,7 @@ extension ReplayContext {
                     )
                 )
 
-                jerkgramIndexNativeHistoryCandidate(transaction: transaction, id: id)
+                jgrmIndexNativeHistoryCandidate(transaction: transaction, id: id)
                 transaction.updateMessage(id, update: { currentMessage in
                     return .update(StoreMessage(
                         id: currentMessage.id,
@@ -734,14 +734,14 @@ extension ReplayContext {
 
             let mergedMessage = mergedServerMessageUpdate(previous: previousMessage, updated: message)
             var updatedAttributes = mergedMessage.attributes
-            let historyGeneration = JerkgramCaptureRecorder.nativeHistoryGeneration(self.jerkgramArchiveCaptureTicket)
-                ?? jerkgramNativeHistoryGeneration(transaction: transaction)
+            let historyGeneration = JgrmCaptureRecorder.nativeHistoryGeneration(self.jgrmArchiveCaptureTicket)
+                ?? jgrmNativeHistoryGeneration(transaction: transaction)
             let ghostBaseSaveEditHistory = self.nativeHistoryCaptureAllowed
-                && JerkgramRetentionRuntime.shouldCapture(
+                && JgrmRetentionRuntime.shouldCapture(
                 accountPeerId: accountPeerId.toInt64(),
                 chatPeerId: id.peerId.toInt64(),
                 isSecretChat: id.peerId.namespace == Namespaces.Peer.SecretChat,
-                legacyToggleKey: "jerkgram.Messages.SaveEditHistory"
+                legacyToggleKey: "jgrm.Messages.SaveEditHistory"
             )
 
             if let previousAttribute = previousMessage.attributes.first(
@@ -762,7 +762,7 @@ extension ReplayContext {
             if ghostBaseSaveEditHistory,
                (previousMessage.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute)?.isDeleted != true,
                previousMessage.text != message.text || previousEntities != updatedEntities {
-                self.recordJerkgramCapture(
+                self.recordJgrmCapture(
                     accountPeerId: accountPeerId.toInt64(),
                     chatPeerId: id.peerId.toInt64(),
                     kind: .editedMessage,
@@ -770,7 +770,7 @@ extension ReplayContext {
                     messageNamespace: id.namespace,
                     messageId: id.id,
                     observedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0),
-                    payload: JerkgramEventPayload(
+                    payload: JgrmEventPayload(
                         text: message.text,
                         previousText: previousMessage.text
                     )
@@ -811,7 +811,7 @@ extension ReplayContext {
                         where: { $0 is GhostBaseMessageAttribute }
                     )
                     updatedAttributes.append(updatedAttribute)
-                    jerkgramIndexNativeHistoryCandidate(transaction: transaction, id: id)
+                    jgrmIndexNativeHistoryCandidate(transaction: transaction, id: id)
                     GhostBaseRuntimeDiagnosticsV11G.record(
                         "edit-history peer=\(id.peerId.toInt64())"
                     )
@@ -1088,10 +1088,10 @@ extension ReplayContext {
 
 // Dedicated derivative collection; no collision with Next archive collections
 // 41–45 or upstream collection IDs. Only message identities, no copied text.
-private let jerkgramNativeHistoryIndexCollection = applicationSpecificItemCacheCollectionId(57)
-private struct JerkgramNativeHistoryIndexMarker: Codable { let version: Int }
+private let jgrmNativeHistoryIndexCollection = applicationSpecificItemCacheCollectionId(57)
+private struct JgrmNativeHistoryIndexMarker: Codable { let version: Int }
 
-private func jerkgramNativeHistoryIndexKey(_ id: MessageId) -> ValueBoxKey {
+private func jgrmNativeHistoryIndexKey(_ id: MessageId) -> ValueBoxKey {
     let key = ValueBoxKey(length: 16)
     key.setInt64(0, value: id.peerId.toInt64())
     key.setInt32(8, value: id.namespace)
@@ -1099,47 +1099,47 @@ private func jerkgramNativeHistoryIndexKey(_ id: MessageId) -> ValueBoxKey {
     return key
 }
 
-func jerkgramIndexNativeHistoryCandidate(transaction: Transaction, id: MessageId) {
-    if let entry = CodableEntry(JerkgramNativeHistoryIndexMarker(version: 1)) {
-        transaction.putItemCacheEntry(id: ItemCacheEntryId(collectionId: jerkgramNativeHistoryIndexCollection,
-            key: jerkgramNativeHistoryIndexKey(id)), entry: entry)
+func jgrmIndexNativeHistoryCandidate(transaction: Transaction, id: MessageId) {
+    if let entry = CodableEntry(JgrmNativeHistoryIndexMarker(version: 1)) {
+        transaction.putItemCacheEntry(id: ItemCacheEntryId(collectionId: jgrmNativeHistoryIndexCollection,
+            key: jgrmNativeHistoryIndexKey(id)), entry: entry)
     }
 }
 
-private func jerkgramRemoveNativeHistoryIndex(transaction: Transaction, id: MessageId) {
-    transaction.removeItemCacheEntry(id: ItemCacheEntryId(collectionId: jerkgramNativeHistoryIndexCollection,
-        key: jerkgramNativeHistoryIndexKey(id)))
+private func jgrmRemoveNativeHistoryIndex(transaction: Transaction, id: MessageId) {
+    transaction.removeItemCacheEntry(id: ItemCacheEntryId(collectionId: jgrmNativeHistoryIndexCollection,
+        key: jgrmNativeHistoryIndexKey(id)))
 }
 
 /// Non-content durable intent inside the exact account Postbox. A restarted
 /// sweep can finish old rows without discarding any newer-generation capture.
-private struct JerkgramNativeHistoryClearState: Codable {
+private struct JgrmNativeHistoryClearState: Codable {
     let generation: String
     let pending: Bool
 }
 
-private let jerkgramNativeHistoryClearKey = applicationSpecificPreferencesKey(0x4a4b)
+private let jgrmNativeHistoryClearKey = applicationSpecificPreferencesKey(0x4a4b)
 
-private func jerkgramNativeHistoryClearState(transaction: Transaction) -> JerkgramNativeHistoryClearState? {
-    return transaction.getPreferencesEntry(key: jerkgramNativeHistoryClearKey)?.get(JerkgramNativeHistoryClearState.self)
+private func jgrmNativeHistoryClearState(transaction: Transaction) -> JgrmNativeHistoryClearState? {
+    return transaction.getPreferencesEntry(key: jgrmNativeHistoryClearKey)?.get(JgrmNativeHistoryClearState.self)
 }
 
-func jerkgramNativeHistoryGeneration(transaction: Transaction) -> String? {
-    return jerkgramNativeHistoryClearState(transaction: transaction)?.generation
+func jgrmNativeHistoryGeneration(transaction: Transaction) -> String? {
+    return jgrmNativeHistoryClearState(transaction: transaction)?.generation
 }
 
 /// Remove only the custom history attribute from a still-live Telegram row;
 /// retain current text, media, identities, flags, and every unrelated attribute.
 /// A row explicitly marked retained/deleted is a local ghost copy and may be
 /// removed by the user's local clear, without a server RPC.
-private func jerkgramClearNativeMessageHistoryRow(transaction: Transaction, id: MessageId, generation: String) {
+private func jgrmClearNativeMessageHistoryRow(transaction: Transaction, id: MessageId, generation: String) {
     guard let message = transaction.getMessage(id),
           let attribute = message.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute else {
-        jerkgramRemoveNativeHistoryIndex(transaction: transaction, id: id)
+        jgrmRemoveNativeHistoryIndex(transaction: transaction, id: id)
         return
     }
     guard attribute.historyGeneration != generation else { return }
-    jerkgramRemoveNativeHistoryIndex(transaction: transaction, id: id)
+    jgrmRemoveNativeHistoryIndex(transaction: transaction, id: id)
     if attribute.isDeleted {
         transaction.deleteMessages([id], forEachMedia: nil)
     } else {
@@ -1155,25 +1155,25 @@ private func jerkgramClearNativeMessageHistoryRow(transaction: Transaction, id: 
     }
 }
 
-func jerkgramClearNativeMessageHistoryPage(transaction: Transaction, after: MessageIndex?, generation: String) -> MessageIndex? {
+func jgrmClearNativeMessageHistoryPage(transaction: Transaction, after: MessageIndex?, generation: String) -> MessageIndex? {
     let page = transaction.scanMessageAttributesPage(after: after, limit: 128, matches: { _, attributes in
         attributes.contains { ($0 as? GhostBaseMessageAttribute).map { $0.historyGeneration != generation } ?? false }
     })
     for id in page.ids {
-        jerkgramClearNativeMessageHistoryRow(transaction: transaction, id: id, generation: generation)
+        jgrmClearNativeMessageHistoryRow(transaction: transaction, id: id, generation: generation)
     }
     return page.next
 }
 
-private func jerkgramClearNativeHistoryIndexPage(transaction: Transaction, after: ValueBoxKey?, generation: String) -> ValueBoxKey? {
-    let keys = transaction.itemCacheKeys(collectionId: jerkgramNativeHistoryIndexCollection, after: after, limit: 64)
+private func jgrmClearNativeHistoryIndexPage(transaction: Transaction, after: ValueBoxKey?, generation: String) -> ValueBoxKey? {
+    let keys = transaction.itemCacheKeys(collectionId: jgrmNativeHistoryIndexCollection, after: after, limit: 64)
     for key in keys {
         if key.length != 16 {
-            transaction.removeItemCacheEntry(id: ItemCacheEntryId(collectionId: jerkgramNativeHistoryIndexCollection, key: key))
+            transaction.removeItemCacheEntry(id: ItemCacheEntryId(collectionId: jgrmNativeHistoryIndexCollection, key: key))
             continue
         }
         let id = MessageId(peerId: PeerId(key.getInt64(0)), namespace: key.getInt32(8), id: key.getInt32(12))
-        jerkgramClearNativeMessageHistoryRow(transaction: transaction, id: id, generation: generation)
+        jgrmClearNativeMessageHistoryRow(transaction: transaction, id: id, generation: generation)
     }
     return keys.count == 64 ? keys.last : nil
 }
@@ -1181,25 +1181,25 @@ private func jerkgramClearNativeHistoryIndexPage(transaction: Transaction, after
 /// Called only from the explicit Data & Backup action after its canonical
 /// clear commits and publishes a new generation. Each page is a native
 /// transaction; fresh-generation captures continue while the sweep yields.
-public func jerkgramClearNativeMessageHistory(account: Account, generation: String) -> Signal<Bool, NoError> {
-    return jerkgramSweepNativeMessageHistory(account: account, generation: generation, explicitStart: true)
+public func jgrmClearNativeMessageHistory(account: Account, generation: String) -> Signal<Bool, NoError> {
+    return jgrmSweepNativeMessageHistory(account: account, generation: generation, explicitStart: true)
 }
 
-private func jerkgramSweepNativeMessageHistory(account: Account, generation: String, explicitStart: Bool) -> Signal<Bool, NoError> {
+private func jgrmSweepNativeMessageHistory(account: Account, generation: String, explicitStart: Bool) -> Signal<Bool, NoError> {
     let queue = Queue.concurrentDefaultQueue()
     let peer = account.peerId
     let testing = account.testingEnvironment
     func sweepIndex(after: ValueBoxKey?) -> Signal<Bool, NoError> {
         return account.postbox.transaction { transaction -> (valid: Bool, next: ValueBoxKey?) in
-            guard account.jerkgramArchiveAccessAllowed(),
+            guard account.jgrmArchiveAccessAllowed(),
                   let state = transaction.getState() as? AuthorizedAccountState,
                   state.peerId == peer, state.isTestingEnvironment == testing,
-                  let saved = jerkgramNativeHistoryClearState(transaction: transaction),
+                  let saved = jgrmNativeHistoryClearState(transaction: transaction),
                   saved.pending && saved.generation == generation else { return (false, nil) }
-            let next = jerkgramClearNativeHistoryIndexPage(transaction: transaction, after: after, generation: generation)
+            let next = jgrmClearNativeHistoryIndexPage(transaction: transaction, after: after, generation: generation)
             if next == nil {
-                transaction.updatePreferencesEntry(key: jerkgramNativeHistoryClearKey, { _ in
-                    PreferencesEntry(JerkgramNativeHistoryClearState(generation: generation, pending: false))
+                transaction.updatePreferencesEntry(key: jgrmNativeHistoryClearKey, { _ in
+                    PreferencesEntry(JgrmNativeHistoryClearState(generation: generation, pending: false))
                 })
             }
             return (true, next)
@@ -1207,24 +1207,24 @@ private func jerkgramSweepNativeMessageHistory(account: Account, generation: Str
         |> mapToSignal { result -> Signal<Bool, NoError> in
             guard result.valid else { return .single(false) }
             if let next = result.next { return sweepIndex(after: next) |> delay(0.025, queue: queue) }
-            return .single(account.jerkgramArchiveAccessAllowed())
+            return .single(account.jgrmArchiveAccessAllowed())
         }
     }
     func sweep(after: MessageIndex?, first: Bool) -> Signal<Bool, NoError> {
         return account.postbox.transaction { transaction -> (valid: Bool, next: MessageIndex?) in
-            guard account.jerkgramArchiveAccessAllowed(),
+            guard account.jgrmArchiveAccessAllowed(),
                   let state = transaction.getState() as? AuthorizedAccountState,
                   state.peerId == peer, state.isTestingEnvironment == testing else { return (false, nil) }
             if first && explicitStart {
                 // Install marker and first page in the same native transaction.
-                transaction.updatePreferencesEntry(key: jerkgramNativeHistoryClearKey, { _ in
-                    PreferencesEntry(JerkgramNativeHistoryClearState(generation: generation, pending: true))
+                transaction.updatePreferencesEntry(key: jgrmNativeHistoryClearKey, { _ in
+                    PreferencesEntry(JgrmNativeHistoryClearState(generation: generation, pending: true))
                 })
             } else {
-                guard let saved = jerkgramNativeHistoryClearState(transaction: transaction),
+                guard let saved = jgrmNativeHistoryClearState(transaction: transaction),
                       saved.pending && saved.generation == generation else { return (false, nil) }
             }
-            let next = jerkgramClearNativeMessageHistoryPage(transaction: transaction, after: after, generation: generation)
+            let next = jgrmClearNativeMessageHistoryPage(transaction: transaction, after: after, generation: generation)
             return (true, next)
         }
         |> mapToSignal { result -> Signal<Bool, NoError> in
@@ -1238,43 +1238,43 @@ private func jerkgramSweepNativeMessageHistory(account: Account, generation: Str
 
 /// Resume only explicitly persisted user clear intents. Never manufacture a
 /// cleanup generation on ambiguous owner/defaults or read-only extensions.
-func jerkgramResumeNativeMessageHistoryClear(account: Account) -> Signal<Never, NoError> {
+func jgrmResumeNativeMessageHistoryClear(account: Account) -> Signal<Never, NoError> {
     let peer = account.peerId.toInt64()
     return account.postbox.transaction { transaction -> String? in
-        guard account.jerkgramArchiveAccessAllowed(),
-              let saved = jerkgramNativeHistoryClearState(transaction: transaction),
+        guard account.jgrmArchiveAccessAllowed(),
+              let saved = jgrmNativeHistoryClearState(transaction: transaction),
               saved.pending else { return nil }
         return saved.generation
     }
     |> mapToSignal { generation -> Signal<Never, NoError> in
         guard let generation else { return .complete() }
-        guard let lease = JerkgramLocalStorageOperations.begin(accountPeerId: peer) else {
+        guard let lease = JgrmLocalStorageOperations.begin(accountPeerId: peer) else {
             return (Signal<Never, NoError>.complete() |> delay(1.0, queue: Queue.concurrentDefaultQueue()))
-                |> then(jerkgramResumeNativeMessageHistoryClear(account: account))
+                |> then(jgrmResumeNativeMessageHistoryClear(account: account))
         }
-        return jerkgramSweepNativeMessageHistory(account: account, generation: generation, explicitStart: false)
+        return jgrmSweepNativeMessageHistory(account: account, generation: generation, explicitStart: false)
         |> ignoreValues
-        |> afterCompleted { JerkgramLocalStorageOperations.end(accountPeerId: peer, lease: lease) }
-        |> afterDisposed { JerkgramLocalStorageOperations.end(accountPeerId: peer, lease: lease) }
+        |> afterCompleted { JgrmLocalStorageOperations.end(accountPeerId: peer, lease: lease) }
+        |> afterDisposed { JgrmLocalStorageOperations.end(accountPeerId: peer, lease: lease) }
     }
 }
 
 
-public struct JerkgramNativeHistoryPortablePage {
-    public let rows: [JerkgramNativeHistoryPortableRow]
+public struct JgrmNativeHistoryPortablePage {
+    public let rows: [JgrmNativeHistoryPortableRow]
     public let next: MessageIndex?
 }
 
 /// Read only explicitly retained cloud-message attributes from the exact
 /// accepted account. No raw native messages/peer/session payloads are exported.
-public func jerkgramPortableNativeHistoryPage(account: Account, after: MessageIndex?, admission: JerkgramArchiveFolderAdmission) -> Signal<JerkgramNativeHistoryPortablePage?, NoError> {
-    return account.postbox.transaction { transaction -> JerkgramNativeHistoryPortablePage? in
-        return admission.execute { () -> JerkgramNativeHistoryPortablePage? in
-            guard account.jerkgramArchiveAccessAllowed(), let state = transaction.getState() as? AuthorizedAccountState,
+public func jgrmPortableNativeHistoryPage(account: Account, after: MessageIndex?, admission: JgrmArchiveFolderAdmission) -> Signal<JgrmNativeHistoryPortablePage?, NoError> {
+    return account.postbox.transaction { transaction -> JgrmNativeHistoryPortablePage? in
+        return admission.execute { () -> JgrmNativeHistoryPortablePage? in
+            guard account.jgrmArchiveAccessAllowed(), let state = transaction.getState() as? AuthorizedAccountState,
                   state.peerId == account.peerId, state.isTestingEnvironment == account.testingEnvironment,
                   !account.testingEnvironment else { return nil }
-            if let entry = transaction.getPreferencesEntry(key: jerkgramNativeHistoryClearKey) {
-                guard let clear = entry.get(JerkgramNativeHistoryClearState.self), !clear.pending else { return nil }
+            if let entry = transaction.getPreferencesEntry(key: jgrmNativeHistoryClearKey) {
+                guard let clear = entry.get(JgrmNativeHistoryClearState.self), !clear.pending else { return nil }
             }
             let page = transaction.scanMessageAttributesPage(after: after, limit: 64, matches: { id, attributes in
                 id.namespace == Namespaces.Message.Cloud && id.peerId.namespace != Namespaces.Peer.SecretChat &&
@@ -1286,7 +1286,7 @@ public func jerkgramPortableNativeHistoryPage(account: Account, after: MessageIn
                 guard !entities.isEmpty, let bytes = try? encoder.encode(entities) else { return nil }
                 return String(data: bytes, encoding: .utf8)
             }
-            var rows: [JerkgramNativeHistoryPortableRow] = []
+            var rows: [JgrmNativeHistoryPortableRow] = []
             for id in page.ids {
                 guard let message = transaction.getMessage(id),
                       let attribute = message.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute else { continue }
@@ -1296,27 +1296,27 @@ public func jerkgramPortableNativeHistoryPage(account: Account, after: MessageIn
                 let observationsAligned = attribute.editObservedAtMs.count == attribute.editHistoryTexts.count
                 let datesAligned = attribute.editHistoryDates.count == attribute.editHistoryTexts.count
                 let versions = attribute.editHistoryTexts.enumerated().map { index, text in
-                    JerkgramNativeHistoryPortableVersion(text: text,
+                    JgrmNativeHistoryPortableVersion(text: text,
                         observedAtMs: observationsAligned ? attribute.editObservedAtMs[index] : nil,
                         legacyDate: datesAligned ? attribute.editHistoryDates[index] : nil,
                         entities: entityJSON(attribute.entitiesForEditVersion(index)))
                 }
                 let original = attribute.originalText.map {
-                    JerkgramNativeHistoryPortableVersion(text: $0, observedAtMs: attribute.originalObservedAtMs,
+                    JgrmNativeHistoryPortableVersion(text: $0, observedAtMs: attribute.originalObservedAtMs,
                         legacyDate: nil, entities: entityJSON(attribute.originalEntities))
                 }
-                rows.append(JerkgramNativeHistoryPortableRow(accountPeerId: account.peerId.toInt64(),
+                rows.append(JgrmNativeHistoryPortableRow(accountPeerId: account.peerId.toInt64(),
                     chatPeerId: id.peerId.toInt64(), namespace: id.namespace, messageId: id.id,
                     senderPeerId: message.author?.id.toInt64(), currentText: message.text, deleted: attribute.isDeleted,
                     deletedObservedAtMs: attribute.deletedObservedAtMs, legacyDeletedAt: attribute.deletedAt,
                     original: original, versions: versions, currentEntities: entityJSON(message.textEntitiesAttribute?.entities ?? [])))
             }
-            return JerkgramNativeHistoryPortablePage(rows: rows, next: page.next)
+            return JgrmNativeHistoryPortablePage(rows: rows, next: page.next)
         } ?? nil
     }
 }
 
-enum JerkgramNativeHistoryExpiry {
+enum JgrmNativeHistoryExpiry {
     case unchanged
     case removeRetainedRow
     case replaceAttribute(GhostBaseMessageAttribute?)
@@ -1324,9 +1324,9 @@ enum JerkgramNativeHistoryExpiry {
 
 /// Called with a verified finite policy; undated and mixed legacy edit
 /// arrays are preserved. The live message body is never an expiry target.
-func jerkgramNativeHistoryExpiry(_ attribute: GhostBaseMessageAttribute,
-                                duration: JerkgramHistoryDuration, nowMs: Int64, currentText: String? = nil,
-                                currentEntities: [MessageTextEntity]? = nil) -> JerkgramNativeHistoryExpiry {
+func jgrmNativeHistoryExpiry(_ attribute: GhostBaseMessageAttribute,
+                                duration: JgrmHistoryDuration, nowMs: Int64, currentText: String? = nil,
+                                currentEntities: [MessageTextEntity]? = nil) -> JgrmNativeHistoryExpiry {
     guard duration != .disabled, let milliseconds = duration.durationMs, nowMs > milliseconds else { return .unchanged }
     let cutoff = nowMs - milliseconds
     let count = attribute.editHistoryTexts.count
@@ -1371,26 +1371,26 @@ func jerkgramNativeHistoryExpiry(_ attribute: GhostBaseMessageAttribute,
     ))
 }
 
-private func jerkgramExpireNativeHistoryPage(transaction: Transaction, after: ValueBoxKey?,
-                                    configuration: JerkgramRetentionConfiguration, nowMs: Int64) -> ValueBoxKey? {
-    let keys = transaction.itemCacheKeys(collectionId: jerkgramNativeHistoryIndexCollection, after: after, limit: 64)
+private func jgrmExpireNativeHistoryPage(transaction: Transaction, after: ValueBoxKey?,
+                                    configuration: JgrmRetentionConfiguration, nowMs: Int64) -> ValueBoxKey? {
+    let keys = transaction.itemCacheKeys(collectionId: jgrmNativeHistoryIndexCollection, after: after, limit: 64)
     for key in keys {
         guard key.length == 16 else { continue }
         let id = MessageId(peerId: PeerId(key.getInt64(0)), namespace: key.getInt32(8), id: key.getInt32(12))
         guard let message = transaction.getMessage(id),
               let attribute = message.attributes.first(where: { $0 is GhostBaseMessageAttribute }) as? GhostBaseMessageAttribute else {
-            jerkgramRemoveNativeHistoryIndex(transaction: transaction, id: id)
+            jgrmRemoveNativeHistoryIndex(transaction: transaction, id: id)
             continue
         }
         let duration = configuration.effectivePolicy(chatPeerId: id.peerId.toInt64()).1.historyDuration
-        switch jerkgramNativeHistoryExpiry(attribute, duration: duration, nowMs: nowMs, currentText: message.text,
+        switch jgrmNativeHistoryExpiry(attribute, duration: duration, nowMs: nowMs, currentText: message.text,
             currentEntities: message.textEntitiesAttribute?.entities ?? []) {
         case .unchanged: break
         case .removeRetainedRow:
-            jerkgramRemoveNativeHistoryIndex(transaction: transaction, id: id)
+            jgrmRemoveNativeHistoryIndex(transaction: transaction, id: id)
             transaction.deleteMessages([id], forEachMedia: nil)
         case let .replaceAttribute(replacement):
-            if replacement == nil { jerkgramRemoveNativeHistoryIndex(transaction: transaction, id: id) }
+            if replacement == nil { jgrmRemoveNativeHistoryIndex(transaction: transaction, id: id) }
             transaction.updateMessage(id, update: { current in
                 var kept = current.attributes.filter { !($0 is GhostBaseMessageAttribute) }
                 if let replacement { kept.append(replacement) }
@@ -1406,22 +1406,22 @@ private func jerkgramExpireNativeHistoryPage(transaction: Transaction, after: Va
     return keys.count == 64 ? keys.last : nil
 }
 
-private func jerkgramNativeHistoryRetentionPass(account: Account) -> Signal<Never, NoError> {
+private func jgrmNativeHistoryRetentionPass(account: Account) -> Signal<Never, NoError> {
     let peer = account.peerId
     let accountId = peer.toInt64()
-    guard account.jerkgramArchiveAccessAllowed(),
-          let policy = JerkgramRetentionRuntime.maintenancePolicy(accountPeerId: accountId),
-          let lease = JerkgramLocalStorageOperations.begin(accountPeerId: accountId) else { return .complete() }
+    guard account.jgrmArchiveAccessAllowed(),
+          let policy = JgrmRetentionRuntime.maintenancePolicy(accountPeerId: accountId),
+          let lease = JgrmLocalStorageOperations.begin(accountPeerId: accountId) else { return .complete() }
     let queue = Queue.concurrentDefaultQueue()
     let now = Int64(Date().timeIntervalSince1970 * 1000)
     func sweep(after: ValueBoxKey?) -> Signal<Never, NoError> {
         return account.postbox.transaction { transaction -> ValueBoxKey? in
-            guard account.jerkgramArchiveAccessAllowed(),
-                  JerkgramRetentionRuntime.isCurrentHistoryMaintenancePolicy(policy),
+            guard account.jgrmArchiveAccessAllowed(),
+                  JgrmRetentionRuntime.isCurrentHistoryMaintenancePolicy(policy),
                   let state = transaction.getState() as? AuthorizedAccountState,
                   state.peerId == peer, state.isTestingEnvironment == account.testingEnvironment,
-                  jerkgramNativeHistoryClearState(transaction: transaction)?.pending != true else { return nil }
-            return jerkgramExpireNativeHistoryPage(transaction: transaction, after: after,
+                  jgrmNativeHistoryClearState(transaction: transaction)?.pending != true else { return nil }
+            return jgrmExpireNativeHistoryPage(transaction: transaction, after: after,
                 configuration: policy.configuration, nowMs: now)
         }
         |> mapToSignal { next -> Signal<Never, NoError> in
@@ -1430,21 +1430,21 @@ private func jerkgramNativeHistoryRetentionPass(account: Account) -> Signal<Neve
         }
     }
     return sweep(after: nil)
-    |> afterCompleted { JerkgramLocalStorageOperations.end(accountPeerId: accountId, lease: lease) }
-    |> afterDisposed { JerkgramLocalStorageOperations.end(accountPeerId: accountId, lease: lease) }
+    |> afterCompleted { JgrmLocalStorageOperations.end(accountPeerId: accountId, lease: lease) }
+    |> afterDisposed { JgrmLocalStorageOperations.end(accountPeerId: accountId, lease: lease) }
 }
 
-func managedJerkgramNativeHistoryRetention(account: Account) -> Signal<Never, NoError> {
+func managedJgrmNativeHistoryRetention(account: Account) -> Signal<Never, NoError> {
     let poll = Signal<Never, NoError> { [weak account] subscriber in
         guard let account else { subscriber.putCompletion(); return EmptyDisposable }
-        return jerkgramNativeHistoryRetentionPass(account: account).start(completed: subscriber.putCompletion)
+        return jgrmNativeHistoryRetentionPass(account: account).start(completed: subscriber.putCompletion)
     }
     return ((Signal<Never, NoError>.complete() |> suspendAwareDelay(2.0, queue: Queue.concurrentDefaultQueue()))
             |> then(poll |> then(.complete() |> suspendAwareDelay(6 * 60 * 60, granularity: 15 * 60, queue: Queue.concurrentDefaultQueue())))) |> restart
 }
 
-public func jerkgramRequestNativeHistoryRetention(account: Account) {
+public func jgrmRequestNativeHistoryRetention(account: Account) {
     Queue.concurrentDefaultQueue().after(1.0) { [weak account] in
-        if let account { let _ = jerkgramNativeHistoryRetentionPass(account: account).startStandalone() }
+        if let account { let _ = jgrmNativeHistoryRetentionPass(account: account).startStandalone() }
     }
 }

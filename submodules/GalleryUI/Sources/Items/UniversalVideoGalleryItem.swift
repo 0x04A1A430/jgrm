@@ -3702,7 +3702,7 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
                 }
             } else {
                 if let (message, maybeFile, _) = strongSelf.contentInfo(), let file = maybeFile, !message.containsSecretMedia && message.paidContent == nil,
-                   (!message.isCopyProtected() && !item.peerIsCopyProtected) || JerkgramProtectedContentPolicy.allows(.galleryCopy, for: message) {
+                   (!message.isCopyProtected() && !item.peerIsCopyProtected) || JgrmProtectedContentPolicy.allows(.galleryCopy, for: message) {
                     items.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Gallery_MenuSaveToGallery, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Download"), color: theme.actionSheet.primaryTextColor) }, action: { c, _ in
                         guard let self else {
                             c?.dismiss(result: .default, completion: nil)
@@ -3877,7 +3877,7 @@ final class UniversalVideoGalleryItemNode: ZoomableContentGalleryItemNode {
                 }
                 
                 if let (message, _, _) = strongSelf.contentInfo(), let image = message.effectiveMedia.first(where: { $0 is TelegramMediaImage }) as? TelegramMediaImage, !message.containsSecretMedia && message.paidContent == nil,
-                   (!message.isCopyProtected() && !item.peerIsCopyProtected) || JerkgramProtectedContentPolicy.allows(.galleryCopy, for: message) {
+                   (!message.isCopyProtected() && !item.peerIsCopyProtected) || JgrmProtectedContentPolicy.allows(.galleryCopy, for: message) {
                     let context = strongSelf.context
                     var videoReference: AnyMediaReference?
                     if let video = image.video {

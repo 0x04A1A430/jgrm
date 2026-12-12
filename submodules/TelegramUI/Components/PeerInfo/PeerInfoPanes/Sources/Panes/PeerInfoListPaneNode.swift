@@ -26,12 +26,12 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
     private let chatLocation: ChatLocation
     private let chatLocationContextHolder: Atomic<ChatLocationContextHolder?>
     private let chatControllerInteraction: ChatControllerInteraction
-    private let jerkgramLinksReadabilityEnabled: Bool
+    private let jgrmLinksReadabilityEnabled: Bool
     
     public weak var parentController: ViewController?
     
     private var ghostBaseGlassEnabled: Bool
-    private var jerkgramVisualRevision: UInt64 = 0
+    private var jgrmVisualRevision: UInt64 = 0
     private var ghostBaseGlassMaterialIsDark: Bool?
     private let glassBackgroundView: UIView
     private let listNode: ChatHistoryListNode
@@ -83,7 +83,7 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
         self.chatLocationContextHolder = chatLocationContextHolder
         
         self.chatControllerInteraction = chatControllerInteraction
-        self.jerkgramLinksReadabilityEnabled = tagMask == .webPage
+        self.jgrmLinksReadabilityEnabled = tagMask == .webPage
         
         self.selectedMessages = chatControllerInteraction.selectionState.flatMap { $0.selectedIds }
         self.selectedMessagesPromise.set(.single(self.selectedMessages))
@@ -212,12 +212,12 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
         }
     }
     
-    public func updateJerkgramVisualState(glassEnabled: Bool, revision: UInt64) {
-        guard self.ghostBaseGlassEnabled != glassEnabled || self.jerkgramVisualRevision != revision else {
+    public func updateJgrmVisualState(glassEnabled: Bool, revision: UInt64) {
+        guard self.ghostBaseGlassEnabled != glassEnabled || self.jgrmVisualRevision != revision else {
             return
         }
         self.ghostBaseGlassEnabled = glassEnabled
-        self.jerkgramVisualRevision = revision
+        self.jgrmVisualRevision = revision
         self.ghostBaseGlassMaterialIsDark = nil
     }
 
@@ -225,7 +225,7 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
         self.currentParams = (size, topInset, sideInset, bottomInset, deviceMetrics, visibleHeight, isScrollingLockedAtTop, expandProgress, navigationHeight, presentationData)
         // Links already owns a luminance-aware row surface. Never place its
         // variable-height results inside a viewport-height plate.
-        if self.ghostBaseGlassEnabled && !self.jerkgramLinksReadabilityEnabled {
+        if self.ghostBaseGlassEnabled && !self.jgrmLinksReadabilityEnabled {
             let frame = CGRect(x: sideInset + 16.0, y: topInset, width: max(1.0, size.width - (sideInset + 16.0) * 2.0), height: max(1.0, size.height - topInset - bottomInset))
             transition.updateFrame(view: self.glassBackgroundView, frame: frame)
             self.glassBackgroundView.backgroundColor = UIColor(
@@ -238,15 +238,15 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
                 .withAlphaComponent(presentationData.theme.overallDarkAppearance ? 0.30 : 0.20).cgColor
             self.glassBackgroundView.isHidden = false
             self.listNode.backgroundColor = .clear
-        } else if !self.jerkgramLinksReadabilityEnabled {
+        } else if !self.jgrmLinksReadabilityEnabled {
             self.glassBackgroundView.isHidden = true
-            transition.updateFrame(view: self.glassBackgroundView, frame: self.jerkgramLinksReadabilityEnabled ? .zero : self.glassBackgroundView.frame)
+            transition.updateFrame(view: self.glassBackgroundView, frame: self.jgrmLinksReadabilityEnabled ? .zero : self.glassBackgroundView.frame)
         }
 
         // The Links pane itself must remain transparent. A pane-sized color
         // layer darkens the whole profile; the material belongs only behind
         // the loaded Links list, exactly like Groups in Common.
-        if self.jerkgramLinksReadabilityEnabled {
+        if self.jgrmLinksReadabilityEnabled {
             self.backgroundColor = self.ghostBaseGlassEnabled ? .clear : presentationData.theme.list.blocksBackgroundColor
             self.listNode.backgroundColor = self.ghostBaseGlassEnabled ? .clear : presentationData.theme.list.blocksBackgroundColor
             if self.ghostBaseGlassEnabled {
@@ -263,7 +263,7 @@ public final class PeerInfoListPaneNode: ASDisplayNode, PeerInfoPaneNode {
                     let isDark = presentationData.theme.overallDarkAppearance
                     if self.ghostBaseGlassMaterialIsDark != isDark || effectView.effect == nil {
                         self.ghostBaseGlassMaterialIsDark = isDark
-                        JerkgramWave1Instrumentation.add("materialEffectCreations")
+                        JgrmWave1Instrumentation.add("materialEffectCreations")
                         effectView.effect = UIBlurEffect(style: isDark ? .systemMaterialDark : .systemMaterialLight)
                     }
                 } else {

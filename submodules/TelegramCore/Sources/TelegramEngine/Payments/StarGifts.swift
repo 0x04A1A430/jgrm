@@ -44,16 +44,16 @@ public struct GhostBaseGiftHistoryEntry: Codable, Equatable {
     public var visibilityHistory: [GhostBaseGiftVisibilityEvent]
 }
 
-private func ghostBaseGiftHistoryStorageKey(token: JerkgramLegacyProfileHistoryToken, peerId: EnginePeer.Id) -> String {
+private func ghostBaseGiftHistoryStorageKey(token: JgrmLegacyProfileHistoryToken, peerId: EnginePeer.Id) -> String {
     return token.defaultsPrefix + "GiftHistory1.\(token.accountPeerId).\(peerId.toInt64())"
 }
 
 public func ghostBaseGiftHistoryEntries(
     accountPeerId: EnginePeer.Id,
     peerId: EnginePeer.Id,
-    historyToken: JerkgramLegacyProfileHistoryToken? = nil
+    historyToken: JgrmLegacyProfileHistoryToken? = nil
 ) -> [GhostBaseGiftHistoryEntry] {
-    let lifecycle = JerkgramLegacyProfileHistoryLifecycle.shared
+    let lifecycle = JgrmLegacyProfileHistoryLifecycle.shared
     guard let token = historyToken ?? lifecycle.token(accountPeerId: accountPeerId.toInt64()), lifecycle.isCurrent(token), token.accountPeerId == accountPeerId.toInt64() else { return [] }
     let key = ghostBaseGiftHistoryStorageKey(token: token, peerId: peerId)
     guard let data = UserDefaults.standard.data(forKey: key),
@@ -128,7 +128,7 @@ public func ghostBaseHiddenGiftHistoryReport(
 public func ghostBaseGiftHistoryReport(
     accountPeerId: EnginePeer.Id,
     peerId: EnginePeer.Id,
-    historyToken: JerkgramLegacyProfileHistoryToken? = nil
+    historyToken: JgrmLegacyProfileHistoryToken? = nil
 ) -> String {
     let entries = ghostBaseGiftHistoryEntries(accountPeerId: accountPeerId, peerId: peerId, historyToken: historyToken)
     let formatter = DateFormatter()
@@ -280,7 +280,7 @@ private func ghostBaseGiftHistorySnapshot(
 }
 
 private func ghostBaseRecordGiftHistory(
-    token: JerkgramLegacyProfileHistoryToken,
+    token: JgrmLegacyProfileHistoryToken,
     peerId: EnginePeer.Id,
     gifts: [ProfileGiftsContext.State.StarGift],
     filterRawValue: Int32,
@@ -2660,7 +2660,7 @@ private final class ProfileGiftsContextImpl {
         }
         self.loadGeneration &+= 1
         let loadGeneration = self.loadGeneration
-        let historyToken = jerkgramLegacyProfileHistoryToken(account: self.account)
+        let historyToken = jgrmLegacyProfileHistoryToken(account: self.account)
         self.confirmedGiftUpdatesDuringLoad.removeAll()
         if !isFiltered || isUniqueOnlyFilter || isPeerColorFilter, self.gifts.isEmpty, initialNextOffset == nil, !reload {
             self.cacheDisposable.set((self.account.postbox.transaction { transaction -> CachedProfileGifts? in
@@ -2772,7 +2772,7 @@ private final class ProfileGiftsContextImpl {
                     case let .savedStarGifts(savedStarGiftsData):
                         let (_, count, apiNotificationsEnabled, apiGifts, nextOffset, chats, users) = (savedStarGiftsData.flags, savedStarGiftsData.count, savedStarGiftsData.chatNotificationsEnabled, savedStarGiftsData.gifts, savedStarGiftsData.nextOffset, savedStarGiftsData.chats, savedStarGiftsData.users)
                         let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: users)
-                        updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers, jerkgramHistoryAdmission: .admitted(historyToken))
+                        updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers, jgrmHistoryAdmission: .admitted(historyToken))
                         
                         var notificationsEnabled: Bool?
                         if let apiNotificationsEnabled {
@@ -2801,7 +2801,7 @@ private final class ProfileGiftsContextImpl {
             // The network request carries its original admission generation.
             // History writes don't block the gift UI/context delivery queue.
             if let historyToken {
-                JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(historyToken) { token in
+                JgrmLegacyProfileHistoryLifecycle.shared.enqueue(historyToken) { token in
                     guard let token else { return }
                     ghostBaseRecordGiftHistory(token: token, peerId: peerId, gifts: gifts,
                         filterRawValue: filter.rawValue,

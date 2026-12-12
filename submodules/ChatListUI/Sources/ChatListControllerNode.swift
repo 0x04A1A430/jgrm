@@ -676,12 +676,12 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
     }
     
     /// The folder has a code set and this run has not unlocked it.
-    private func jerkgramIsLocked(filterId: Int32) -> Bool {
-        return JerkgramFolderLock.isLocked(filterId: filterId, accountPeerId: self.context.account.peerId)
+    private func jgrmIsLocked(filterId: Int32) -> Bool {
+        return JgrmFolderLock.isLocked(filterId: filterId, accountPeerId: self.context.account.peerId)
     }
 
     /// A swipe cannot open either neighbour: both have a code this run has not unlocked.
-    private func jerkgramSwipeBlockedByLock() -> Bool {
+    private func jgrmSwipeBlockedByLock() -> Bool {
         guard let selectedIndex = self.availableFilters.firstIndex(where: { $0.id == self.selectedId }) else {
             return false
         }
@@ -694,7 +694,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
             }
             hasNeighbour = true
             if case let .filter(filterId) = self.availableFilters[index].id {
-                if !self.jerkgramIsLocked(filterId: filterId) {
+                if !self.jgrmIsLocked(filterId: filterId) {
                     hasOpenNeighbour = true
                 }
             } else {
@@ -719,7 +719,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         case .began:
             // Both neighbours locked this run: the swipe can open neither, so it does not begin (the tabs still ask). The
             // story camera's pull from the first folder is not a folder swipe and stays.
-            if !canOpenStoryCamera, self.jerkgramSwipeBlockedByLock() {
+            if !canOpenStoryCamera, self.jgrmSwipeBlockedByLock() {
                 recognizer.isEnabled = false
                 recognizer.isEnabled = true
                 return
@@ -822,7 +822,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                 // the code).
                 if !transitionFraction.isZero {
                     let directionIndex = translation.x > 0.0 ? selectedIndex - 1 : selectedIndex + 1
-                    if directionIndex >= 0, directionIndex < self.availableFilters.count, case let .filter(lockFilterId) = self.availableFilters[directionIndex].id, self.jerkgramIsLocked(filterId: lockFilterId) {
+                    if directionIndex >= 0, directionIndex < self.availableFilters.count, case let .filter(lockFilterId) = self.availableFilters[directionIndex].id, self.jgrmIsLocked(filterId: lockFilterId) {
                         transitionFraction = 0.0
                         self.transitionFractionOffset = 0.0
                     }
@@ -899,7 +899,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                         updatedIndex = max(updatedIndex - 1, 0)
                     }
                     let switchToId = self.availableFilters[updatedIndex].id
-                    if switchToId != self.selectedId, case let .filter(filterId) = switchToId, self.jerkgramIsLocked(filterId: filterId) {
+                    if switchToId != self.selectedId, case let .filter(filterId) = switchToId, self.jgrmIsLocked(filterId: filterId) {
                         // The swipe does not open a locked folder: it settles back and the code is asked for below.
                         lockedFilterToAsk = filterId
                     } else if switchToId != self.selectedId, let itemNode = self.itemNodes[switchToId] {
@@ -928,7 +928,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
                 self.pinnedHeaderDisplayFractionUpdated?(transition)
                 
                 if let lockedFilterToAsk, let controller = self.controller {
-                    JerkgramFolderLockFlow.presentUnlock(filterId: lockedFilterToAsk, accountPeerId: self.context.account.peerId, presentationData: controller.presentationData, present: { [weak controller] prompt in
+                    JgrmFolderLockFlow.presentUnlock(filterId: lockedFilterToAsk, accountPeerId: self.context.account.peerId, presentationData: controller.presentationData, present: { [weak controller] prompt in
                         controller?.present(prompt, in: .window(.root))
                     }, completion: { [weak controller] unlocked in
                         guard unlocked else {
@@ -1654,7 +1654,7 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         let headerContent = self.controller?.updateHeaderContent()
         
         var panels: [HeaderPanelContainerComponent.Panel] = []
-        if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideServiceRows") as? Bool) ?? false), let chatListNotice = self.controller?.globalControlPanelsContextState?.chatListNotice {
+        if !((UserDefaults.standard.object(forKey: "jgrm.ChatList.HideServiceRows") as? Bool) ?? false), let chatListNotice = self.controller?.globalControlPanelsContextState?.chatListNotice {
             panels.append(HeaderPanelContainerComponent.Panel(
                 key: "chatListNotice",
                 orderIndex: 0,
@@ -2810,7 +2810,7 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
 }
 
 public func shouldDisplayStoriesInChatListHeader(storySubscriptions: EngineStorySubscriptions, isHidden: Bool) -> Bool {
-    if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideStoryBar") as? Bool) ?? false {
+    if (UserDefaults.standard.object(forKey: "jgrm.ChatList.HideStoryBar") as? Bool) ?? false {
         return false
     }
     if !storySubscriptions.items.isEmpty {

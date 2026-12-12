@@ -10,12 +10,12 @@ import ItemListUI
 import PresentationDataUtils
 import AppBundle
 
-// Jerkgram capability: App Icons only; never changes account Premium status.
-enum JerkgramAppIconAccess {
-    static let preferenceKey = "jerkgram.LocalPremium.AppIcons"
+// Jgrm capability: App Icons only; never changes account Premium status.
+enum JgrmAppIconAccess {
+    static let preferenceKey = "jgrm.LocalPremium.AppIcons"
 
     static var storedUnlockEnabled: Bool { UserDefaults.standard.bool(forKey: self.preferenceKey) }
-    static var unlockEnabled: Bool { JerkgramLocalPremiumPolicy.effective(storedUnlockEnabled) }
+    static var unlockEnabled: Bool { JgrmLocalPremiumPolicy.effective(storedUnlockEnabled) }
 
     static func isLocked(iconIsPremium: Bool, accountIsPremium: Bool) -> Bool {
         return iconIsPremium && !accountIsPremium && !self.unlockEnabled
@@ -404,25 +404,25 @@ class ThemeSettingsAppIconItemNode: ListViewItemNode, ItemListItemNode {
                             var name = "Icon"
                             var bordered = true
                             switch icon.name {
-        case "JerkgramGlassReveal":
+        case "JgrmGlassReveal":
             name = "Glass Reveal"
-        case "JerkgramGlassSolid":
+        case "JgrmGlassSolid":
             name = "Glass Solid"
-        case "JerkGramSteelReveal":
+        case "JgrmSteelReveal":
                                     name = "Steel"
-                                case "JerkGramSteelSolid":
+                                case "JgrmSteelSolid":
                                     name = "Steel Solid"
-                                case "JerkGramRustReveal":
+                                case "JgrmRustReveal":
                                     name = "Rust"
-                                case "JerkGramRustSolid":
+                                case "JgrmRustSolid":
                                     name = "Rust Solid"
-                                case "JerkGramInkReveal":
+                                case "JgrmInkReveal":
                                     name = "Ink"
-                                case "JerkGramInkSolid":
+                                case "JgrmInkSolid":
                                     name = "Ink Solid"
-                                case "JerkGramOliveReveal":
+                                case "JgrmOliveReveal":
                                     name = "Olive"
-                                case "JerkGramOliveSolid":
+                                case "JgrmOliveSolid":
                                     name = "Olive Solid"
                                 case "BlueIcon":
                                     name = item.strings.Appearance_AppIconDefault
@@ -454,7 +454,7 @@ class ThemeSettingsAppIconItemNode: ListViewItemNode, ItemListItemNode {
                                     name = icon.name
                             }
                         
-                            imageNode.setup(theme: item.theme, icon: image, title: NSAttributedString(string: name, font: selected ? selectedTextFont : textFont, textColor: selected  ? item.theme.list.itemAccentColor : item.theme.list.itemPrimaryTextColor, paragraphAlignment: .center), locked: JerkgramAppIconAccess.isLocked(iconIsPremium: icon.isPremium, accountIsPremium: item.isPremium), color: item.theme.list.itemPrimaryTextColor, bordered: bordered, selected: selected, action: {
+                            imageNode.setup(theme: item.theme, icon: image, title: NSAttributedString(string: name, font: selected ? selectedTextFont : textFont, textColor: selected  ? item.theme.list.itemAccentColor : item.theme.list.itemPrimaryTextColor, paragraphAlignment: .center), locked: JgrmAppIconAccess.isLocked(iconIsPremium: icon.isPremium, accountIsPremium: item.isPremium), color: item.theme.list.itemPrimaryTextColor, bordered: bordered, selected: selected, action: {
                                 item.updated(icon)
                             })
                         }

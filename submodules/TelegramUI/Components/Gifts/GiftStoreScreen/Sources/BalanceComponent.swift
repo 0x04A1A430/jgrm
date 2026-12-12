@@ -79,7 +79,7 @@ final class BalanceComponent: Component {
                 if let starsContext = component.context.starsContext {
                     self.balanceDisposable = combineLatest(queue: Queue.mainQueue(),
                         starsContext.state,
-                        JerkgramLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: giftGramsBalance(context: component.context))
+                        JgrmLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: giftGramsBalance(context: component.context))
                     ).start(next: { [weak self] starsState, gramsBalance in
                         guard let self else {
                             return

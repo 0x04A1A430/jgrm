@@ -147,10 +147,10 @@ public final class SettingsScreen: ViewControllerComponentContainer, PeerInfoScr
             updatedPresentationData: nil
         )
 
-        self.jerkgramSettingsHasOwnBackdrop = true
-        self.jerkgramSettingsScope = true
-        self.jerkgramSettingsBackdropProvider = { [weak self] existing in
-            return self?.pageView?.core.makeJerkgramSettingsBackdropView(existing: existing)
+        self.jgrmSettingsHasOwnBackdrop = true
+        self.jgrmSettingsScope = true
+        self.jgrmSettingsBackdropProvider = { [weak self] existing in
+            return self?.pageView?.core.makeJgrmSettingsBackdropView(existing: existing)
         }
 
         // The image stays nil until the tab item's signal sets it (today's): the tab bar waits for it, so the primary
@@ -310,14 +310,14 @@ public final class SettingsScreen: ViewControllerComponentContainer, PeerInfoScr
         }
     }
 
-    private(set) var jerkgramBackdropVisible = false
+    private(set) var jgrmBackdropVisible = false
 
-    override public func jerkgramSettingsVisualStateUpdated() {
+    override public func jgrmSettingsVisualStateUpdated() {
         self.pageView?.pageCoreNeedsUpdate(transition: .immediate)
     }
 
     override public func viewWillAppear(_ animated: Bool) {
-        self.jerkgramBackdropVisible = true
+        self.jgrmBackdropVisible = true
         super.viewWillAppear(animated)
         self.pageView?.pageCoreNeedsUpdate(transition: .immediate)
     }
@@ -361,8 +361,8 @@ public final class SettingsScreen: ViewControllerComponentContainer, PeerInfoScr
 
     override public func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        self.jerkgramBackdropVisible = false
-        self.pageView?.core.suspendJerkgramBackdrop()
+        self.jgrmBackdropVisible = false
+        self.pageView?.core.suspendJgrmBackdrop()
         if self.collapsesPhotoOnDisappear {
             self.collapsesPhotoOnDisappear = false
             if self.parent == nil {

@@ -145,15 +145,15 @@ private class AdMessagesHistoryContextImpl {
         self.account = account
         self.peerId = peerId
         self.messageId = messageId
-        let removeSponsored = JerkgramSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())
+        let removeSponsored = JgrmSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())
         self.removeSponsored = removeSponsored
 
         self.stateValue = State(interPostInterval: nil, messages: [])
-        self.premiumObserver = NotificationCenter.default.addObserver(forName: JerkgramLocalPremiumPolicy.changed, object: nil, queue: nil) { [weak self] _ in
+        self.premiumObserver = NotificationCenter.default.addObserver(forName: JgrmLocalPremiumPolicy.changed, object: nil, queue: nil) { [weak self] _ in
             guard let self else { return }
             self.queue.async { [weak self] in
                 guard let self else { return }
-                let enabled = JerkgramSponsoredContentPolicy.removeSponsored(accountPeerId: self.account.peerId.toInt64())
+                let enabled = JgrmSponsoredContentPolicy.removeSponsored(accountPeerId: self.account.peerId.toInt64())
                 guard enabled != self.removeSponsored else { return }
                 self.removeSponsored = enabled
                 self.policyGeneration &+= 1
@@ -169,7 +169,7 @@ private class AdMessagesHistoryContextImpl {
                 if let cachedState = cachedState, cachedState.timestamp >= Int32(Date().timeIntervalSince1970) - 5 * 60 {
                     return account.postbox.transaction { transaction -> State in
                         return State(interPostInterval: cachedState.interPostInterval, messages: cachedState.messages.compactMap { message -> Message? in
-                            guard JerkgramSponsoredContentPolicy.shouldDisplay(isSponsored: message.messageType == .sponsored, removeSponsored: JerkgramSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())) else { return nil }
+                            guard JgrmSponsoredContentPolicy.shouldDisplay(isSponsored: message.messageType == .sponsored, removeSponsored: JgrmSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())) else { return nil }
                             return message.toMessage(peerId: peerId, transaction: transaction)
                         })
                     }
@@ -237,7 +237,7 @@ private class AdMessagesHistoryContextImpl {
                         }
                         
                         return (postsBetween, startDelay, betweenDelay, parsedMessages.compactMap { message -> Message? in
-                            guard JerkgramSponsoredContentPolicy.shouldDisplay(isSponsored: message.messageType == .sponsored, removeSponsored: JerkgramSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())) else { return nil }
+                            guard JgrmSponsoredContentPolicy.shouldDisplay(isSponsored: message.messageType == .sponsored, removeSponsored: JgrmSponsoredContentPolicy.removeSponsored(accountPeerId: account.peerId.toInt64())) else { return nil }
                             return message.toMessage(peerId: peerId, transaction: transaction)
                         })
                     case .sponsoredMessagesEmpty:

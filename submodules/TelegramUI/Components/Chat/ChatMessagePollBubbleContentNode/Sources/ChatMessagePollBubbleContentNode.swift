@@ -3498,7 +3498,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
         guard let item = self.item else {
             return
         }
-        let isTranslating = isTranslating && !jerkgramLocalTranslationUnavailable(item.message, toLang: item.associatedData.translateToLanguage, accountPeerId: item.context.account.peerId.toInt64())
+        let isTranslating = isTranslating && !jgrmLocalTranslationUnavailable(item.message, toLang: item.associatedData.translateToLanguage, accountPeerId: item.context.account.peerId.toInt64())
         var rects: [[CGRect]] = []
         let titleRects = (self.textNode.textNode.rangeRects(in: NSRange(location: 0, length: self.textNode.textNode.cachedLayout?.attributedString?.length ?? 0))?.rects ?? []).map { self.textNode.textNode.view.convert($0, to: self.view) }
         rects.append(titleRects)

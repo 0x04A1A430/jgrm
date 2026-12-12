@@ -172,7 +172,7 @@ final class SettingsScreenComponent: Component {
                 return ""
             }
             var parts: [String] = []
-            if !jerkgramOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64()), let phone = user.phone, !phone.isEmpty {
+            if !jgrmOwnPhoneHidden(accountPeerId: context.account.peerId.toInt64()), let phone = user.phone, !phone.isEmpty {
                 parts.append(formatPhoneNumber(context: context, number: phone))
             }
             if let username = user.addressName, !username.isEmpty {
@@ -212,7 +212,7 @@ final class SettingsScreenComponent: Component {
             core.isUpdating = false
 
             let theme = environment.theme
-            let showsJerkgramBackdrop = core.updateJerkgramBackdrop(size: availableSize, cachedData: component.data?.cachedData, isSettings: true, visible: self.controller?.jerkgramBackdropVisible == true)
+            let showsJgrmBackdrop = core.updateJgrmBackdrop(size: availableSize, cachedData: component.data?.cachedData, isSettings: true, visible: self.controller?.jgrmBackdropVisible == true)
             let rowCenterY = profileRowCenterFallback(navigationHeight: environment.navigationHeight, barHeight: profileBarHeight(presentedInGlassModal: false))
             let bandInsets = profileContentBandInsets(width: availableSize.width, safeInsetLeft: environment.safeInsets.left, safeInsetRight: environment.safeInsets.right)
             let bandMinX = bandInsets.left
@@ -222,7 +222,7 @@ final class SettingsScreenComponent: Component {
                 snapshot.statusText = View.statusText(context: component.context, peer: data.peer)
                 core.snapshot = snapshot
                 // The pattern behind the avatar on a coloured page (today's cover).
-                core.updateHeaderPattern(peer: showsJerkgramBackdrop ? nil : data.peer, isSuspiciousPeer: false)
+                core.updateHeaderPattern(peer: showsJgrmBackdrop ? nil : data.peer, isSuspiciousPeer: false)
             } else {
                 core.snapshot = nil
             }
@@ -230,7 +230,7 @@ final class SettingsScreenComponent: Component {
             // look. The header turns standard once its colours have left as the page scrolled (`updateHeaderColorLook`),
             // and with the photo open, which fades into the standard page (the switch runs as it starts to open or close).
             var look = profileShownLook(core.snapshot?.look ?? .standard, tabsPinned: false, onChatTab: false)
-            if showsJerkgramBackdrop || self.shownHeaderColorHasLeft || core.isPhotoExpanded || profilePhotoIsOver(expand: core.motion.value(.expand)) {
+            if showsJgrmBackdrop || self.shownHeaderColorHasLeft || core.isPhotoExpanded || profilePhotoIsOver(expand: core.motion.value(.expand)) {
                 look = .standard
             }
             let pageLook = profilePageLook(look, extent: .header)
@@ -265,7 +265,7 @@ final class SettingsScreenComponent: Component {
             } else {
                 core.cardColorAtScreenY = nil
                 cardColors = ProfileInfoCardView.Colors(label: theme.list.itemSecondaryTextColor, value: theme.list.itemPrimaryTextColor, extra: theme.list.itemSecondaryTextColor, accentAction: theme.list.itemAccentColor, destructiveAction: theme.list.itemDestructiveColor, icon: theme.list.itemAccentColor, separator: theme.list.itemBlocksSeparatorColor, highlight: theme.list.itemHighlightedBackgroundColor, linkHighlight: theme.list.itemAccentColor.withAlphaComponent(0.2))
-                let cellColor = showsJerkgramBackdrop ? jerkgramProfileCardTint(isDark: theme.overallDarkAppearance) : theme.list.itemBlocksBackgroundColor
+                let cellColor = showsJgrmBackdrop ? jgrmProfileCardTint(isDark: theme.overallDarkAppearance) : theme.list.itemBlocksBackgroundColor
                 cardBackground = { _, _ in
                     return cellColor
                 }
@@ -332,7 +332,7 @@ final class SettingsScreenComponent: Component {
                     let firstCardMinY = header.layout.leadingCardFrames.first?.minY ?? header.layout.contentBottom
                     let headerColorFade = ProfileHeaderColorFade(firstCardMinY: firstCardMinY)
                     var ownGradient: ProfileGradient?
-                    if !showsJerkgramBackdrop, case let .colorful(colors) = snapshot.look {
+                    if !showsJgrmBackdrop, case let .colorful(colors) = snapshot.look {
                         ownGradient = ProfileGradient(colors)
                     }
                     core.headerColorGradient = ownGradient
@@ -377,7 +377,7 @@ final class SettingsScreenComponent: Component {
             // header collapses (the core's pass sets its alpha), so the bar's colour leaves with the scroll.
             let pocketRect = CGRect(origin: CGPoint(), size: CGSize(width: availableSize.width, height: core.pocketHeight))
             let headerColorPocketColor: UIColor? = core.headerColorFade != nil ? core.headerColorGradient.map { UIColor($0.top) } : nil
-            core.pocketView.update(content: showsJerkgramBackdrop ? .clear : (headerColorPocketColor != nil ? pageColor : (gradient.flatMap { UIColor($0.top) } ?? pageColor)), blur: true, alpha: 0.85, rect: pocketRect, edge: .top, edgeSize: 72.0, transition: transition)
+            core.pocketView.update(content: showsJgrmBackdrop ? .clear : (headerColorPocketColor != nil ? pageColor : (gradient.flatMap { UIColor($0.top) } ?? pageColor)), blur: true, alpha: 0.85, rect: pocketRect, edge: .top, edgeSize: 72.0, transition: transition)
             core.headerColorPocketColor = headerColorPocketColor
             core.headerColorPocketView.frame = CGRect(origin: CGPoint(), size: pocketRect.size)
             core.headerColorPocketView.isHidden = headerColorPocketColor == nil
@@ -392,7 +392,7 @@ final class SettingsScreenComponent: Component {
             let bottomEdgeHeight = self.controller?.currentlyAppliedLayout?.intrinsicInsets.bottom ?? 0.0
             let bottomEdgeFrame = CGRect(x: 0.0, y: availableSize.height - bottomEdgeHeight, width: availableSize.width, height: bottomEdgeHeight)
             transition.setFrame(view: self.bottomEdgeEffectView, frame: bottomEdgeFrame)
-            self.bottomEdgeEffectView.update(content: showsJerkgramBackdrop ? .clear : (pageGradient.flatMap { UIColor($0.bottom) } ?? pageColor), rect: bottomEdgeFrame, edge: .bottom, edgeSize: bottomEdgeFrame.height, transition: transition)
+            self.bottomEdgeEffectView.update(content: showsJgrmBackdrop ? .clear : (pageGradient.flatMap { UIColor($0.bottom) } ?? pageColor), rect: bottomEdgeFrame, edge: .bottom, edgeSize: bottomEdgeFrame.height, transition: transition)
             self.bottomEdgeEffectView.isHidden = self.isEditing || bottomEdgeHeight <= 0.0
             if self.isSwitchingLook && !transition.animation.isImmediate {
                 self.controller?.fadeAppearance(to: self.barGlass, duration: SettingsScreenComponent.View.lookSwitchDuration, readaptsGlass: true)

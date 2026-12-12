@@ -1324,7 +1324,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
             return
         }
         let preservesOtherLoading = showTextAsPlaceholder || item.controllerInteraction.summarizedMessageIds.contains(item.message.id)
-        let isTranslating = isTranslating && (preservesOtherLoading || !jerkgramLocalTranslationUnavailable(item.message, toLang: item.associatedData.translateToLanguage, accountPeerId: item.context.account.peerId.toInt64()))
+        let isTranslating = isTranslating && (preservesOtherLoading || !jgrmLocalTranslationUnavailable(item.message, toLang: item.associatedData.translateToLanguage, accountPeerId: item.context.account.peerId.toInt64()))
         var rects = self.textNode.textNode.rangeRects(in: NSRange(location: 0, length: self.textNode.textNode.cachedLayout?.attributedString?.length ?? 0))?.rects ?? []
         if isTranslating, !rects.isEmpty {
             if showTextAsPlaceholder {
@@ -1727,7 +1727,7 @@ public class ChatMessageTextBubbleContentNode: ChatMessageBubbleContentNode {
                 }
                 
                 let enableCopy = (!item.associatedData.isCopyProtectionEnabled && !item.message.isCopyProtected()) || item.message.id.peerId.isVerificationCodes
-                    || JerkgramProtectedContentPolicy.allows(.chatCopy, for: item.message)
+                    || JgrmProtectedContentPolicy.allows(.chatCopy, for: item.message)
                 textSelectionNode.enableCopy = enableCopy
                 
                 var enableQuote = !item.message.text.isEmpty

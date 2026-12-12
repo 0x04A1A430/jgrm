@@ -206,9 +206,9 @@ public func chatMessageBubblelessMediaMaxDimensions(_ maxDimensions: CGSize, col
     return result
 }
 
-/// Wide channel posts (jerkgram): a channel post's media spans the text column rather than a bubble's width. Upright
+/// Wide channel posts (jgrm): a channel post's media spans the text column rather than a bubble's width. Upright
 /// media keeps its proportion, capped at the column; everything else is left as the style laid it out.
-public func jerkgramWideChannelPostMediaMaxDimensions(_ maxDimensions: CGSize, columnWidth: CGFloat, isChannelPost: Bool, enabled: Bool) -> CGSize {
+public func jgrmWideChannelPostMediaMaxDimensions(_ maxDimensions: CGSize, columnWidth: CGFloat, isChannelPost: Bool, enabled: Bool) -> CGSize {
     guard enabled, isChannelPost, columnWidth > 0.0 else {
         return maxDimensions
     }

@@ -283,12 +283,12 @@ private func chatListFilterPresetListControllerEntries(presentationData: Present
                 entries.append(.preset(index: PresetIndex(value: entries.count), title: ChatFolderTitle(text: "", entities: [], enableAnimations: true), label: "", preset: filter, canBeReordered: filters.count > 1, canBeDeleted: false, isEditing: state.isEditing, isAllChats: true, isDisabled: false, displayTags: effectiveDisplayTags == true))
             }
             if case let .filter(_, title, _, _) = filter {
-                if !filter.isJerkgramLocal { folderCount += 1 }
+                if !filter.isJgrmLocal { folderCount += 1 }
                 let countLabel = chatCount == 0 ? "" : "\(chatCount)"
-                let label = filter.isJerkgramLocal
-                    ? [presentationData.strings.jerkgram.localChatFolder, countLabel].filter { !$0.isEmpty }.joined(separator: " · ")
+                let label = filter.isJgrmLocal
+                    ? [presentationData.strings.jgrm.localChatFolder, countLabel].filter { !$0.isEmpty }.joined(separator: " · ")
                     : countLabel
-                entries.append(.preset(index: PresetIndex(value: entries.count), title: title, label: label, preset: filter, canBeReordered: filters.count > 1, canBeDeleted: true, isEditing: state.isEditing, isAllChats: false, isDisabled: !filter.isJerkgramLocal && !isPremium && folderCount > limits.maxFoldersCount, displayTags: effectiveDisplayTags == true))
+                entries.append(.preset(index: PresetIndex(value: entries.count), title: title, label: label, preset: filter, canBeReordered: filters.count > 1, canBeDeleted: true, isEditing: state.isEditing, isAllChats: false, isDisabled: !filter.isJgrmLocal && !isPremium && folderCount > limits.maxFoldersCount, displayTags: effectiveDisplayTags == true))
             }
         }
         
@@ -336,10 +336,10 @@ public func chatListFilterPresetListController(context: AccountContext, mode: Ch
     var pushControllerImpl: ((ViewController) -> Void)?
     var presentControllerImpl: ((ViewController) -> Void)?
     
-    let presentationSnapshot = Promise<JerkgramChatListFilterSnapshot>()
-    presentationSnapshot.set(context.engine.peers.updatedJerkgramChatListFilters())
-    var latestSnapshot: JerkgramChatListFilterSnapshot?
-    var reorderProposal: JerkgramChatListFilterProposal?
+    let presentationSnapshot = Promise<JgrmChatListFilterSnapshot>()
+    presentationSnapshot.set(context.engine.peers.updatedJgrmChatListFilters())
+    var latestSnapshot: JgrmChatListFilterSnapshot?
+    var reorderProposal: JgrmChatListFilterProposal?
     var reorderSessionStarted = false
     let filtersWithCountsSignal = presentationSnapshot.get()
     |> map { $0.filters }
@@ -357,7 +357,7 @@ public func chatListFilterPresetListController(context: AccountContext, mode: Ch
     
     let arguments = ChatListFilterPresetListControllerArguments(context: context,
     addSuggestedPressed: { title, data in
-        let _ = context.engine.peers.createJerkgramChatFolder(title: title, emoticon: nil, data: data).start()
+        let _ = context.engine.peers.createJgrmChatFolder(title: title, emoticon: nil, data: data).start()
     }, openPreset: { preset in
         pushControllerImpl?(chatListFilterPresetController(context: context, currentPreset: preset, updated: { _ in }))
     }, addNew: {
@@ -536,7 +536,7 @@ public func chatListFilterPresetListController(context: AccountContext, mode: Ch
                 |> take(1)
                 |> deliverOnMainQueue).startStandalone(next: { [weak updatedFilterOrder] updatedFilterOrderValue in
                     if let updatedFilterOrderValue = updatedFilterOrderValue, let proposal = reorderProposal {
-                        let _ = (context.engine.peers.updateJerkgramChatListFilterOrder(ids: updatedFilterOrderValue, proposal: proposal)
+                        let _ = (context.engine.peers.updateJgrmChatListFilterOrder(ids: updatedFilterOrderValue, proposal: proposal)
                         |> deliverOnMainQueue).start(next: { _ in
                             updatedFilterOrder?.set(.single(nil))
                             reorderProposal = nil

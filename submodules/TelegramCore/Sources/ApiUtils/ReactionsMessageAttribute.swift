@@ -84,7 +84,7 @@ extension ReactionsMessageAttribute {
 // Filter only actors whose identity is reliably known. Unknown/anonymous
 // contributions are intentionally preserved. The original attribute is never
 // mutated, so disabling the feature restores stock state immediately.
-public func jerkgramFilteredMessageReactions(
+public func jgrmFilteredMessageReactions(
     accountPeerId: EnginePeer.Id,
     message: Message,
     attribute: ReactionsMessageAttribute?
@@ -92,13 +92,13 @@ public func jerkgramFilteredMessageReactions(
     guard let attribute else {
         return nil
     }
-    guard JerkgramBlockedReactionPolicy.isGroupMessage(message) else {
+    guard JgrmBlockedReactionPolicy.isGroupMessage(message) else {
         return attribute
     }
-    guard JerkgramBlockedReactionPolicy.hideBlockedReactions(accountPeerId: accountPeerId) else {
+    guard JgrmBlockedReactionPolicy.hideBlockedReactions(accountPeerId: accountPeerId) else {
         return attribute
     }
-    let blockedPeerIds = JerkgramBlockedReactionPolicy.blockedPeerIds(accountPeerId: accountPeerId)
+    let blockedPeerIds = JgrmBlockedReactionPolicy.blockedPeerIds(accountPeerId: accountPeerId)
     if blockedPeerIds.isEmpty {
         return attribute
     }
@@ -175,11 +175,11 @@ public func jerkgramFilteredMessageReactions(
     )
 }
 
-public func jerkgramVisibleMessageReactions(
+public func jgrmVisibleMessageReactions(
     accountPeerId: EnginePeer.Id,
     message: Message
 ) -> ReactionsMessageAttribute? {
-    return jerkgramFilteredMessageReactions(
+    return jgrmFilteredMessageReactions(
         accountPeerId: accountPeerId,
         message: message,
         attribute: mergedMessageReactions(attributes: message.attributes, isTags: message.areReactionsTags(accountPeerId: accountPeerId))
@@ -187,7 +187,7 @@ public func jerkgramVisibleMessageReactions(
 }
 
 public func mergedMessageReactionsAndPeers(accountPeerId: EnginePeer.Id, accountPeer: EnginePeer?, message: Message) -> (reactions: [MessageReaction], peers: [(MessageReaction.Reaction, EnginePeer)]) {
-    guard let attribute = jerkgramVisibleMessageReactions(accountPeerId: accountPeerId, message: message) else {
+    guard let attribute = jgrmVisibleMessageReactions(accountPeerId: accountPeerId, message: message) else {
         return ([], [])
     }
     

@@ -244,7 +244,7 @@ final class TextProcessingTranslateContentComponent: Component {
             super.init(frame: frame)
             
             self.layer.addSublayer(self.separatorLayer)
-            self.policyObserver = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramTranslationPolicyChanged"), object: nil, queue: .main) { [weak self] notification in
+            self.policyObserver = NotificationCenter.default.addObserver(forName: Notification.Name("JgrmTranslationPolicyChanged"), object: nil, queue: .main) { [weak self] notification in
                 guard let self, let component = self.component, case .translate = component.mode,
                       notification.object as? Int64 == component.context.account.peerId.toInt64() else { return }
                 self.localTranslationGeneration += 1
@@ -268,7 +268,7 @@ final class TextProcessingTranslateContentComponent: Component {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            guard let component = self.component, case .translate = component.mode, (component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) else { return }
+            guard let component = self.component, case .translate = component.mode, (component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) else { return }
             if self.window == nil {
                 self.localTranslationGeneration += 1
                 self.processDisposable?.dispose()
@@ -295,18 +295,18 @@ final class TextProcessingTranslateContentComponent: Component {
             }
             
             if let result = component.externalState.result, (result.text == nil || force), self.processDisposable == nil {
-                if case .translate = component.mode, (component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
+                if case .translate = component.mode, (component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
                     self.localTranslationGeneration += 1
                     let generation = self.localTranslationGeneration
                     let accountPeerId = component.context.account.peerId.toInt64()
-                    let policyGeneration = JerkgramTranslationSettings.generation(accountPeerId: accountPeerId)
+                    let policyGeneration = JgrmTranslationSettings.generation(accountPeerId: accountPeerId)
                     let source = component.inputText
                     let target = result.language
                     component.externalState.localTranslationError = false
                     component.externalState.isProcessing = true
                     let signal: Signal<(String, [MessageTextEntity])?, TelegramCore.TranslationError>
                     if case let .plain(text, entities) = source {
-                        signal = jerkgramTranslateText(context: component.context, text: text, entities: entities, fromLang: component.externalState.sourceLanguage, toLang: target, localOnly: component.externalState.localOnly)
+                        signal = jgrmTranslateText(context: component.context, text: text, entities: entities, fromLang: component.externalState.sourceLanguage, toLang: target, localOnly: component.externalState.localOnly)
                     } else {
                         // Preserve rich originals; do not send unsupported content to cloud AI.
                         signal = .fail(.generic)
@@ -318,8 +318,8 @@ final class TextProcessingTranslateContentComponent: Component {
                               let component = self.component, component.inputText == source,
                               component.externalState.result?.language == target,
                               component.context.account.peerId.toInt64() == accountPeerId else { return }
-                        guard JerkgramTranslationSettings.generation(accountPeerId: accountPeerId) == policyGeneration,
-                              (component.externalState.localOnly || jerkgramEnhancedTranslationEnabled(context: component.context)) else {
+                        guard JgrmTranslationSettings.generation(accountPeerId: accountPeerId) == policyGeneration,
+                              (component.externalState.localOnly || jgrmEnhancedTranslationEnabled(context: component.context)) else {
                             self.processDisposable?.dispose()
                             self.processDisposable = nil
                             component.externalState.isProcessing = false
@@ -337,8 +337,8 @@ final class TextProcessingTranslateContentComponent: Component {
                               let component = self.component, component.inputText == source,
                               component.externalState.result?.language == target,
                               component.context.account.peerId.toInt64() == accountPeerId else { return }
-                        guard JerkgramTranslationSettings.generation(accountPeerId: accountPeerId) == policyGeneration,
-                              (component.externalState.localOnly || jerkgramEnhancedTranslationEnabled(context: component.context)) else {
+                        guard JgrmTranslationSettings.generation(accountPeerId: accountPeerId) == policyGeneration,
+                              (component.externalState.localOnly || jgrmEnhancedTranslationEnabled(context: component.context)) else {
                             self.processDisposable?.dispose()
                             self.processDisposable = nil
                             component.externalState.isProcessing = false
@@ -509,7 +509,7 @@ final class TextProcessingTranslateContentComponent: Component {
             self.component = component
             self.state = state
             if let previousComponent, previousComponent.inputText != component.inputText,
-               case .translate = component.mode, (component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
+               case .translate = component.mode, (component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
                 self.beginTranslationIfNecessary(reset: true, force: true)
             }
             
@@ -619,7 +619,7 @@ final class TextProcessingTranslateContentComponent: Component {
             var toTextMeasurementString: ComposedRichMessage?
             var toText: ComposedRichMessage? = component.externalState.result?.text
             if component.externalState.localTranslationError {
-                toText = .plain(text: component.strings.jerkgram.localTranslationUnavailable, entities: [])
+                toText = .plain(text: component.strings.jgrm.localTranslationUnavailable, entities: [])
             }
             var isPreview = false
             if case let .preview(from, to, _, _, isRequesting) = component.mode {
@@ -748,9 +748,9 @@ final class TextProcessingTranslateContentComponent: Component {
                 )))
             }
             
-            if case .translate = component.mode, (component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
+            if case .translate = component.mode, (component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)) {
                 if component.externalState.localTranslationError {
-                    let retry = "[\(component.strings.jerkgram.localTranslationRetry)](retry)"
+                    let retry = "[\(component.strings.jgrm.localTranslationRetry)](retry)"
                     component.externalState.sectionFooter = AnyComponentWithIdentity(id: "local_translation_retry", component: AnyComponent(MultilineTextComponent(
                         text: .markdown(text: retry, attributes: MarkdownAttributes(
                             body: MarkdownAttributeSet(font: Font.regular(13.0), textColor: component.theme.list.freeTextColor),
@@ -883,7 +883,7 @@ final class TextProcessingTranslateContentComponent: Component {
             
             var displayEmojify = false
             if isTranslate {
-                displayEmojify = !(component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium))
+                displayEmojify = !(component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium))
             } else if case let .stylize(isComposeWithAI) = component.mode, !isComposeWithAI {
                 displayEmojify = true
             }
@@ -900,7 +900,7 @@ final class TextProcessingTranslateContentComponent: Component {
                         guard let self, let component = self.component, let result = component.externalState.result else {
                             return
                         }
-                        component.displayLanguageSelectionMenu(sourceView, result.language, component.externalState.style.id, !(component.externalState.localOnly || (jerkgramEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)), { [weak self] language, style in
+                        component.displayLanguageSelectionMenu(sourceView, result.language, component.externalState.style.id, !(component.externalState.localOnly || (jgrmEnhancedTranslationEnabled(context: component.context) && !component.context.isPremium)), { [weak self] language, style in
                             guard let self, let component = self.component else {
                                 return
                             }

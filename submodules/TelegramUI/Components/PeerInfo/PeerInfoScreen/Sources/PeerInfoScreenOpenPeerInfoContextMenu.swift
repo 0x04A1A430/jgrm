@@ -21,7 +21,7 @@ extension PeerInfoScreenNode {
         }
         let context = self.context
         switch subject {
-        case let .copyJerkgramMetric(text, gesture):
+        case let .copyJgrmMetric(text, gesture):
             guard let source = sourceNode as? ContextExtractedContentContainingNode else {
                 gesture?.cancel()
                 return

@@ -24,7 +24,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -170,7 +170,7 @@ private func ghostBaseV10DRecordNSE(_ name: String, amount: Int = 1) {
     guard amount > 0, let defaults = ghostBaseV10DNSEDefaults() else {
         return
     }
-    let prefix = "jerkgram.V10D.NSE."
+    let prefix = "jgrm.V10D.NSE."
     let key = prefix + name + ".Count"
     defaults.set(defaults.integer(forKey: key) + amount, forKey: key)
     defaults.set(defaults.integer(forKey: prefix + "Total") + amount, forKey: prefix + "Total")
@@ -185,7 +185,7 @@ private func ghostBaseV10DSetNSE(_ key: String, _ value: String) {
     guard let defaults = ghostBaseV10DNSEDefaults() else {
         return
     }
-    defaults.set(value, forKey: "jerkgram.V10D.NSE." + key)
+    defaults.set(value, forKey: "jgrm.V10D.NSE." + key)
     defaults.synchronize()
 }
 
@@ -966,8 +966,8 @@ private final class NotificationServiceHandler {
         let apiHash: String = buildConfig.apiHash
         let languagesCategory = "ios"
 
-        let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+        let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationService",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -977,7 +977,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
 
         let passcodeConfigured = (try? PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))) != nil
         let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationService",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -1009,7 +1009,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
         }
 
         self.accountManager = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationService",
     stage: "account",
     appGroupIdentifier: appGroupName,
@@ -1017,14 +1017,14 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
     detail: "account metadata owner initialized"
 )
 
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationService",
     stage: "root",
     appGroupIdentifier: appGroupName,
     sharedContainerPath: appGroupUrl.path,
     detail: "telegram-data root ready"
 )
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationService",
     stage: "encryption",
     appGroupIdentifier: appGroupName,

@@ -28,7 +28,7 @@ extension ChatControllerImpl {
                 let context = self.context
                 
                 let localOnly = self.chatLocation.peerId?.namespace == Namespaces.Peer.SecretChat
-                let localTranslation = localOnly || (jerkgramEnhancedTranslationEnabled(context: context) && !context.isPremium)
+                let localTranslation = localOnly || (jgrmEnhancedTranslationEnabled(context: context) && !context.isPremium)
                 var inputText = inputText
                 if !localTranslation, !localOnly, case let .rich(instantPage) = inputText, !instantPage.isComplete, let richMessageId {
                     // Nothing shows while this runs, so it is bounded: past it the sheet opens with the partial page,

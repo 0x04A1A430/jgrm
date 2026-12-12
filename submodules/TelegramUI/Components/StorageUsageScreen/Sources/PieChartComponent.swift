@@ -1428,7 +1428,7 @@ final class PieChartComponent: Component {
 }
 
 /// Account-local storage categories rendered by Telegram's original chart.
-public struct JerkgramStorageChartCategory {
+public struct JgrmStorageChartCategory {
     public let id: String
     public let title: String
     public let bytes: Int64
@@ -1445,17 +1445,17 @@ public struct JerkgramStorageChartCategory {
 /// The storage screen's chart, animated center total, native selectable category legend
 /// and action block. Selection uses StorageCategoriesComponent; explicit local deletion never
 /// calls Telegram's clearStorage cache API.
-private final class JerkgramStorageOverviewComponent: Component {
+private final class JgrmStorageOverviewComponent: Component {
     typealias EnvironmentType = Empty
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let categories: [JerkgramStorageChartCategory]
+    let categories: [JgrmStorageChartCategory]
     let safeInsets: UIEdgeInsets
     let decimalSeparator: String
     let isCleaning: Bool
     let cleanup: (Set<String>) -> Void
 
-    init(theme: PresentationTheme, strings: PresentationStrings, categories: [JerkgramStorageChartCategory], safeInsets: UIEdgeInsets, decimalSeparator: String, isCleaning: Bool, cleanup: @escaping (Set<String>) -> Void) {
+    init(theme: PresentationTheme, strings: PresentationStrings, categories: [JgrmStorageChartCategory], safeInsets: UIEdgeInsets, decimalSeparator: String, isCleaning: Bool, cleanup: @escaping (Set<String>) -> Void) {
         self.theme = theme
         self.strings = strings
         self.categories = categories
@@ -1465,7 +1465,7 @@ private final class JerkgramStorageOverviewComponent: Component {
         self.cleanup = cleanup
     }
 
-    static func == (lhs: JerkgramStorageOverviewComponent, rhs: JerkgramStorageOverviewComponent) -> Bool {
+    static func == (lhs: JgrmStorageOverviewComponent, rhs: JgrmStorageOverviewComponent) -> Bool {
         return lhs.theme === rhs.theme && lhs.strings === rhs.strings && lhs.safeInsets == rhs.safeInsets && lhs.decimalSeparator == rhs.decimalSeparator && lhs.isCleaning == rhs.isCleaning && lhs.categories.count == rhs.categories.count && zip(lhs.categories, rhs.categories).allSatisfy { a, b in
             a.id == b.id && a.title == b.title && a.bytes == b.bytes && a.color == b.color
         }
@@ -1485,7 +1485,7 @@ private final class JerkgramStorageOverviewComponent: Component {
             (self.chart.view as? PieChartComponent.View)?.setAnimationVisible(visible)
         }
 
-        func update(component: JerkgramStorageOverviewComponent, availableSize: CGSize, state: EmptyComponentState, transition: ComponentTransition) -> CGSize {
+        func update(component: JgrmStorageOverviewComponent, availableSize: CGSize, state: EmptyComponentState, transition: ComponentTransition) -> CGSize {
             let ru = component.strings.baseLanguageCode.lowercased().hasPrefix("ru")
             // Keys identify display categories only, never Telegram cache kinds.
             func key(_ id: String) -> StorageUsageScreenComponent.Category {
@@ -1584,7 +1584,7 @@ private final class JerkgramStorageOverviewComponent: Component {
 
 /// Hosted inside a native ListViewItem; ItemList owns navigation insets,
 /// scrolling and policy rows, so no nested scroll view fights gesture handling.
-public final class JerkgramStorageOverviewView: UIView {
+public final class JgrmStorageOverviewView: UIView {
     private let overview = ComponentView<Empty>()
     private var animationVisible = false
     public override init(frame: CGRect) { super.init(frame: frame) }
@@ -1592,12 +1592,12 @@ public final class JerkgramStorageOverviewView: UIView {
 
     public func setChartAnimationVisible(_ visible: Bool) {
         self.animationVisible = visible
-        (self.overview.view as? JerkgramStorageOverviewComponent.View)?.setChartAnimationVisible(visible)
+        (self.overview.view as? JgrmStorageOverviewComponent.View)?.setChartAnimationVisible(visible)
     }
 
     @discardableResult
-    public func update(theme: PresentationTheme, strings: PresentationStrings, categories: [JerkgramStorageChartCategory], width: CGFloat, safeInsets: UIEdgeInsets, isCleaning: Bool, decimalSeparator: String? = nil, cleanup: @escaping (Set<String>) -> Void) -> CGSize {
-        let size = self.overview.update(transition: .immediate, component: AnyComponent(JerkgramStorageOverviewComponent(theme: theme, strings: strings, categories: categories, safeInsets: safeInsets, decimalSeparator: decimalSeparator ?? Locale(identifier: strings.baseLanguageCode).decimalSeparator ?? ".", isCleaning: isCleaning, cleanup: cleanup)), environment: {}, containerSize: CGSize(width: width, height: 10000.0))
+    public func update(theme: PresentationTheme, strings: PresentationStrings, categories: [JgrmStorageChartCategory], width: CGFloat, safeInsets: UIEdgeInsets, isCleaning: Bool, decimalSeparator: String? = nil, cleanup: @escaping (Set<String>) -> Void) -> CGSize {
+        let size = self.overview.update(transition: .immediate, component: AnyComponent(JgrmStorageOverviewComponent(theme: theme, strings: strings, categories: categories, safeInsets: safeInsets, decimalSeparator: decimalSeparator ?? Locale(identifier: strings.baseLanguageCode).decimalSeparator ?? ".", isCleaning: isCleaning, cleanup: cleanup)), environment: {}, containerSize: CGSize(width: width, height: 10000.0))
         self.setChartAnimationVisible(self.animationVisible)
         if let view = self.overview.view {
             if view.superview == nil { self.addSubview(view) }

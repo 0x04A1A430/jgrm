@@ -169,9 +169,9 @@ func chatHistoryEntriesForView(
     }
     
     // One preference snapshot per mapping, rather than one locked lookup per entry.
-    let ghostBaseShowDeleted = ((JerkgramHotSettings.object(forKey: "jerkgram.Messages.ShowDeleted") as? Bool) ?? true)
+    let ghostBaseShowDeleted = ((JgrmHotSettings.object(forKey: "jgrm.Messages.ShowDeleted") as? Bool) ?? true)
 
-    let blockedMessageFilter = JerkgramBlockedReactionPolicy.messageFilterSnapshot(
+    let blockedMessageFilter = JgrmBlockedReactionPolicy.messageFilterSnapshot(
         accountPeerId: context.account.peerId,
         chatPeer: chatPeer
     )

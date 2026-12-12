@@ -72,7 +72,7 @@ extension PeerInfoScreenNode {
         }
     }
     
-    func jerkgramCanForwardFromProfile(message: EngineRawMessage, actions: ChatAvailableMessageActions, isScreenCopyProtected: Bool) -> Bool {
+    func jgrmCanForwardFromProfile(message: EngineRawMessage, actions: ChatAvailableMessageActions, isScreenCopyProtected: Bool) -> Bool {
         guard actions.options.contains(.forward), message.id.peerId.namespace != Namespaces.Peer.SecretChat,
               !message.containsSecretMedia, message.minAutoremoveOrClearTimeout == nil,
               !message.media.contains(where: { $0 is TelegramMediaPaidContent || $0 is TelegramMediaAction || $0 is TelegramMediaExpiredContent }) else {
@@ -80,8 +80,8 @@ extension PeerInfoScreenNode {
         }
         let sourceProtected = actions.isCopyProtected || message.isCopyProtected() || isScreenCopyProtected
             || message.peers[message.id.peerId]?.isCopyProtectionEnabled == true
-        return !sourceProtected || (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true)
-            && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.ChatForward") as? Bool) ?? true))
+        return !sourceProtected || (((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true)
+            && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.ChatForward") as? Bool) ?? true))
     }
 
     func forwardMessages(messageIds: Set<EngineMessage.Id>?, options: ChatInterfaceForwardOptionsState? = nil) {

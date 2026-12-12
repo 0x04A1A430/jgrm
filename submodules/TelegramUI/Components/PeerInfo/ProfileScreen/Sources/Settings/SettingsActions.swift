@@ -24,7 +24,7 @@ import SettingsModel
 /// Where a Settings row (or one of its actions) goes: today's `PeerInfoSettingsSection` (`PeerInfoScreen.swift`), for
 /// the Settings tab.
 enum SettingsDestination {
-    case jerkgram(String)
+    case jgrm(String)
     case avatar
     case edit
     case proxy
@@ -123,7 +123,7 @@ extension SettingsScreen {
     func openSettings(_ destination: SettingsDestination) {
         let context = self.context
         switch destination {
-        case let .jerkgram(initialPage):
+        case let .jgrm(initialPage):
             self.push(ghostBaseSettingsController(context: context, initialPage: initialPage))
         case .avatar:
             self.openAvatarForEditing()

@@ -88,8 +88,8 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
     }
     
     private var ghostBaseGlassEnabled: Bool
-    public var jerkgramUsesNativePaneAppearance = false
-    private var jerkgramVisualRevision: UInt64 = 0
+    public var jgrmUsesNativePaneAppearance = false
+    private var jgrmVisualRevision: UInt64 = 0
     private let backgroundNode: ASDisplayNode
     /// v2: the page's colour (`PeerInfoIslandPane.updateIslandMaskColor`, the plain one while its tabs are pinned), which
     /// the pane's background and its bottom panel's edge take instead of the grouped one, so it has no background of its
@@ -1513,12 +1513,12 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
         }
     }
 
-    public func updateJerkgramVisualState(glassEnabled: Bool, revision: UInt64) {
-        guard self.ghostBaseGlassEnabled != glassEnabled || self.jerkgramVisualRevision != revision else {
+    public func updateJgrmVisualState(glassEnabled: Bool, revision: UInt64) {
+        guard self.ghostBaseGlassEnabled != glassEnabled || self.jgrmVisualRevision != revision else {
             return
         }
         self.ghostBaseGlassEnabled = glassEnabled
-        self.jerkgramVisualRevision = revision
+        self.jgrmVisualRevision = revision
     }
 
     public func update(size: CGSize, topInset: CGFloat, sideInset: CGFloat, bottomInset: CGFloat, deviceMetrics: DeviceMetrics, visibleHeight: CGFloat, isScrollingLockedAtTop: Bool, expandProgress: CGFloat, navigationHeight: CGFloat, presentationData: PresentationData, synchronous: Bool, transition: ContainedViewLayoutTransition) {
@@ -1528,7 +1528,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
         let backgroundColor: UIColor = self.ghostBaseGlassEnabled ? .clear : (self.pageColor ?? presentationData.theme.list.blocksBackgroundColor)
         // In V2 the page already owns the backdrop. The pane's existing
         // backing and matching bottom edge are the only surfaces to change.
-        if self.ghostBaseGlassEnabled && !self.jerkgramUsesNativePaneAppearance {
+        if self.ghostBaseGlassEnabled && !self.jgrmUsesNativePaneAppearance {
             self.backgroundColor = .clear
 
             self.backgroundNode.backgroundColor =
@@ -1556,10 +1556,10 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, PeerI
         
         let visibleBounds = self.scrollNode.bounds.insetBy(dx: 0.0, dy: -10.0)
         
-        self.giftsListView.jerkgramGlassEnabled = self.jerkgramUsesNativePaneAppearance
+        self.giftsListView.jgrmGlassEnabled = self.jgrmUsesNativePaneAppearance
             ? GhostBaseGlassStyle.allowsTransparentSurfaces && GhostBaseProfileBlurSettings.loadEnabled() != nil
             : self.ghostBaseGlassEnabled
-        self.giftsListView.jerkgramUsesNativePaneAppearance = self.jerkgramUsesNativePaneAppearance
+        self.giftsListView.jgrmUsesNativePaneAppearance = self.jgrmUsesNativePaneAppearance
         let contentHeight = self.giftsListView.update(size: size, sideInset: sideInset, bottomInset: bottomInset, deviceMetrics: deviceMetrics, visibleHeight: visibleHeight - self.frame.minY, isScrollingLockedAtTop: isScrollingLockedAtTop, expandProgress: expandProgress, presentationData: presentationData, synchronous: synchronous, visibleBounds: visibleBounds, transition: transition)
         transition.updateFrame(view: self.giftsListView, frame: CGRect(origin: CGPoint(), size: CGSize(width: size.width, height: max(size.height, contentHeight))))
         

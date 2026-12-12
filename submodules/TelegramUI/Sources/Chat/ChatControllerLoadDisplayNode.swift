@@ -2807,7 +2807,7 @@ extension ChatControllerImpl {
             guard let strongSelf = self else {
                 return
             }
-            if case let .send(viewOnce) = action, strongSelf.audioRecorderValue != nil, strongSelf.presentationInterfaceState.voiceMessagesAvailable, ((UserDefaults.standard.object(forKey: "jerkgram.Confirm.VoiceSend") as? Bool) ?? true) {
+            if case let .send(viewOnce) = action, strongSelf.audioRecorderValue != nil, strongSelf.presentationInterfaceState.voiceMessagesAvailable, ((UserDefaults.standard.object(forKey: "jgrm.Confirm.VoiceSend") as? Bool) ?? true) {
                 // A voice message leaves only when the user confirms it here (the confirmation can be turned off in
                 // Settings). The recorder keeps running until the answer: sending sends it, cancelling drops it, as
                 // the trash under the mic does.
@@ -4696,7 +4696,7 @@ extension ChatControllerImpl {
                 break
             }
 
-            if useSystemTranslation && self.chatLocation.peerId?.namespace != Namespaces.Peer.SecretChat && !(jerkgramEnhancedTranslationEnabled(context: self.context) && !self.context.isPremium) {
+            if useSystemTranslation && self.chatLocation.peerId?.namespace != Namespaces.Peer.SecretChat && !(jgrmEnhancedTranslationEnabled(context: self.context) && !self.context.isPremium) {
                 presentTranslateScreen(
                     context: self.context,
                     text: text.string,
@@ -4775,11 +4775,11 @@ extension ChatControllerImpl {
             
             let updatedFilter = update(self.presentationInterfaceState.historyFilter)
             guard updatedFilter != self.presentationInterfaceState.historyFilter else { return }
-            self.jerkgramHistoryFilterRequestGeneration &+= 1
-            let filterGeneration = self.jerkgramHistoryFilterRequestGeneration
+            self.jgrmHistoryFilterRequestGeneration &+= 1
+            let filterGeneration = self.jgrmHistoryFilterRequestGeneration
             
             let apply: () -> Void = { [weak self] in
-                guard let self, self.jerkgramHistoryFilterRequestGeneration == filterGeneration else {
+                guard let self, self.jgrmHistoryFilterRequestGeneration == filterGeneration else {
                     return
                 }
                 
@@ -5066,7 +5066,7 @@ extension ChatControllerImpl {
     }
     
 
-private func jerkgramBuild135VisibleUnreadCount(
+private func jgrmBuild135VisibleUnreadCount(
     account: Account,
     peerId: EnginePeer.Id?,
     stockCount: Int
@@ -5076,8 +5076,8 @@ private func jerkgramBuild135VisibleUnreadCount(
     }
     return account.postbox.transaction { transaction -> Int in
         guard let chatPeer = transaction.getPeer(peerId),
-              JerkgramBlockedReactionPolicy.isGroupChat(chatPeer),
-              JerkgramBlockedReactionPolicy.hideBlockedMessages(accountPeerId: account.peerId) else {
+              JgrmBlockedReactionPolicy.isGroupChat(chatPeer),
+              JgrmBlockedReactionPolicy.hideBlockedMessages(accountPeerId: account.peerId) else {
             return stockCount
         }
         let requestedCount = min(512, max(64, stockCount + 32))
@@ -5092,7 +5092,7 @@ private func jerkgramBuild135VisibleUnreadCount(
         )
         var hiddenUnreadCount = 0
         for entry in historyView.entries where !entry.isRead && entry.message.flags.contains(.Incoming) {
-            if JerkgramBlockedReactionPolicy.isMessageHidden(
+            if JgrmBlockedReactionPolicy.isMessageHidden(
                 accountPeerId: account.peerId,
                 chatPeer: chatPeer,
                 message: entry.message
@@ -5128,13 +5128,13 @@ private func jerkgramBuild135VisibleUnreadCount(
             } else {
                 let throttledUnreadCountSignal = combineLatest(
                     self.context.chatLocationUnreadCount(for: self.chatLocation, contextHolder: self.chatLocationContextHolder),
-                    JerkgramBlockedReactionPolicy.presentationUpdates
+                    JgrmBlockedReactionPolicy.presentationUpdates
                 )
                 |> mapToSignal { [weak self] count, _ -> Signal<Int, NoError> in
                     guard let self else {
                         return .single(count)
                     }
-                    return jerkgramBuild135VisibleUnreadCount(
+                    return jgrmBuild135VisibleUnreadCount(
                         account: self.context.account,
                         peerId: self.chatLocation.peerId,
                         stockCount: count
@@ -5196,7 +5196,7 @@ private func jerkgramBuild135VisibleUnreadCount(
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = 0
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = 0
                             } else {
-                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
+                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jgrm.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = reactionCount
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = pollVoteCount
                             }
@@ -5217,7 +5217,7 @@ private func jerkgramBuild135VisibleUnreadCount(
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = 0
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = 0
                             } else {
-                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
+                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jgrm.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = reactionCount
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = pollVoteCount
                             }

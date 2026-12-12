@@ -8,11 +8,11 @@ import FlatSerialization
 
 private func ghostBaseLocalStarsVisualBalance() -> StarsAmount? {
     let defaults = UserDefaults.standard
-    guard defaults.bool(forKey: "jerkgram.Stars.LocalBalance.Enabled") else {
+    guard defaults.bool(forKey: "jgrm.Stars.LocalBalance.Enabled") else {
         return nil
     }
 
-    let rawValue = defaults.string(forKey: "jerkgram.Stars.LocalBalance.Amount") ?? "0"
+    let rawValue = defaults.string(forKey: "jgrm.Stars.LocalBalance.Amount") ?? "0"
     let normalized = rawValue
         .replacingOccurrences(of: " ", with: "")
         .replacingOccurrences(of: ",", with: ".")

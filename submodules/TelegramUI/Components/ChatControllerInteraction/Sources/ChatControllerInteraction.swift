@@ -295,7 +295,7 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     public let openReplyThreadOriginalMessage: (EngineRawMessage) -> Void
     public let openMessageStats: (EngineMessage.Id) -> Void
     public let editMessageMedia: (EngineMessage.Id, Bool) -> Void
-    /// Enters text editing for an editable message (Jerkgram double tap).
+    /// Enters text editing for an editable message (Jgrm double tap).
     public let editMessageText: (EngineMessage.Id) -> Void
     public let copyText: (String) -> Void
     public let displayUndo: (UndoOverlayContent) -> Void

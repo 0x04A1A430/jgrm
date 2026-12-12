@@ -31,19 +31,19 @@
 
 @end
 
-@interface BuildConfig (JerkgramExtensionDiagnostics)
-+ (NSString * _Nonnull)jerkgramExtensionContainerClassificationForPath:(NSString * _Nullable)path
-    NS_SWIFT_NAME(jerkgramExtensionContainerClassification(path:));
-+ (NSString * _Nonnull)jerkgramExtensionBoundarySummaryWithProcess:(NSString * _Nonnull)process
+@interface BuildConfig (JgrmExtensionDiagnostics)
++ (NSString * _Nonnull)jgrmExtensionContainerClassificationForPath:(NSString * _Nullable)path
+    NS_SWIFT_NAME(jgrmExtensionContainerClassification(path:));
++ (NSString * _Nonnull)jgrmExtensionBoundarySummaryWithProcess:(NSString * _Nonnull)process
     stage:(NSString * _Nonnull)stage
     path:(NSString * _Nullable)path
-    NS_SWIFT_NAME(jerkgramExtensionBoundarySummary(process:stage:path:));
-+ (void)jerkgramRecordExtensionDiagnosticWithProcess:(NSString * _Nonnull)process
+    NS_SWIFT_NAME(jgrmExtensionBoundarySummary(process:stage:path:));
++ (void)jgrmRecordExtensionDiagnosticWithProcess:(NSString * _Nonnull)process
     stage:(NSString * _Nonnull)stage
     appGroupIdentifier:(NSString * _Nonnull)appGroupIdentifier
     sharedContainerPath:(NSString * _Nullable)sharedContainerPath
     detail:(NSString * _Nonnull)detail
-    NS_SWIFT_NAME(jerkgramRecordExtensionDiagnostic(process:stage:appGroupIdentifier:sharedContainerPath:detail:));
-+ (NSString * _Nonnull)jerkgramExtensionDiagnosticsReport;
+    NS_SWIFT_NAME(jgrmRecordExtensionDiagnostic(process:stage:appGroupIdentifier:sharedContainerPath:detail:));
++ (NSString * _Nonnull)jgrmExtensionDiagnosticsReport;
 
 @end

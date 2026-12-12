@@ -75,7 +75,7 @@ public final class LocalSavedTagsService {
     fileprivate func bind<T>(_ signal: Signal<T, NoError>) -> Signal<T, NoError> {
         return Signal { subscriber in
             let id = UUID()
-            let policyGeneration = JerkgramLocalPremiumPolicy.generation
+            let policyGeneration = JgrmLocalPremiumPolicy.generation
             let disposable = MetaDisposable()
             let generation: UInt64? = self.delivery.sync {
                 guard !self.disposed else { return nil }
@@ -89,7 +89,7 @@ public final class LocalSavedTagsService {
             disposable.set(signal.start(next: { value in
                 self.delivery.async {
                     guard !self.disposed && self.generation == generation && self.subscriptions[id] != nil,
-                        JerkgramLocalPremiumPolicy.generation == policyGeneration else { return }
+                        JgrmLocalPremiumPolicy.generation == policyGeneration else { return }
                     subscriber.putNext(value)
                 }
             }, completed: {
@@ -107,7 +107,7 @@ public final class LocalSavedTagsService {
     fileprivate func transaction<T>(_ body: @escaping (Transaction) -> Result<T, LocalSavedTagsError>) -> Signal<Result<T, LocalSavedTagsError>, NoError> {
         return self.bind(self.account.postbox.transaction { transaction in
             let active = self.delivery.sync { !self.disposed }
-            guard active, JerkgramLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.selfPeerId.toInt64()) else { return .failure(.unavailable) }
+            guard active, JgrmLocalPremiumPolicy.savedTagsEnabled(accountPeerId: self.selfPeerId.toInt64()) else { return .failure(.unavailable) }
             guard let state = transaction.getState() as? AuthorizedAccountState,
                   state.peerId == self.selfPeerId, state.isTestingEnvironment == self.testingEnvironment else { return .failure(.wrongAccount) }
             return body(transaction)
@@ -119,8 +119,8 @@ public final class LocalSavedTagsService {
     public func catalogueUpdates() -> Signal<Result<LocalSavedTagsCatalogue, LocalSavedTagsError>, NoError> {
         // Existing scalar preferences view is subscribed only by this cold signal.
         let policy: Signal<UInt64, NoError> = Signal { subscriber in
-            subscriber.putNext(JerkgramLocalPremiumPolicy.generation)
-            let observer = NotificationCenter.default.addObserver(forName: JerkgramLocalPremiumPolicy.changed, object: nil, queue: nil) { _ in subscriber.putNext(JerkgramLocalPremiumPolicy.generation) }
+            subscriber.putNext(JgrmLocalPremiumPolicy.generation)
+            let observer = NotificationCenter.default.addObserver(forName: JgrmLocalPremiumPolicy.changed, object: nil, queue: nil) { _ in subscriber.putNext(JgrmLocalPremiumPolicy.generation) }
             return ActionDisposable { NotificationCenter.default.removeObserver(observer) }
         }
         return combineLatest(policy, self.account.postbox.preferencesView(keys: [localSavedTagsRevisionKey()])

@@ -71,10 +71,10 @@ import RichTextEditorCore
 /// module importing both) to keep `EmojiTextAttachmentView` free of a rich-text-editor dependency.
 extension EmojiTextAttachmentView: @retroactive RichTextEmojiView {}
 
-// BEGIN JerkgramSynchronousInputEchoPolicy
+// BEGIN JgrmSynchronousInputEchoPolicy
 /// A one-use observation of the same editor, valid only inside the emitting synchronous call.
 /// Identity alone is insufficient: reentrant changes must also match the live semantic value.
-private struct JerkgramSynchronousInputEcho<Content: Equatable, Configuration: Equatable> {
+private struct JgrmSynchronousInputEcho<Content: Equatable, Configuration: Equatable> {
     private let node: ObjectIdentifier
     private let content: Content
     private let selection: NSRange
@@ -105,9 +105,9 @@ private struct JerkgramSynchronousInputEcho<Content: Equatable, Configuration: E
             && self.displayText.isEqual(to: currentDisplayText()) && currentContent() == content
     }
 }
-// END JerkgramSynchronousInputEchoPolicy
+// END JgrmSynchronousInputEchoPolicy
 
-private struct JerkgramInputEchoConfiguration: Equatable {
+private struct JgrmInputEchoConfiguration: Equatable {
     let theme: ObjectIdentifier
     let baseFontSize: CGFloat
     let spoilersRevealed: Bool
@@ -260,7 +260,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
     public let textInputNodeClippingContainer: UIView
     public let textInputSeparator: GlassBackgroundView.ContentColorView
     public private(set) var richTextInputNode: ChatRichTextInputNode?
-    private var jerkgramSynchronousInputEcho: JerkgramSynchronousInputEcho<ChatInputContent, JerkgramInputEchoConfiguration>?
+    private var jgrmSynchronousInputEcho: JgrmSynchronousInputEcho<ChatInputContent, JgrmInputEchoConfiguration>?
     private var textInputNodeLayout: (frame: CGRect, insets: UIEdgeInsets)?
     
     public let textInputBackgroundNode: ASImageNode
@@ -630,19 +630,19 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         }
     }
             
-    private func consumeJerkgramSynchronousInputEcho(_ state: ChatTextInputState, node: ChatRichTextInputNode) -> Bool {
-        guard var echo = self.jerkgramSynchronousInputEcho else {
+    private func consumeJgrmSynchronousInputEcho(_ state: ChatTextInputState, node: ChatRichTextInputNode) -> Bool {
+        guard var echo = self.jgrmSynchronousInputEcho else {
             return false
         }
         // A mismatch also consumes the event. Never carry provenance across a nested/external set.
-        self.jerkgramSynchronousInputEcho = nil
+        self.jgrmSynchronousInputEcho = nil
         guard !node.usesNativeRichTextEngine, let interfaceState = self.presentationInterfaceState,
             let textView = node.inputView as? UITextView, textView.markedTextRange == nil,
             (echo.literalText as NSString).isEqual(to: node.text),
             node.selectedRange == NSRange(location: state.selectionRange.lowerBound, length: state.selectionRange.count) else {
             return false
         }
-        let configuration = JerkgramInputEchoConfiguration(
+        let configuration = JgrmInputEchoConfiguration(
             theme: ObjectIdentifier(interfaceState.theme),
             baseFontSize: chatTextInputBaseFontSize(for: interfaceState.fontSize),
             spoilersRevealed: node.spoilersRevealed,
@@ -725,7 +725,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             if !richTextInputNode.usesNativeRichTextEngine {
                 richTextInputNode.applyRenderingConfig(context: context, baseFontSize: baseFontSize, textColor: textColor, primaryTextColor: primaryTextColor, accentTextColor: accentTextColor, spoilersRevealed: richTextInputNode.spoilersRevealed, availableEmojis: (self.context?.animatedEmojiStickersValue.keys).flatMap(Set.init) ?? Set(), emojiViewProvider: self.emojiViewProvider)
             }
-            if !self.consumeJerkgramSynchronousInputEcho(state, node: richTextInputNode) {
+            if !self.consumeJgrmSynchronousInputEcho(state, node: richTextInputNode) {
                 if richTextInputNode.usesNativeRichTextEngine {
                     // Pass the model content DIRECTLY (not via `state.inputText`, which flattens structural blocks through
                     // `NSAttributedString`) — see `inputTextState`. Flat for the legacy node, lossless for native.
@@ -779,7 +779,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             if !richTextInputNode.usesNativeRichTextEngine {
                 richTextInputNode.applyRenderingConfig(context: context, baseFontSize: baseFontSize, textColor: textColor, primaryTextColor: primaryTextColor, accentTextColor: accentTextColor, spoilersRevealed: richTextInputNode.spoilersRevealed, availableEmojis: (self.context?.animatedEmojiStickersValue.keys).flatMap(Set.init) ?? Set(), emojiViewProvider: self.emojiViewProvider)
             }
-            if !self.consumeJerkgramSynchronousInputEcho(state, node: richTextInputNode) {
+            if !self.consumeJgrmSynchronousInputEcho(state, node: richTextInputNode) {
                 if richTextInputNode.usesNativeRichTextEngine {
                     // Pass the model content DIRECTLY (not via `state.inputText`, which flattens structural blocks through
                     // `NSAttributedString`) — see `inputTextState`. Flat for the legacy node, lossless for native.
@@ -2100,8 +2100,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         deviceMetrics: DeviceMetrics,
         isMediaInputExpanded: Bool
     ) -> CGFloat {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.inputLayout)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.inputLayout)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         self.isUpdating = true
         defer {
             self.isUpdating = false
@@ -2533,8 +2533,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                 // attributes take the new size immediately rather than on the next keystroke.
                 let fullTranslucency = context.sharedContext.energyUsageSettings.fullTranslucency
             do {
-                let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.inputDecorate)
-                defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+                let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.inputDecorate)
+                defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
                 richTextInputNode.decorateAfterTextChange(context: context, baseFontSize: chatTextInputBaseFontSize(for: interfaceState.fontSize), textColor: interfaceState.theme.chat.inputPanel.inputTextColor, primaryTextColor: interfaceState.theme.chat.inputPanel.primaryTextColor, accentTextColor: interfaceState.theme.chat.inputPanel.panelControlAccentColor, spoilersRevealed: richTextInputNode.spoilersRevealed, fullTranslucency: fullTranslucency, availableEmojis: (self.context?.animatedEmojiStickersValue.keys).flatMap(Set.init) ?? Set(), emojiViewProvider: self.emojiViewProvider)
             }
             }
@@ -4896,8 +4896,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
     }
     
     public func chatInputTextNodeDidUpdateText() {
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.inputText)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.inputText)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         if self.ignoreChatInputTextNodeDidUpdateText {
             return
         }
@@ -4918,10 +4918,10 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                 // skip the second model-to-display conversion and full maintenance pass. A live read
                 // in the consumer rejects reentrant edits; native editors keep their own echo guard.
                 if !richTextInputNode.usesNativeRichTextEngine {
-                    self.jerkgramSynchronousInputEcho = JerkgramSynchronousInputEcho(
+                    self.jgrmSynchronousInputEcho = JgrmSynchronousInputEcho(
                         node: richTextInputNode, content: inputTextState.content,
                         selection: NSRange(location: inputTextState.selectionRange.lowerBound, length: inputTextState.selectionRange.count),
-                        configuration: JerkgramInputEchoConfiguration(
+                        configuration: JgrmInputEchoConfiguration(
                             theme: ObjectIdentifier(presentationInterfaceState.theme), baseFontSize: baseFontSize,
                             spoilersRevealed: spoilersRevealed, fullTranslucency: fullTranslucency,
                             availableEmojis: availableEmojis),
@@ -4929,9 +4929,9 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                         displayText: richTextInputNode.attributedText ?? NSAttributedString()
                     )
                 }
-                defer { self.jerkgramSynchronousInputEcho = nil }
+                defer { self.jgrmSynchronousInputEcho = nil }
                 self.interfaceInteraction?.updateTextInputStateAndMode({ _, inputMode in return (inputTextState, inputMode) })
-                self.jerkgramSynchronousInputEcho = nil
+                self.jgrmSynchronousInputEcho = nil
             }
             self.interfaceInteraction?.updateInputLanguage({ _ in return self.richTextInputNode?.primaryLanguage })
             self.updateTextNodeText(animated: true)
@@ -6788,8 +6788,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         if self.dictationStorage?.sendTapped() == true {
             return
         }
-        let jgOperation = JerkgramPerformanceDiagnostics.shared.beginOperation(.inputSend)
-        defer { JerkgramPerformanceDiagnostics.shared.endOperation(jgOperation) }
+        let jgOperation = JgrmPerformanceDiagnostics.shared.beginOperation(.inputSend)
+        defer { JgrmPerformanceDiagnostics.shared.endOperation(jgOperation) }
         if let richTextInputNode = self.richTextInputNode, let presentationInterfaceState = self.presentationInterfaceState, let editMessage = presentationInterfaceState.interfaceState.editMessage, let inputTextMaxLength = editMessage.inputTextMaxLength {
             let textCount = Int32(self.richTextInputNode?.text.count ?? 0)
             let remainingCount = inputTextMaxLength - textCount

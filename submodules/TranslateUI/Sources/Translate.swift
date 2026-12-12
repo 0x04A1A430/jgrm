@@ -172,7 +172,7 @@ public func normalizeTranslationLanguage(_ code: String) -> String {
 }
 
 public func canTranslateChats(context: AccountContext) -> Bool {
-    if jerkgramEnhancedTranslationEnabled(context: context) { return true }
+    if jgrmEnhancedTranslationEnabled(context: context) { return true }
     let translationConfiguration = TranslationConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     var chatTranslationAvailable = true
     switch translationConfiguration.auto {
@@ -216,7 +216,7 @@ public func canTranslateText(context: AccountContext, text: String, showTranslat
                 
         let dontTranslateLanguages = effectiveIgnoredTranslationLanguages(context: context, ignoredLanguages: ignoredLanguages)
         
-        return translationAvailability(text: text, showTranslate: showTranslate, showTranslateIfTopical: showTranslateIfTopical, translateButtonAvailable: translateButtonAvailable || jerkgramEnhancedTranslationEnabled(context: context), dontTranslateLanguages: dontTranslateLanguages)
+        return translationAvailability(text: text, showTranslate: showTranslate, showTranslateIfTopical: showTranslateIfTopical, translateButtonAvailable: translateButtonAvailable || jgrmEnhancedTranslationEnabled(context: context), dontTranslateLanguages: dontTranslateLanguages)
     } else {
         return (false, nil)
     }
@@ -343,7 +343,7 @@ class ExternalTranslationTrigger: ObservableObject {
 // JG174 translation queue begin
 // Main-queue coordinator. Physical work remains active until the framework returns,
 // even when all subscribers cancel. Keys stay in-process; Apple sees opaque indices.
-private final class JerkgramTranslationQueue {
+private final class JgrmTranslationQueue {
     final class Job {
         let id: Int
         let texts: [AnyHashable: String]
@@ -481,9 +481,9 @@ private final class JerkgramTranslationQueue {
 private struct TranslationViewImpl: View {
     @State private var configuration: TranslationSession.Configuration?
     @ObservedObject var externalCondition: ExternalTranslationTrigger
-    private let taskContainer: Atomic<JerkgramTranslationQueue>
+    private let taskContainer: Atomic<JgrmTranslationQueue>
 
-    init(externalCondition: ExternalTranslationTrigger, taskContainer: Atomic<JerkgramTranslationQueue>) {
+    init(externalCondition: ExternalTranslationTrigger, taskContainer: Atomic<JgrmTranslationQueue>) {
         self.externalCondition = externalCondition; self.taskContainer = taskContainer
     }
 
@@ -558,7 +558,7 @@ private struct TranslationViewImpl: View {
 public final class ExperimentalInternalTranslationServiceImpl: ExperimentalInternalTranslationService {
     private final class Impl {
         private let hostingController: UIViewController
-        private let taskContainer = Atomic(value: JerkgramTranslationQueue())
+        private let taskContainer = Atomic(value: JgrmTranslationQueue())
         private let taskTrigger = ExternalTranslationTrigger()
 
         init(view: UIView) {
@@ -606,25 +606,25 @@ public final class ExperimentalInternalTranslationServiceImpl: ExperimentalInter
     }
 }
 
-public func jerkgramEnhancedTranslationEnabled(context: AccountContext) -> Bool {
-    return JerkgramTranslationSettings.enabled(accountPeerId: context.account.peerId.toInt64())
+public func jgrmEnhancedTranslationEnabled(context: AccountContext) -> Bool {
+    return JgrmTranslationSettings.enabled(accountPeerId: context.account.peerId.toInt64())
 }
 
-public func jerkgramTranslationPolicyChanges(context: AccountContext) -> Signal<UInt64, NoError> {
+public func jgrmTranslationPolicyChanges(context: AccountContext) -> Signal<UInt64, NoError> {
     return Signal { subscriber in
         let accountPeerId = context.account.peerId.toInt64()
-        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramTranslationPolicyChanged"), object: nil, queue: nil) { notification in
+        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("JgrmTranslationPolicyChanged"), object: nil, queue: nil) { notification in
             guard notification.object as? Int64 == accountPeerId else { return }
-            subscriber.putNext(JerkgramTranslationSettings.generation(accountPeerId: accountPeerId))
+            subscriber.putNext(JgrmTranslationSettings.generation(accountPeerId: accountPeerId))
         }
-        subscriber.putNext(JerkgramTranslationSettings.generation(accountPeerId: accountPeerId))
+        subscriber.putNext(JgrmTranslationSettings.generation(accountPeerId: accountPeerId))
         return ActionDisposable { NotificationCenter.default.removeObserver(observer) }
     }
 }
 
 // Selection translation uses the same bounded route as chat translation. Real
 // Premium remains on the native compose path at the caller.
-public func jerkgramTranslateText(context: AccountContext, text: String, entities: [MessageTextEntity] = [], fromLang: String?, toLang: String, localOnly: Bool = false) -> Signal<(String, [MessageTextEntity])?, TelegramCore.TranslationError> {
+public func jgrmTranslateText(context: AccountContext, text: String, entities: [MessageTextEntity] = [], fromLang: String?, toLang: String, localOnly: Bool = false) -> Signal<(String, [MessageTextEntity])?, TelegramCore.TranslationError> {
     // A manual screen can open before any chat has installed the system host.
     // Subscribe on main so host creation is idempotent across all entry points;
     // the engine still owns bounded asynchronous backend work and cancellation.

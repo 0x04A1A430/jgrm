@@ -2108,7 +2108,7 @@ func _internal_deleteStories(account: Account, peerId: PeerId, ids: [Int32]) -> 
 }
 
 func _internal_markStoryAsSeen(account: Account, peerId: PeerId, id: Int32, asPinned: Bool) -> Signal<Never, NoError> {
-    let ghostBaseReadGhostExtras = JerkgramGhostModePolicy.shared.shouldSuppress(accountPeerId: account.peerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages)
+    let ghostBaseReadGhostExtras = JgrmGhostModePolicy.shared.shouldSuppress(accountPeerId: account.peerId.toInt64(), peerId: peerId.toInt64(), flag: .readMessages)
     if ghostBaseReadGhostExtras {
         return .complete()
     }

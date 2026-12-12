@@ -4,20 +4,20 @@ import SwiftSignalKit
 internal import TelegramApi
 
 
-// BEGIN JERKGRAM DEFAULT FOLDER FOUNDATION
-public enum JerkgramDefaultFolderSettings {
-    // Master switch of the Jerkgram folder policy (start folder + its order). Read live from the runtime key the
+// BEGIN JGRM DEFAULT FOLDER FOUNDATION
+public enum JgrmDefaultFolderSettings {
+    // Master switch of the Jgrm folder policy (start folder + its order). Read live from the runtime key the
     // settings page projects, so a toggle takes effect without a relaunch; off until the user opts in.
     public static var runtimeEnabled: Bool {
-        return (UserDefaults.standard.object(forKey: JerkgramDefaultFolderSettings.preferenceKey) as? Bool) ?? false
+        return (UserDefaults.standard.object(forKey: JgrmDefaultFolderSettings.preferenceKey) as? Bool) ?? false
     }
-    public static let preferenceKey = "jerkgram.UnlockDefaultChatFolder"
-    public static let changed = Notification.Name("JerkgramDefaultFolderPolicyChanged")
+    public static let preferenceKey = "jgrm.UnlockDefaultChatFolder"
+    public static let changed = Notification.Name("JgrmDefaultFolderPolicyChanged")
     private static let lock = NSLock()
     private static var values: [Int64: (Bool, UInt64)] = [:]
     private static var order: [Int64] = []
     private static var epoch: UInt64 = 0
-    public static func scopedKey(accountPeerId: Int64) -> String { return "jerkgram.account.\(accountPeerId).setting.\(preferenceKey)" }
+    public static func scopedKey(accountPeerId: Int64) -> String { return "jgrm.account.\(accountPeerId).setting.\(preferenceKey)" }
     private static func value(_ id: Int64) -> (Bool, UInt64) {
         if let value = values[id] { return value }
         epoch &+= 1
@@ -45,9 +45,9 @@ public enum JerkgramDefaultFolderSettings {
 }
 
 // Pure policy is shared by presentation, both reorder surfaces and transaction cleanup.
-public enum JerkgramFolderOrder {
+public enum JgrmFolderOrder {
     public static func startupReady(enabled: Bool, premium: Bool?, localRead: Bool) -> Bool {
-        return localRead && (!JerkgramDefaultFolderSettings.runtimeEnabled || !enabled || premium != nil)
+        return localRead && (!JgrmDefaultFolderSettings.runtimeEnabled || !enabled || premium != nil)
     }
     public static func bounded(_ ids: [Int32]) -> [Int32] {
         var result: [Int32] = []
@@ -62,7 +62,7 @@ public enum JerkgramFolderOrder {
         return result
     }
     public static func effective(native: [Int32], saved: [Int32], allowed: Set<Int32>, active: Bool) -> [Int32] {
-        guard JerkgramDefaultFolderSettings.runtimeEnabled && active else { return native }
+        guard JgrmDefaultFolderSettings.runtimeEnabled && active else { return native }
         let movable = [Int32(0)] + native.filter { $0 != 0 && allowed.contains($0) }
         let movableSet = Set(movable)
         var result = bounded(saved).filter { movableSet.contains($0) }
@@ -89,11 +89,11 @@ public enum JerkgramFolderOrder {
         return result
     }
     public static func proposalIsCurrent(enabled: Bool, premium: Bool?, generation: UInt64, proposedGeneration: UInt64) -> Bool {
-        return JerkgramDefaultFolderSettings.runtimeEnabled && enabled && premium == false && generation == proposedGeneration
+        return JgrmDefaultFolderSettings.runtimeEnabled && enabled && premium == false && generation == proposedGeneration
     }
 }
 
-struct JerkgramFolderProposalToken {
+struct JgrmFolderProposalToken {
     private let lifetime: ObjectIdentifier
     let generation: UInt64
     init(lifetime: AnyObject, generation: UInt64) {
@@ -105,9 +105,9 @@ struct JerkgramFolderProposalToken {
     }
 }
 
-private struct JerkgramDefaultFolderOrder: Codable, Equatable {
+private struct JgrmDefaultFolderOrder: Codable, Equatable {
     let ids: [Int32]
-    init(ids: [Int32]) { self.ids = JerkgramFolderOrder.bounded(ids) }
+    init(ids: [Int32]) { self.ids = JgrmFolderOrder.bounded(ids) }
     private enum CodingKeys: String, CodingKey { case ids }
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -118,7 +118,7 @@ private struct JerkgramDefaultFolderOrder: Codable, Equatable {
         self.init(ids: ids)
     }
 }
-// END JERKGRAM DEFAULT FOLDER FOUNDATION
+// END JGRM DEFAULT FOLDER FOUNDATION
 
 public struct ChatListFilterPeerCategories: OptionSet, Hashable {
     public var rawValue: Int32
@@ -415,7 +415,7 @@ public enum ChatListFilter: Codable, Equatable {
     case allChats
     case filter(id: Int32, title: ChatFolderTitle, emoticon: String?, data: ChatListFilterData)
     
-    public var isJerkgramLocal: Bool { return self.id < -1 }
+    public var isJgrmLocal: Bool { return self.id < -1 }
 
     public var id: Int32 {
         switch self {
@@ -701,7 +701,7 @@ public enum RequestUpdateChatListFilterError {
 /// `retryingTransientErrors`: the folders' sync asks a transient error again with the account's backoff, so only a
 /// definite answer fails it (M6's O-6); an interactive call fails on any error, as before.
 func _internal_requestUpdateChatListFilter(postbox: Postbox, network: Network, id: Int32, filter: ChatListFilter?, retryingTransientErrors: Bool = false, once: SyncCoreOutboxAttempt? = nil) -> Signal<Never, RequestUpdateChatListFilterError> {
-    guard id >= 0, filter?.isJerkgramLocal != true else { return .fail(.generic) }
+    guard id >= 0, filter?.isJgrmLocal != true else { return .fail(.generic) }
     return postbox.transaction { transaction -> Api.DialogFilter? in
         return filter?.apiFilter(transaction: transaction)
     }
@@ -1228,10 +1228,10 @@ struct ChatListFiltersState: Codable, Equatable {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
 
         self.filters = try container.decode([ChatListFilter].self, forKey: "filters")
-        let local = try container.decodeIfPresent([ChatListFilter].self, forKey: "jerkgramLocalFolders") ?? []
+        let local = try container.decodeIfPresent([ChatListFilter].self, forKey: "jgrmLocalFolders") ?? []
         if !local.isEmpty {
-            let order = try container.decodeIfPresent([Int32].self, forKey: "jerkgramVisibleFolderOrder") ?? []
-            self.filters = jerkgramPlaceLocalFolders(local.filter(\.isJerkgramLocal), in: self.filters, order: order)
+            let order = try container.decodeIfPresent([Int32].self, forKey: "jgrmVisibleFolderOrder") ?? []
+            self.filters = jgrmPlaceLocalFolders(local.filter(\.isJgrmLocal), in: self.filters, order: order)
         }
         self.remoteFilters = try container.decodeIfPresent([ChatListFilter].self, forKey: "remoteFilters")
         self.updates = try container.decodeIfPresent([ChatListFilterUpdates].self, forKey: "updates") ?? []
@@ -1242,11 +1242,11 @@ struct ChatListFiltersState: Codable, Equatable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: StringCodingKey.self)
 
-        try container.encode(self.filters.filter { !$0.isJerkgramLocal }, forKey: "filters")
-        let local = self.filters.filter(\.isJerkgramLocal)
+        try container.encode(self.filters.filter { !$0.isJgrmLocal }, forKey: "filters")
+        let local = self.filters.filter(\.isJgrmLocal)
         if !local.isEmpty {
-            try container.encode(local, forKey: "jerkgramLocalFolders")
-            try container.encode(self.filters.map(\.id), forKey: "jerkgramVisibleFolderOrder")
+            try container.encode(local, forKey: "jgrmLocalFolders")
+            try container.encode(self.filters.map(\.id), forKey: "jgrmVisibleFolderOrder")
         }
         try container.encodeIfPresent(self.remoteFilters, forKey: "remoteFilters")
         try container.encode(self.updates, forKey: "updates")
@@ -1262,13 +1262,13 @@ struct ChatListFiltersState: Codable, Equatable {
     }
 }
 
-public struct JerkgramChatListFilterProposal {
-    fileprivate let token: JerkgramFolderProposalToken
+public struct JgrmChatListFilterProposal {
+    fileprivate let token: JgrmFolderProposalToken
     fileprivate let nativeIds: [Int32]
     fileprivate let allowedIds: Set<Int32>
 }
 
-public struct JerkgramChatListFilterSnapshot {
+public struct JgrmChatListFilterSnapshot {
     public let filters: [ChatListFilter]
     public let nativeFilters: [ChatListFilter]
     public let isPremium: Bool?
@@ -1280,36 +1280,36 @@ public struct JerkgramChatListFilterSnapshot {
     public let generation: UInt64
     public let localActive: Bool
     public let defaultMissing: Bool
-    public let proposal: JerkgramChatListFilterProposal?
-    public var startupReady: Bool { return JerkgramFolderOrder.startupReady(enabled: self.policyEnabled, premium: self.isPremium, localRead: self.localReady) }
+    public let proposal: JgrmChatListFilterProposal?
+    public var startupReady: Bool { return JgrmFolderOrder.startupReady(enabled: self.policyEnabled, premium: self.isPremium, localRead: self.localReady) }
     public func normalizedOrder(_ ids: [Int32]) -> [Int32] {
-        return JerkgramFolderOrder.effective(native: self.nativeFilters.map { $0.id }, saved: ids, allowed: self.allowedIds, active: self.localActive)
+        return JgrmFolderOrder.effective(native: self.nativeFilters.map { $0.id }, saved: ids, allowed: self.allowedIds, active: self.localActive)
     }
 }
 
-private func jerkgramFolderPolicy(accountPeerId: Int64) -> Signal<(enabled: Bool, generation: UInt64), NoError> {
+private func jgrmFolderPolicy(accountPeerId: Int64) -> Signal<(enabled: Bool, generation: UInt64), NoError> {
     return Signal { subscriber in
-        let observer = NotificationCenter.default.addObserver(forName: JerkgramDefaultFolderSettings.changed, object: nil, queue: nil) { notification in
+        let observer = NotificationCenter.default.addObserver(forName: JgrmDefaultFolderSettings.changed, object: nil, queue: nil) { notification in
             guard let id = notification.object as? Int64, id == accountPeerId else { return }
-            subscriber.putNext(JerkgramDefaultFolderSettings.snapshot(accountPeerId: accountPeerId))
+            subscriber.putNext(JgrmDefaultFolderSettings.snapshot(accountPeerId: accountPeerId))
         }
-        subscriber.putNext(JerkgramDefaultFolderSettings.snapshot(accountPeerId: accountPeerId))
+        subscriber.putNext(JgrmDefaultFolderSettings.snapshot(accountPeerId: accountPeerId))
         return ActionDisposable { NotificationCenter.default.removeObserver(observer) }
     }
 }
 
-func _internal_updatedJerkgramChatListFilters(account: Account) -> Signal<JerkgramChatListFilterSnapshot, NoError> {
-    let preferencesKey = PostboxViewKey.preferences(keys: Set([PreferencesKeys.chatListFilters, PreferencesKeys.jerkgramDefaultFolderOrder, PreferencesKeys.appConfiguration]))
+func _internal_updatedJgrmChatListFilters(account: Account) -> Signal<JgrmChatListFilterSnapshot, NoError> {
+    let preferencesKey = PostboxViewKey.preferences(keys: Set([PreferencesKeys.chatListFilters, PreferencesKeys.jgrmDefaultFolderOrder, PreferencesKeys.appConfiguration]))
     let peerKey = PostboxViewKey.basicPeer(account.peerId)
     return combineLatest(
         account.postbox.combinedView(keys: [preferencesKey, peerKey]),
         account.viewTracker.hiddenChatListFilterIds,
-        jerkgramFolderPolicy(accountPeerId: account.peerId.toInt64())
-    ) |> map { views, hiddenIds, policy -> JerkgramChatListFilterSnapshot in
+        jgrmFolderPolicy(accountPeerId: account.peerId.toInt64())
+    ) |> map { views, hiddenIds, policy -> JgrmChatListFilterSnapshot in
         guard let preferences = views.views[preferencesKey] as? PreferencesView,
               let peerView = views.views[peerKey] as? BasicPeerView else { preconditionFailure() }
         let state = preferences.values[PreferencesKeys.chatListFilters]?.get(ChatListFiltersState.self) ?? .default
-        let saved = preferences.values[PreferencesKeys.jerkgramDefaultFolderOrder]?.get(JerkgramDefaultFolderOrder.self)?.ids ?? [0]
+        let saved = preferences.values[PreferencesKeys.jgrmDefaultFolderOrder]?.get(JgrmDefaultFolderOrder.self)?.ids ?? [0]
         let premium = peerView.peer?.isPremium
         let configuration = preferences.values[PreferencesKeys.appConfiguration]?.get(AppConfiguration.self) ?? .defaultValue
         let limits = EngineConfiguration.UserLimits(UserLimitsConfiguration(appConfiguration: configuration, isPremium: false))
@@ -1317,34 +1317,34 @@ func _internal_updatedJerkgramChatListFilters(account: Account) -> Signal<Jerkgr
         let native = state.filters.filter { !hiddenIds.contains($0.id) }
         let allowed = Set(native.filter { $0.id != 0 }.prefix(limit).map(\.id))
         let active = policy.enabled && premium == false
-        let ids = JerkgramFolderOrder.effective(native: native.map { $0.id }, saved: saved, allowed: allowed, active: active)
+        let ids = JgrmFolderOrder.effective(native: native.map { $0.id }, saved: saved, allowed: allowed, active: active)
         let filters = ids.compactMap { id -> ChatListFilter? in
             if id == 0 { return .allChats }
             return native.first(where: { $0.id == id })
         }
-        return JerkgramChatListFilterSnapshot(filters: filters, nativeFilters: native, isPremium: premium, limits: limits, allowedIds: allowed, localReady: true, policyEnabled: policy.enabled, configuredDefaultId: saved.first ?? 0, generation: policy.generation, localActive: active, defaultMissing: active && saved.first != 0 && !allowed.contains(saved.first ?? 0), proposal: active ? JerkgramChatListFilterProposal(token: JerkgramFolderProposalToken(lifetime: account.postbox, generation: policy.generation), nativeIds: native.map { $0.id }, allowedIds: allowed) : nil)
+        return JgrmChatListFilterSnapshot(filters: filters, nativeFilters: native, isPremium: premium, limits: limits, allowedIds: allowed, localReady: true, policyEnabled: policy.enabled, configuredDefaultId: saved.first ?? 0, generation: policy.generation, localActive: active, defaultMissing: active && saved.first != 0 && !allowed.contains(saved.first ?? 0), proposal: active ? JgrmChatListFilterProposal(token: JgrmFolderProposalToken(lifetime: account.postbox, generation: policy.generation), nativeIds: native.map { $0.id }, allowedIds: allowed) : nil)
     }
 }
 
 // Returns one value even when obsolete: both native Done handlers must finish editing.
-func _internal_updateJerkgramChatListFilterOrder(account: Account, ids: [Int32], proposal: JerkgramChatListFilterProposal) -> Signal<[ChatListFilter], NoError> {
+func _internal_updateJgrmChatListFilterOrder(account: Account, ids: [Int32], proposal: JgrmChatListFilterProposal) -> Signal<[ChatListFilter], NoError> {
     return account.viewTracker.hiddenChatListFilterIds |> take(1) |> mapToSignal { hiddenIds in
         return account.postbox.transaction { transaction -> [ChatListFilter] in
             let state = _internal_currentChatListFiltersState(transaction: transaction)
-            guard JerkgramDefaultFolderSettings.runtimeEnabled else { return state.filters }
-            let policy = JerkgramDefaultFolderSettings.snapshot(accountPeerId: account.peerId.toInt64())
+            guard JgrmDefaultFolderSettings.runtimeEnabled else { return state.filters }
+            let policy = JgrmDefaultFolderSettings.snapshot(accountPeerId: account.peerId.toInt64())
             let premium = transaction.getPeer(account.peerId)?.isPremium
             let configuration = transaction.getPreferencesEntry(key: PreferencesKeys.appConfiguration)?.get(AppConfiguration.self) ?? .defaultValue
             let limit = max(0, Int(UserLimitsConfiguration(appConfiguration: configuration, isPremium: false).maxFoldersCount))
             let native = state.filters.filter { !hiddenIds.contains($0.id) }
             let allowed = Set(native.filter { $0.id != 0 }.prefix(limit).map(\.id))
             guard proposal.token.matches(lifetime: account.postbox, generation: policy.generation),
-                  JerkgramFolderOrder.proposalIsCurrent(enabled: policy.enabled, premium: premium, generation: policy.generation, proposedGeneration: proposal.token.generation),
+                  JgrmFolderOrder.proposalIsCurrent(enabled: policy.enabled, premium: premium, generation: policy.generation, proposedGeneration: proposal.token.generation),
                   proposal.nativeIds == native.map({ $0.id }), proposal.allowedIds == allowed else { return state.filters }
-            let accepted = JerkgramFolderOrder.effective(native: native.map { $0.id }, saved: ids, allowed: allowed, active: true)
-            transaction.updatePreferencesEntry(key: PreferencesKeys.jerkgramDefaultFolderOrder, { _ in PreferencesEntry(JerkgramDefaultFolderOrder(ids: accepted)) })
+            let accepted = JgrmFolderOrder.effective(native: native.map { $0.id }, saved: ids, allowed: allowed, active: true)
+            transaction.updatePreferencesEntry(key: PreferencesKeys.jgrmDefaultFolderOrder, { _ in PreferencesEntry(JgrmDefaultFolderOrder(ids: accepted)) })
             // Preserve every synchronized member, including hidden filters; All is never synthesized into RPC state.
-            let serverIds = JerkgramFolderOrder.server(native: state.filters.map { $0.id }, accepted: accepted.filter { $0 == 0 || allowed.contains($0) })
+            let serverIds = JgrmFolderOrder.server(native: state.filters.map { $0.id }, accepted: accepted.filter { $0 == 0 || allowed.contains($0) })
             _internal_updateChatListFiltersInteractively(transaction: transaction, { current in
                 return serverIds.compactMap { id in current.first(where: { $0.id == id }) }
             })
@@ -1353,25 +1353,25 @@ func _internal_updateJerkgramChatListFilterOrder(account: Account, ids: [Int32],
     }
 }
 
-private func jerkgramPruneDefaultFolderOrder(transaction: Transaction, old: [ChatListFilter], new: [ChatListFilter]) {
-    guard JerkgramDefaultFolderSettings.runtimeEnabled else { return }
+private func jgrmPruneDefaultFolderOrder(transaction: Transaction, old: [ChatListFilter], new: [ChatListFilter]) {
+    guard JgrmDefaultFolderSettings.runtimeEnabled else { return }
     guard !Set(old.map { $0.id }).subtracting(new.map { $0.id }).isEmpty,
-          let saved = transaction.getPreferencesEntry(key: PreferencesKeys.jerkgramDefaultFolderOrder)?.get(JerkgramDefaultFolderOrder.self) else { return }
-    let ids = JerkgramFolderOrder.pruned(saved: saved.ids, old: old.map { $0.id }, new: new.map { $0.id })
+          let saved = transaction.getPreferencesEntry(key: PreferencesKeys.jgrmDefaultFolderOrder)?.get(JgrmDefaultFolderOrder.self) else { return }
+    let ids = JgrmFolderOrder.pruned(saved: saved.ids, old: old.map { $0.id }, new: new.map { $0.id })
     if ids != saved.ids {
-        transaction.updatePreferencesEntry(key: PreferencesKeys.jerkgramDefaultFolderOrder, { _ in PreferencesEntry(JerkgramDefaultFolderOrder(ids: ids)) })
+        transaction.updatePreferencesEntry(key: PreferencesKeys.jgrmDefaultFolderOrder, { _ in PreferencesEntry(JgrmDefaultFolderOrder(ids: ids)) })
     }
 }
 
 /// The locked cloud suffix remains positional for the stock tab and swipe controls.
-public func jerkgramChatFolderTabs(_ items: [(ChatListFilter, Int, Bool)], cloudLimit: Int32?) -> (items: [(ChatListFilter, Int, Bool)], limit: Int32?) {
-    guard let cloudLimit, items.contains(where: { $0.0.isJerkgramLocal }) else { return (items, cloudLimit) }
+public func jgrmChatFolderTabs(_ items: [(ChatListFilter, Int, Bool)], cloudLimit: Int32?) -> (items: [(ChatListFilter, Int, Bool)], limit: Int32?) {
+    guard let cloudLimit, items.contains(where: { $0.0.isJgrmLocal }) else { return (items, cloudLimit) }
     var available: [(ChatListFilter, Int, Bool)] = []
     var locked: [(ChatListFilter, Int, Bool)] = []
     var cloudCount = 0
     var localCount = 0
     for item in items {
-        if item.0.isJerkgramLocal {
+        if item.0.isJgrmLocal {
             localCount += 1
         } else if item.0.id != 0 {
             cloudCount += 1
@@ -1386,7 +1386,7 @@ public func jerkgramChatFolderTabs(_ items: [(ChatListFilter, Int, Bool)], cloud
     return (available + locked, visibleLimit)
 }
 
-private func jerkgramPlaceLocalFolders(_ local: [ChatListFilter], in cloud: [ChatListFilter], order: [Int32]) -> [ChatListFilter] {
+private func jgrmPlaceLocalFolders(_ local: [ChatListFilter], in cloud: [ChatListFilter], order: [Int32]) -> [ChatListFilter] {
     guard !local.isEmpty else { return cloud }
     let cloudIds = Set(cloud.map(\.id))
     let localById = Dictionary(local.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -1410,12 +1410,12 @@ private func jerkgramPlaceLocalFolders(_ local: [ChatListFilter], in cloud: [Cha
     return result
 }
 
-private func jerkgramMergeSyncedChatFolders(current: [ChatListFilter], read: [ChatListFilter], merged: [ChatListFilter]) -> [ChatListFilter] {
-    let cloud = chatListFiltersMergedOntoCurrent(current: current.filter { !$0.isJerkgramLocal }, read: read, merged: merged)
-    return jerkgramPlaceLocalFolders(current.filter(\.isJerkgramLocal), in: cloud, order: current.map(\.id))
+private func jgrmMergeSyncedChatFolders(current: [ChatListFilter], read: [ChatListFilter], merged: [ChatListFilter]) -> [ChatListFilter] {
+    let cloud = chatListFiltersMergedOntoCurrent(current: current.filter { !$0.isJgrmLocal }, read: read, merged: merged)
+    return jgrmPlaceLocalFolders(current.filter(\.isJgrmLocal), in: cloud, order: current.map(\.id))
 }
 
-public struct JerkgramLocalChatFolderBackup: Codable {
+public struct JgrmLocalChatFolderBackup: Codable {
     fileprivate var folders: [ChatListFilter]
     fileprivate var visibleOrder: [Int32]
 
@@ -1427,40 +1427,40 @@ public struct JerkgramLocalChatFolderBackup: Codable {
         guard Set(ids).count == ids.count, orderIds.count == backup.visibleOrder.count, Set(ids).isSubset(of: orderIds),
               backup.folders.allSatisfy({ folder in
                   guard case let .filter(_, title, _, data) = folder else { return false }
-                  return folder.isJerkgramLocal && !data.isShared && !data.hasSharedLinks && !title.text.isEmpty
+                  return folder.isJgrmLocal && !data.isShared && !data.hasSharedLinks && !title.text.isEmpty
               }) else { throw CocoaError(.fileReadCorruptFile) }
         return backup
     }
 }
 
-private func jerkgramArchiveFolderOwnerIsCurrent(_ account: Account, transaction: Transaction) -> Bool {
-    guard account.jerkgramArchiveAccessAllowed(), let state = transaction.getState() as? AuthorizedAccountState else { return false }
+private func jgrmArchiveFolderOwnerIsCurrent(_ account: Account, transaction: Transaction) -> Bool {
+    guard account.jgrmArchiveAccessAllowed(), let state = transaction.getState() as? AuthorizedAccountState else { return false }
     return state.peerId == account.peerId && state.isTestingEnvironment == account.testingEnvironment
 }
 
-func jerkgramLocalChatFolderBackup(account: Account, admission: JerkgramArchiveFolderAdmission) -> Signal<JerkgramLocalChatFolderBackup?, NoError> {
-    return account.postbox.transaction { transaction -> JerkgramLocalChatFolderBackup? in
-        return admission.execute { () -> JerkgramLocalChatFolderBackup? in
-            guard jerkgramArchiveFolderOwnerIsCurrent(account, transaction: transaction) else { return nil }
+func jgrmLocalChatFolderBackup(account: Account, admission: JgrmArchiveFolderAdmission) -> Signal<JgrmLocalChatFolderBackup?, NoError> {
+    return account.postbox.transaction { transaction -> JgrmLocalChatFolderBackup? in
+        return admission.execute { () -> JgrmLocalChatFolderBackup? in
+            guard jgrmArchiveFolderOwnerIsCurrent(account, transaction: transaction) else { return nil }
             let folders = _internal_currentChatListFilters(transaction: transaction)
-            return JerkgramLocalChatFolderBackup(folders: folders.filter(\.isJerkgramLocal), visibleOrder: folders.map(\.id))
+            return JgrmLocalChatFolderBackup(folders: folders.filter(\.isJgrmLocal), visibleOrder: folders.map(\.id))
         } ?? nil
     }
 }
 
-func jerkgramRestoreLocalChatFolders(account: Account, backup: JerkgramLocalChatFolderBackup, admission: JerkgramArchiveFolderAdmission) -> Signal<Bool, NoError> {
+func jgrmRestoreLocalChatFolders(account: Account, backup: JgrmLocalChatFolderBackup, admission: JgrmArchiveFolderAdmission) -> Signal<Bool, NoError> {
     return account.postbox.transaction { transaction -> Bool in
         return admission.execute {
-            guard jerkgramArchiveFolderOwnerIsCurrent(account, transaction: transaction) else { return false }
+            guard jgrmArchiveFolderOwnerIsCurrent(account, transaction: transaction) else { return false }
             _internal_updateChatListFiltersInteractively(transaction: transaction) { folders in
-                return jerkgramPlaceLocalFolders(backup.folders, in: folders.filter { !$0.isJerkgramLocal }, order: backup.visibleOrder)
+                return jgrmPlaceLocalFolders(backup.folders, in: folders.filter { !$0.isJgrmLocal }, order: backup.visibleOrder)
             }
             return true
         } ?? false
     }
 }
 
-func jerkgramCreateChatFolder(account: Account, title: ChatFolderTitle, emoticon: String?, data: ChatListFilterData) -> Signal<[ChatListFilter], NoError> {
+func jgrmCreateChatFolder(account: Account, title: ChatFolderTitle, emoticon: String?, data: ChatListFilterData) -> Signal<[ChatListFilter], NoError> {
     return account.postbox.transaction { transaction in
         let configuration = transaction.getPreferencesEntry(key: PreferencesKeys.appConfiguration)?.get(AppConfiguration.self) ?? .defaultValue
         let premium = transaction.getPeer(account.peerId)?.isPremium ?? false
@@ -1499,7 +1499,7 @@ func _internal_updateChatListFiltersInteractively(postbox: Postbox, _ f: @escapi
             let updatedFilters = f(state.filters)
             if updatedFilters != state.filters {
                 state.filters = updatedFilters
-                hasUpdates = updatedFilters.filter { !$0.isJerkgramLocal } != oldFilters.filter { !$0.isJerkgramLocal }
+                hasUpdates = updatedFilters.filter { !$0.isJgrmLocal } != oldFilters.filter { !$0.isJgrmLocal }
             }
             updated = updatedFilters
             
@@ -1507,7 +1507,7 @@ func _internal_updateChatListFiltersInteractively(postbox: Postbox, _ f: @escapi
             
             return PreferencesEntry(state)
         })
-        jerkgramPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: updated)
+        jgrmPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: updated)
         if hasUpdates {
             requestChatListFiltersSync(transaction: transaction)
         }
@@ -1560,12 +1560,12 @@ func _internal_updateChatListFiltersInteractively(transaction: Transaction, _ f:
         let updatedFilters = f(state.filters)
         if updatedFilters != state.filters {
             state.filters = updatedFilters
-            hasUpdates = updatedFilters.filter { !$0.isJerkgramLocal } != oldFilters.filter { !$0.isJerkgramLocal }
+            hasUpdates = updatedFilters.filter { !$0.isJgrmLocal } != oldFilters.filter { !$0.isJgrmLocal }
         }
         state.normalize()
         return PreferencesEntry(state)
     })
-    jerkgramPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: _internal_currentChatListFilters(transaction: transaction))
+    jgrmPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: _internal_currentChatListFilters(transaction: transaction))
     if hasUpdates {
         requestChatListFiltersSync(transaction: transaction)
     }
@@ -1642,7 +1642,7 @@ func updateChatListFiltersState(transaction: Transaction, _ f: (ChatListFiltersS
         result = updated
         return PreferencesEntry(updated)
     })
-    jerkgramPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: (result ?? .default).filters)
+    jgrmPruneDefaultFolderOrder(transaction: transaction, old: oldFilters, new: (result ?? .default).filters)
     return result ?? .default
 }
 
@@ -2059,7 +2059,7 @@ func synchronizeChatListFilters(transaction: Transaction, accountPeerId: PeerId,
     switch operation.content {
     case .sync:
         let settings = transaction.getPreferencesEntry(key: PreferencesKeys.chatListFilters)?.get(ChatListFiltersState.self) ?? ChatListFiltersState.default
-        let localFilters = settings.filters.filter { !$0.isJerkgramLocal }
+        let localFilters = settings.filters.filter { !$0.isJgrmLocal }
         let locallyKnownRemoteFilters = settings.remoteFilters ?? []
         let localDisplayTags = settings.displayTags
         let locallyKnownRemoteDisplayTags = settings.remoteDisplayTags ?? false
@@ -2077,7 +2077,7 @@ func synchronizeChatListFilters(transaction: Transaction, accountPeerId: PeerId,
                         let serverFilters = remoteFilters.map { remoteFilter in
                             return remoteFilter.withLocalOnlyPeers(from: currentFilters.first(where: { $0.id == remoteFilter.id }))
                         }
-                        state.filters = jerkgramMergeSyncedChatFolders(current: currentFilters, read: localFilters, merged: serverFilters)
+                        state.filters = jgrmMergeSyncedChatFolders(current: currentFilters, read: localFilters, merged: serverFilters)
                         state.remoteFilters = serverFilters
                         state.displayTags = remoteTagsEnabled
                         state.remoteDisplayTags = state.displayTags
@@ -2272,7 +2272,7 @@ func synchronizeChatListFilters(transaction: Transaction, accountPeerId: PeerId,
             // after this write leaves the two agreeing: the base alone moved made a folder made elsewhere read as
             // deleted here, and one deleted elsewhere as made here, by the next sync.
             let storeAtAnswer = storeAnswered({ state in
-                state.filters = jerkgramMergeSyncedChatFolders(current: state.filters, read: localFilters, merged: mergedFilters)
+                state.filters = jgrmMergeSyncedChatFolders(current: state.filters, read: localFilters, merged: mergedFilters)
                 var base = state.remoteFilters ?? []
                 for remoteFilter in remoteFilters {
                     guard let merged = mergedFilters.first(where: { $0.id == remoteFilter.id }), remoteFilter.withLocalOnlyPeers(from: merged) == merged else {
@@ -2318,7 +2318,7 @@ func synchronizeChatListFilters(transaction: Transaction, accountPeerId: PeerId,
                 postbox.transaction { transaction -> Void in
                     let _ = updateChatListFiltersState(transaction: transaction, { state in
                         var state = state
-                        state.filters = jerkgramMergeSyncedChatFolders(current: state.filters, read: localFilters, merged: mergedFilters)
+                        state.filters = jgrmMergeSyncedChatFolders(current: state.filters, read: localFilters, merged: mergedFilters)
                         state.remoteFilters = chatListFiltersKnownToServer(
                             remoteFilters: remoteFilters,
                             mergedFilters: mergedFilters,

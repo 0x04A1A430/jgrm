@@ -92,15 +92,15 @@ func managedAutoremoveMessageOperations(network: Network, postbox: Postbox, isRe
                                 }
                                 // Decide before Telegram replaces one-time media with ExpiredContent.
                                 // Secret chats deliberately remain on Telegram's native lifecycle.
-                                let jerkgramKeepOneTimeIdentity = (
-                                    ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true)
-                                    && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false)
+                                let jgrmKeepOneTimeIdentity = (
+                                    ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.Enabled") as? Bool) ?? true)
+                                    && ((JgrmHotSettings.object(forKey: "jgrm.ProtectedContent.OneTimeSave") as? Bool) ?? false)
                                     && currentMessage.id.peerId.namespace != Namespaces.Peer.SecretChat
                                     && currentMessage.minAutoremoveOrClearTimeout == viewOnceTimeout
                                     && currentMessage.attributes.contains(where: { $0 is ConsumableContentMessageAttribute })
                                 )
                                 var updatedMedia = currentMessage.media
-                                if !jerkgramKeepOneTimeIdentity {
+                                if !jgrmKeepOneTimeIdentity {
                                     for i in 0 ..< updatedMedia.count {
                                         if let _ = updatedMedia[i] as? TelegramMediaImage {
                                             updatedMedia[i] = TelegramMediaExpiredContent(data: .image)
@@ -120,7 +120,7 @@ func managedAutoremoveMessageOperations(network: Network, postbox: Postbox, isRe
                                 // timestamp operation. countdownBeginTime == nil does not schedule another pass.
                                 for i in 0 ..< updatedAttributes.count {
                                     if let attribute = updatedAttributes[i] as? AutoclearTimeoutMessageAttribute {
-                                        if jerkgramKeepOneTimeIdentity {
+                                        if jgrmKeepOneTimeIdentity {
                                             updatedAttributes[i] = AutoclearTimeoutMessageAttribute(timeout: attribute.timeout, countdownBeginTime: nil)
                                         } else {
                                             updatedAttributes.remove(at: i)

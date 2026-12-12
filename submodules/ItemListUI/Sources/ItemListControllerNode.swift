@@ -342,7 +342,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.listNodeContainer.addSubnode(self.listNode)
         
         self.listNode.displayedItemRangeChanged = { [weak self] displayedRange, opaqueTransactionState in
-            self?.jerkgramUpdateRowCorners()
+            self?.jgrmUpdateRowCorners()
             if let strongSelf = self, let visibleEntriesUpdated = strongSelf.visibleEntriesUpdated, let mergedEntries = (opaqueTransactionState as? ItemListNodeOpaqueState)?.mergedEntries {
                 if let visible = displayedRange.visibleRange {
                     let indexRange = (visible.firstIndex, visible.lastIndex)
@@ -451,7 +451,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         let previousPresentation = Atomic<ItemListPresentationData?>(value: nil)
         self.transitionDisposable.set(((state
         |> map { [weak controller = controller] presentationData, stateAndArguments -> ItemListNodeTransition in
-            let theme = presentationData.theme.jerkgramSettingsSurfaceTheme(enabled: controller?.jerkgramSettingsSurfaceActive ?? false)
+            let theme = presentationData.theme.jgrmSettingsSurfaceTheme(enabled: controller?.jgrmSettingsSurfaceActive ?? false)
             let presentationData = ItemListPresentationData(theme: theme, fontSize: presentationData.fontSize, strings: presentationData.strings, nameDisplayOrder: presentationData.nameDisplayOrder, dateTimeFormat: presentationData.dateTimeFormat)
             let oldPresentation = previousPresentation.swap(presentationData)
             let (state, arguments) = stateAndArguments
@@ -757,7 +757,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     
     /// The list's side margins: as wide as today's, and on a side with a side strip (iPhone Duo) at least
     /// 16pt clear of the strip.
-    private func jerkgramUpdateRowCorners() {
+    private func jgrmUpdateRowCorners() {
         self.listNode.forEachItemNode { node in
             PresentationResourcesItemList.updateTranslucentRowCorners(node)
         }
@@ -1025,7 +1025,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
         self.listNode.position = CGPoint(x: layout.size.width / 2.0, y: layout.size.height / 2.0)
         
         let (duration, curve) = listViewAnimationDurationAndCurve(transition: transition)
-        self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: nil, updateSizeAndInsets: ListViewUpdateSizeAndInsets(size: layout.size, insets: insets, duration: duration, curve: curve), stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jerkgramUpdateRowCorners() })
+        self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: nil, updateSizeAndInsets: ListViewUpdateSizeAndInsets(size: layout.size, insets: insets, duration: duration, curve: curve), stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jgrmUpdateRowCorners() })
         
         self.updateMarginOverlays(layout: layout, listInsets: insets)
         
@@ -1268,7 +1268,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                             insets.right += margins.right
                               
                             let (duration, curve) = listViewAnimationDurationAndCurve(transition: .immediate)
-                            self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: nil, updateSizeAndInsets: ListViewUpdateSizeAndInsets(size: layout.size, insets: insets, duration: duration, curve: curve), stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jerkgramUpdateRowCorners() })
+                            self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: nil, updateSizeAndInsets: ListViewUpdateSizeAndInsets(size: layout.size, insets: insets, duration: duration, curve: curve), stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jgrmUpdateRowCorners() })
                         }
                     }
                 } else if let footerItemNode = self.footerItemNode {
@@ -1292,7 +1292,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                 if let strongSelf = self {
                     strongSelf.completePendingAccessibilityReorderIfNeeded()
                     
-                    strongSelf.jerkgramUpdateRowCorners()
+                    strongSelf.jgrmUpdateRowCorners()
                     if !strongSelf.didSetReady {
                         strongSelf.didSetReady = true
                         strongSelf._ready.set(true)
@@ -1426,7 +1426,7 @@ open class ItemListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
     }
     
     open func scrollToTop() {
-        self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: ListViewScrollToItem(index: 0, position: .top(0.0), animated: true, curve: .Default(duration: nil), directionHint: .Up), updateSizeAndInsets: nil, stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jerkgramUpdateRowCorners() })
+        self.listNode.transaction(deleteIndices: [], insertIndicesAndItems: [], updateIndicesAndItems: [], options: [.Synchronous, .LowLatency], scrollToItem: ListViewScrollToItem(index: 0, position: .top(0.0), animated: true, curve: .Default(duration: nil), directionHint: .Up), updateSizeAndInsets: nil, stationaryItemRange: nil, updateOpaqueState: nil, completion: { [weak self] _ in self?.jgrmUpdateRowCorners() })
         self.searchNode?.scrollToTop()
     }
     

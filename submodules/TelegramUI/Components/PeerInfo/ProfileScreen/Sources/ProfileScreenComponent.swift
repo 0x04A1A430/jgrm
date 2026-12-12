@@ -584,10 +584,10 @@ final class ProfileScreenComponent: Component {
         var isShowingPaneNavigationContent: Bool {
             return self.appliedNavigationContentNode != nil
         }
-        private var jerkgramProfileMetricsSettings = GhostBaseProfileMetricsSettings.load()
+        private var jgrmProfileMetricsSettings = GhostBaseProfileMetricsSettings.load()
 
-        func refreshJerkgramProfileMetadata() {
-            self.jerkgramProfileMetricsSettings = GhostBaseProfileMetricsSettings.load()
+        func refreshJgrmProfileMetadata() {
+            self.jgrmProfileMetricsSettings = GhostBaseProfileMetricsSettings.load()
         }
 
         private var backdropView: ProfileBackdropView {
@@ -1198,9 +1198,9 @@ final class ProfileScreenComponent: Component {
             }
 
             let theme = environment.theme
-            let showsJerkgramBackdrop = self.core.updateJerkgramBackdrop(size: availableSize, cachedData: component.data?.cachedData, isSettings: false, visible: self.controller?.jerkgramBackdropVisible == true)
+            let showsJgrmBackdrop = self.core.updateJgrmBackdrop(size: availableSize, cachedData: component.data?.cachedData, isSettings: false, visible: self.controller?.jgrmBackdropVisible == true)
             self.core.updateHeaderPattern(peer: component.data?.peer, isSuspiciousPeer: (component.data?.cachedData as? CachedUserData)?.isSuspiciousPeer ?? false)
-            if showsJerkgramBackdrop, case let .colorful(colors) = self.snapshot?.look {
+            if showsJgrmBackdrop, case let .colorful(colors) = self.snapshot?.look {
                 self.core.headerPatternGradient = ProfileGradient(colors)
             } else {
                 self.core.headerPatternGradient = nil
@@ -1211,14 +1211,14 @@ final class ProfileScreenComponent: Component {
             // On a pinned chat tab the page shows the standard look over the chat's wallpaper, a coloured profile's too
             // (`profileShownLook`, the user's decision of 2026-11-17); a tab change this layout sees first runs its switch.
             self.syncChatTab()
-            let usesGlassCards = showsJerkgramBackdrop && !(self.areTabsPinned && self.shownPaneIsChat)
-            self.paneContainer?.updateJerkgramVisualState(glassEnabled: usesGlassCards, revision: GhostBaseGlassStyle.visualRevision)
+            let usesGlassCards = showsJgrmBackdrop && !(self.areTabsPinned && self.shownPaneIsChat)
+            self.paneContainer?.updateJgrmVisualState(glassEnabled: usesGlassCards, revision: GhostBaseGlassStyle.visualRevision)
             var look = profileShownLook(self.snapshot?.look ?? .standard, tabsPinned: self.areTabsPinned, onChatTab: self.shownPaneIsChat)
             // A profile coloured in its header only turns standard once its colours have left the bar as the page
             // scrolled (`updateHeaderColorLook`): the bar, the title, the status bar and what is left of the colours.
             // So does it with the photo open: the photo fades into the standard page, as a standard profile's; the switch
             // runs as the photo starts to open or close (`pageCorePhotoNeedsUpdate`).
-            if showsJerkgramBackdrop || (View.colorExtent == .header && (self.shownHeaderColorHasLeft || self.isPhotoExpanded || profilePhotoIsOver(expand: self.motion.value(.expand)))) {
+            if showsJgrmBackdrop || (View.colorExtent == .header && (self.shownHeaderColorHasLeft || self.isPhotoExpanded || profilePhotoIsOver(expand: self.motion.value(.expand)))) {
                 look = .standard
             }
             // The page under the header (its backdrop, the cards, the tabs): the standard look when only the header is
@@ -1317,7 +1317,7 @@ final class ProfileScreenComponent: Component {
                     }
                     self.controller?.setPaneLook(.standard)
                     cardColors = ProfileInfoCardView.Colors(label: theme.list.itemSecondaryTextColor, value: theme.list.itemPrimaryTextColor, extra: theme.list.itemSecondaryTextColor, accentAction: theme.list.itemAccentColor, destructiveAction: theme.list.itemDestructiveColor, icon: theme.list.itemAccentColor, separator: theme.list.itemBlocksSeparatorColor, highlight: theme.list.itemHighlightedBackgroundColor, linkHighlight: theme.list.itemAccentColor.withAlphaComponent(0.2))
-                    let cellColor = usesGlassCards ? jerkgramProfileCardTint(isDark: theme.overallDarkAppearance) : theme.list.itemBlocksBackgroundColor
+                    let cellColor = usesGlassCards ? jgrmProfileCardTint(isDark: theme.overallDarkAppearance) : theme.list.itemBlocksBackgroundColor
                     cardBackground = { _, _ in
                         return cellColor
                     }
@@ -1375,16 +1375,16 @@ final class ProfileScreenComponent: Component {
                 // The rows' text is built in the sentinel colours, the same in both looks; the cards draw it in `cardColors`
                 // as layers whose colours animate on the look switch (`ProfileInfoRowView.tinted`).
                 let visibleRows = content.infoRows.filter { row in
-                    if case .phone = row, component.peerId == component.context.account.peerId, jerkgramOwnPhoneHidden(accountPeerId: component.context.account.peerId.toInt64()) {
+                    if case .phone = row, component.peerId == component.context.account.peerId, jgrmOwnPhoneHidden(accountPeerId: component.context.account.peerId.toInt64()) {
                         return false
                     }
                     return true
                 }
                 var infoRows = ProfileScreenComponent.infoRows(visibleRows, rowContext: snapshot.rowContext, textContext: textContext, strings: environment.strings, colors: .textSentinels)
                 if !snapshot.isMediaOnly, let data = component.data, let peer = data.peer {
-                    let metricRows = jerkgramProfileMetrics(settings: self.jerkgramProfileMetricsSettings, peer: peer, cachedData: data.cachedData, accountPeerId: component.context.account.peerId, strings: environment.strings).map { metric in
-                        let menu: [ProfileMenuEntry] = metric.copyable ? [.item(ProfileMenuItem(kind: .copyJerkgramProfileValue, action: .copyJerkgramProfileValue(metric.value)))] : []
-                        let row = ProfileInfoCardView.Row(id: "jerkgram.\(metric.id)", label: metric.label, value: NSAttributedString(string: metric.value, attributes: ProfileInfoCardView.valueAttributes(color: ProfileInfoCardView.textSentinels.value)), hasTap: false, hasMenu: metric.copyable, accessibilityLabel: "\(metric.label), \(metric.value)", accessibilityMoreLabel: environment.strings.Common_More)
+                    let metricRows = jgrmProfileMetrics(settings: self.jgrmProfileMetricsSettings, peer: peer, cachedData: data.cachedData, accountPeerId: component.context.account.peerId, strings: environment.strings).map { metric in
+                        let menu: [ProfileMenuEntry] = metric.copyable ? [.item(ProfileMenuItem(kind: .copyJgrmProfileValue, action: .copyJgrmProfileValue(metric.value)))] : []
+                        let row = ProfileInfoCardView.Row(id: "jgrm.\(metric.id)", label: metric.label, value: NSAttributedString(string: metric.value, attributes: ProfileInfoCardView.valueAttributes(color: ProfileInfoCardView.textSentinels.value)), hasTap: false, hasMenu: metric.copyable, accessibilityLabel: "\(metric.label), \(metric.value)", accessibilityMoreLabel: environment.strings.Common_More)
                         return (row: row, interaction: ProfileRowInteraction(tap: .none, menu: menu))
                     }
                     infoRows.insert(contentsOf: metricRows, at: 0)
@@ -1615,7 +1615,7 @@ final class ProfileScreenComponent: Component {
                 // cards come first, then the info card; without either, where the section stack's first card goes).
                 let firstCardMinY = layout.leadingCardFrames.first?.minY ?? layout.cardFrame?.minY ?? layout.buttonFrames.first.map { $0.minY + ProfileHeaderMetrics.cardBelowButtonsTop } ?? layout.contentBottom
                 let headerColorFade = ProfileHeaderColorFade(firstCardMinY: firstCardMinY)
-                if !showsJerkgramBackdrop, View.colorExtent == .header, case .colorful = snapshot.look, !snapshot.isMediaOnly {
+                if !showsJgrmBackdrop, View.colorExtent == .header, case .colorful = snapshot.look, !snapshot.isMediaOnly {
                     self.headerColorEdgeMiddleY = headerColorFade.middleY
                 } else {
                     self.headerColorEdgeMiddleY = nil
@@ -1624,7 +1624,7 @@ final class ProfileScreenComponent: Component {
                 // scroll away under the bar, and come back with the page (no fade of their own; a chat tab's reveal fades
                 // them with the backdrop).
                 var ownGradient: ProfileGradient?
-                if !showsJerkgramBackdrop, case let .colorful(colors) = snapshot.look, !snapshot.isMediaOnly {
+                if !showsJgrmBackdrop, case let .colorful(colors) = snapshot.look, !snapshot.isMediaOnly {
                     ownGradient = ProfileGradient(colors)
                 }
                 self.headerColorGradient = ownGradient
@@ -1778,7 +1778,7 @@ final class ProfileScreenComponent: Component {
             self.navigationHeight = environment.navigationHeight
             // Applied with the reveal below (`applyChatWallpaperReveal`), which fades it on a pinned chat tab.
             self.pageLayoutSize = availableSize
-            if showsJerkgramBackdrop {
+            if showsJgrmBackdrop {
                 self.pocketContent = (.clear, CGRect(origin: .zero, size: CGSize(width: availableSize.width, height: self.pocketHeight)))
                 self.headerColorPocketColor = nil
             } else if self.headerColorFade != nil, let headerColorGradient = self.headerColorGradient {

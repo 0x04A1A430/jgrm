@@ -19,7 +19,7 @@ internal import TelegramApi
 /// Whether server read state is meaningful for this peer. Retained excluded chats keep a local
 /// position only; a peer that is not stored keeps today's behaviour.
 func peerKeepsReadState(_ peer: Peer?) -> Bool {
-    if jerkgramIsRetainedExcludedChat(peer) { return false }
+    if jgrmIsRetainedExcludedChat(peer) { return false }
     if let channel = peer as? TelegramChannel {
         // A monoforum is a user's direct messages with a channel: its replies and read receipts matter
         // whatever the participation status says.

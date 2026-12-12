@@ -465,8 +465,8 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
         }
         
         let translationConfiguration = TranslationConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
-        var translateButtonAvailable = jerkgramEnhancedTranslationEnabled(context: self.context)
-        var chatTranslationAvailable = jerkgramEnhancedTranslationEnabled(context: self.context)
+        var translateButtonAvailable = jgrmEnhancedTranslationEnabled(context: self.context)
+        var chatTranslationAvailable = jgrmEnhancedTranslationEnabled(context: self.context)
         
         switch translationConfiguration.manual {
         case .enabled, .alternative:
@@ -507,7 +507,7 @@ final class LocalizationListControllerNode: ViewControllerTracingNode {
             }
             
             let isPremium = peer?.isPremium ?? false
-            let canTranslateEntireChat = isPremium || jerkgramEnhancedTranslationEnabled(context: strongSelf.context)
+            let canTranslateEntireChat = isPremium || jgrmEnhancedTranslationEnabled(context: strongSelf.context)
                         
             var entries: [LanguageListEntry] = []
             var activeLanguageCode: String?

@@ -277,7 +277,7 @@ final class ShareScreenSendCoordinator {
             return false
         case let .messages(messages):
             for message in messages {
-                if message.isCopyProtected() && !JerkgramProtectedContentPolicy.allows(.chatForward, for: message) { return true }
+                if message.isCopyProtected() && !JgrmProtectedContentPolicy.allows(.chatForward, for: message) { return true }
                 if !message.text.isEmpty && banned(.banSendText) { return true }
                 for media in message.media {
                     if media is TelegramMediaImage && banned(.banSendPhotos) { return true }
@@ -327,7 +327,7 @@ final class ShareScreenSendCoordinator {
         for peer in peers {
             var messages = Self.outgoingMessages(subject: self.subject, peerId: peer.id, threadId: topics[peer.id], caption: caption, stars: stars[peer.id], silently: self.silently, hidesSenderNames: self.hidesSenderNames, mediaStartTimestamp: self.mediaStartTimestamp, correlationIds: &correlationIds)
             // Existing optional delayed send, through the native enqueue coordinator.
-            if ((JerkgramHotSettings.object(forKey: "jerkgram.GhostMode.ScheduledSend") as? Bool) ?? false) && peer.id.namespace != Namespaces.Peer.SecretChat {
+            if ((JgrmHotSettings.object(forKey: "jgrm.GhostMode.ScheduledSend") as? Bool) ?? false) && peer.id.namespace != Namespaces.Peer.SecretChat {
                 let scheduleTime = Int32(Date().timeIntervalSince1970) + 12
                 messages = messages.map { message in
                     message.withUpdatedAttributes { attributes in

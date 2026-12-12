@@ -1055,7 +1055,7 @@ public extension TelegramEngine {
         }
         
         public func enhancedTranslate(text: String, entities: [MessageTextEntity] = [], fromLang: String?, toLang: String, allowLocalDownloads: Bool = false, localOnly: Bool = false) -> Signal<(String, [MessageTextEntity])?, TranslationError> {
-            return _internal_jerkgramEnhancedTranslate(account: self.account, text: text, entities: entities, fromLang: fromLang, toLang: toLang, allowLocalDownloads: allowLocalDownloads, localOnly: localOnly)
+            return _internal_jgrmEnhancedTranslate(account: self.account, text: text, entities: entities, fromLang: fromLang, toLang: toLang, allowLocalDownloads: allowLocalDownloads, localOnly: localOnly)
         }
 
         public func translateMessages(messageIds: [EngineMessage.Id], fromLang: String?, toLang: String, enableLocalIfPossible: Bool, enhanced: Bool = false, tone: TranslationTone = .neutral) -> Signal<Never, TranslationError> {

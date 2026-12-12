@@ -6,7 +6,7 @@ import TelegramUI
 import BuildConfig
 
 
-private func jerkgramResolvedApplicationGroupIdentifier(
+private func jgrmResolvedApplicationGroupIdentifier(
     fallback: String
 ) -> String {
     let bundleURL = Bundle.main.bundleURL
@@ -166,8 +166,8 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
             
             let languagesCategory = "ios"
             
-            let appGroupName = jerkgramResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+            let appGroupName = jgrmResolvedApplicationGroupIdentifier(fallback: "group.\(baseAppBundleId)")
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationContent",
     stage: "profile",
     appGroupIdentifier: appGroupName,
@@ -177,7 +177,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             
             let passcodeConfigured = (try? PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))) != nil
             let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationContent",
     stage: "container",
     appGroupIdentifier: appGroupName,
@@ -194,14 +194,14 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             guard let deviceSpecificEncryptionParameters = BuildConfig.deviceSpecificEncryptionParameters(rootPath, baseAppBundleId: baseAppBundleId) else {
                 return
             }
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationContent",
     stage: "root",
     appGroupIdentifier: appGroupName,
     sharedContainerPath: appGroupUrl.path,
     detail: "telegram-data root ready"
 )
-BuildConfig.jerkgramRecordExtensionDiagnostic(
+BuildConfig.jgrmRecordExtensionDiagnostic(
     process: "notificationContent",
     stage: "encryption",
     appGroupIdentifier: appGroupName,
@@ -212,7 +212,7 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
             
             let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
             
-            BuildConfig.jerkgramRecordExtensionDiagnostic(
+            BuildConfig.jgrmRecordExtensionDiagnostic(
                 process: "notificationContent",
                 stage: "account",
                 appGroupIdentifier: appGroupName,

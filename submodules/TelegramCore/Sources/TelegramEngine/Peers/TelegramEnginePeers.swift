@@ -1177,16 +1177,16 @@ public extension TelegramEngine {
             return _internal_requestUpdateChatListFilterOrder(account: self.account, ids: ids)
         }
 
-        public func createJerkgramChatFolder(title: ChatFolderTitle, emoticon: String?, data: ChatListFilterData) -> Signal<[ChatListFilter], NoError> {
-            return jerkgramCreateChatFolder(account: self.account, title: title, emoticon: emoticon, data: data)
+        public func createJgrmChatFolder(title: ChatFolderTitle, emoticon: String?, data: ChatListFilterData) -> Signal<[ChatListFilter], NoError> {
+            return jgrmCreateChatFolder(account: self.account, title: title, emoticon: emoticon, data: data)
         }
 
-        public func localChatFolderBackup(admission: JerkgramArchiveFolderAdmission) -> Signal<JerkgramLocalChatFolderBackup?, NoError> {
-            return jerkgramLocalChatFolderBackup(account: self.account, admission: admission)
+        public func localChatFolderBackup(admission: JgrmArchiveFolderAdmission) -> Signal<JgrmLocalChatFolderBackup?, NoError> {
+            return jgrmLocalChatFolderBackup(account: self.account, admission: admission)
         }
 
-        public func restoreLocalChatFolders(_ backup: JerkgramLocalChatFolderBackup, admission: JerkgramArchiveFolderAdmission) -> Signal<Bool, NoError> {
-            return jerkgramRestoreLocalChatFolders(account: self.account, backup: backup, admission: admission)
+        public func restoreLocalChatFolders(_ backup: JgrmLocalChatFolderBackup, admission: JgrmArchiveFolderAdmission) -> Signal<Bool, NoError> {
+            return jgrmRestoreLocalChatFolders(account: self.account, backup: backup, admission: admission)
         }
 
         public func generateNewChatListFilterId(filters: [ChatListFilter]) -> Int32 {
@@ -1201,12 +1201,12 @@ public extension TelegramEngine {
             let _ = _internal_updateChatListFiltersDisplayTagsInteractively(postbox: self.account.postbox, displayTags: isEnabled).startStandalone()
         }
 
-        public func updatedJerkgramChatListFilters() -> Signal<JerkgramChatListFilterSnapshot, NoError> {
-            return _internal_updatedJerkgramChatListFilters(account: self.account)
+        public func updatedJgrmChatListFilters() -> Signal<JgrmChatListFilterSnapshot, NoError> {
+            return _internal_updatedJgrmChatListFilters(account: self.account)
         }
 
-        public func updateJerkgramChatListFilterOrder(ids: [Int32], proposal: JerkgramChatListFilterProposal) -> Signal<[ChatListFilter], NoError> {
-            return _internal_updateJerkgramChatListFilterOrder(account: self.account, ids: ids, proposal: proposal)
+        public func updateJgrmChatListFilterOrder(ids: [Int32], proposal: JgrmChatListFilterProposal) -> Signal<[ChatListFilter], NoError> {
+            return _internal_updateJgrmChatListFilterOrder(account: self.account, ids: ids, proposal: proposal)
         }
 
         public func updatedChatListFilters() -> Signal<[ChatListFilter], NoError> {
@@ -2369,7 +2369,7 @@ public extension TelegramEngine {
                 return .single("PROFILEINTEL2\nerror: EMPTY_USERNAME")
             }
 
-            let historyToken = jerkgramLegacyProfileHistoryToken(account: self.account)
+            let historyToken = jgrmLegacyProfileHistoryToken(account: self.account)
             return _internal_resolvePeerByName(
                 account: self.account,
                 name: username,
@@ -2420,7 +2420,7 @@ public extension TelegramEngine {
                         return combineLatest(fullUser, photos)
                         |> mapToSignal { fullUser, photos -> Signal<String, NoError> in
                             return Signal { subscriber in
-                                JerkgramLegacyProfileHistoryLifecycle.shared.enqueue(historyToken) { token in
+                                JgrmLegacyProfileHistoryLifecycle.shared.enqueue(historyToken) { token in
                                     guard let token else {
                                         subscriber.putNext("PROFILEINTEL2\nerror: HISTORY_UNAVAILABLE")
                                         subscriber.putCompletion()
@@ -2584,7 +2584,7 @@ public extension TelegramEngine {
                             """
                                     // A clear/logout that began while formatting the report must
                                     // not publish its former history to the UI.
-                                    if JerkgramLegacyProfileHistoryLifecycle.shared.isCurrent(token) {
+                                    if JgrmLegacyProfileHistoryLifecycle.shared.isCurrent(token) {
                                         subscriber.putNext(report)
                                     } else {
                                         subscriber.putNext("PROFILEINTEL2\nerror: HISTORY_UNAVAILABLE")
@@ -2937,7 +2937,7 @@ public extension TelegramEngine {
                     }
 
                     let botSafeLastEvent = UserDefaults.standard.string(
-                        forKey: "jerkgram.BotSafe.LastEvent"
+                        forKey: "jgrm.BotSafe.LastEvent"
                     ) ?? "nil"
 
                     return """

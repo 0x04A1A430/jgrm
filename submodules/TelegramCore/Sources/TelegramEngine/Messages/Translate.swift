@@ -6,31 +6,31 @@ import MtProtoKit
 
 // Account policy is hydrated by the canonical GhostBase settings owner on activation.
 // Kept here because this source owner is already present in TelegramCore's build inputs.
-public enum JerkgramTranslationSettings {
-    public static let preferenceKey = "jerkgram.EnhancedTranslation"
+public enum JgrmTranslationSettings {
+    public static let preferenceKey = "jgrm.EnhancedTranslation"
     public static let policyVersion: Int32 = 2
-    private static let masterObserver: NSObjectProtocol = NotificationCenter.default.addObserver(forName: JerkgramLocalPremiumPolicy.changed, object: nil, queue: nil) { _ in
+    private static let masterObserver: NSObjectProtocol = NotificationCenter.default.addObserver(forName: JgrmLocalPremiumPolicy.changed, object: nil, queue: nil) { _ in
         lock.lock()
         let accounts = Array(values.keys)
         for account in accounts {
             epoch &+= 1
             values[account] = (values[account]!.0, epoch)
-            JerkgramTranslationAdmission.shared.cancel(accountPeerId: account)
+            JgrmTranslationAdmission.shared.cancel(accountPeerId: account)
         }
         lock.unlock()
         DispatchQueue.main.async {
-            for account in accounts { NotificationCenter.default.post(name: Notification.Name("JerkgramTranslationPolicyChanged"), object: account) }
+            for account in accounts { NotificationCenter.default.post(name: Notification.Name("JgrmTranslationPolicyChanged"), object: account) }
         }
     }
     private static let lock = NSLock()
     private static var values: [Int64: (Bool, UInt64)] = [:]
     private static var order: [Int64] = []
     private static var epoch: UInt64 = 1
-    public static func scopedKey(accountPeerId: Int64) -> String { return "jerkgram.account.\(accountPeerId).setting.\(preferenceKey)" }
+    public static func scopedKey(accountPeerId: Int64) -> String { return "jgrm.account.\(accountPeerId).setting.\(preferenceKey)" }
     public static func enabled(accountPeerId: Int64) -> Bool {
         _ = masterObserver
         lock.lock(); defer { lock.unlock() }
-        return JerkgramLocalPremiumPolicy.effective(value(accountPeerId: accountPeerId).0)
+        return JgrmLocalPremiumPolicy.effective(value(accountPeerId: accountPeerId).0)
     }
     public static func generation(accountPeerId: Int64) -> UInt64 {
         lock.lock(); defer { lock.unlock() }
@@ -51,7 +51,7 @@ public enum JerkgramTranslationSettings {
         while order.count > 16 {
             let evicted = order.removeFirst()
             values.removeValue(forKey: evicted)
-            JerkgramTranslationAdmission.shared.cancel(accountPeerId: evicted)
+            JgrmTranslationAdmission.shared.cancel(accountPeerId: evicted)
         }
     }
     public static func update(accountPeerId: Int64, enabled: Bool) {
@@ -60,24 +60,24 @@ public enum JerkgramTranslationSettings {
         epoch &+= 1
         values[accountPeerId] = (enabled, epoch)
         order.removeAll(where: { $0 == accountPeerId }); order.append(accountPeerId)
-        JerkgramTranslationAdmission.shared.cancel(accountPeerId: accountPeerId)
+        JgrmTranslationAdmission.shared.cancel(accountPeerId: accountPeerId)
         trim()
         lock.unlock()
         DispatchQueue.main.async {
-            NotificationCenter.default.post(name: Notification.Name("JerkgramTranslationPolicyChanged"), object: accountPeerId)
+            NotificationCenter.default.post(name: Notification.Name("JgrmTranslationPolicyChanged"), object: accountPeerId)
         }
     }
 }
 
-private func jerkgramPolicyIsCurrent(account: Account, generation: UInt64, localOnly: Bool) -> Bool {
-    return (localOnly || JerkgramTranslationSettings.enabled(accountPeerId: account.peerId.toInt64())) && JerkgramTranslationSettings.generation(accountPeerId: account.peerId.toInt64()) == generation
+private func jgrmPolicyIsCurrent(account: Account, generation: UInt64, localOnly: Bool) -> Bool {
+    return (localOnly || JgrmTranslationSettings.enabled(accountPeerId: account.peerId.toInt64())) && JgrmTranslationSettings.generation(accountPeerId: account.peerId.toInt64()) == generation
 }
 
-private typealias JerkgramTranslatedTexts = [(String, [MessageTextEntity])]
+private typealias JgrmTranslatedTexts = [(String, [MessageTextEntity])]
 // MessageTextEntity is Codable in the pinned Telegram owner. Encode the full
 // entity graph so TextUrl/Pre/custom-emoji sticker-pack string payloads all count;
 // a fixed per-entity estimate alone cannot bound retained source or cached output.
-private func jerkgramTranslationPayloadBytes(_ texts: JerkgramTranslatedTexts) -> Int? {
+private func jgrmTranslationPayloadBytes(_ texts: JgrmTranslatedTexts) -> Int? {
     var bytes = 0
     for text in texts {
         guard let encodedEntities = try? JSONEncoder().encode(text.1) else { return nil }
@@ -91,7 +91,7 @@ private func jerkgramTranslationPayloadBytes(_ texts: JerkgramTranslatedTexts) -
     return bytes
 }
 
-private func jerkgramValidTranslatedEntities(_ text: String, _ entities: [MessageTextEntity]) -> Bool {
+private func jgrmValidTranslatedEntities(_ text: String, _ entities: [MessageTextEntity]) -> Bool {
     let utf16 = text as NSString
     let count = utf16.length
     func isBoundary(_ offset: Int) -> Bool {
@@ -107,7 +107,7 @@ private func jerkgramValidTranslatedEntities(_ text: String, _ entities: [Messag
 
 // Derive new ranges from translated output. Preserve hidden link destinations
 // only when their original label survives exactly once; otherwise fail explicitly.
-private func jerkgramLocalTranslatedEntities(source: (String, [MessageTextEntity]), translated: String) -> [MessageTextEntity]? {
+private func jgrmLocalTranslatedEntities(source: (String, [MessageTextEntity]), translated: String) -> [MessageTextEntity]? {
     let nsText = translated as NSString
     let fullRange = NSRange(location: 0, length: nsText.length)
     var entities: [MessageTextEntity] = []
@@ -136,29 +136,29 @@ private func jerkgramLocalTranslatedEntities(source: (String, [MessageTextEntity
         }
     }
     entities.sort { $0.range.lowerBound < $1.range.lowerBound }
-    return jerkgramValidTranslatedEntities(translated, entities) ? entities : nil
+    return jgrmValidTranslatedEntities(translated, entities) ? entities : nil
 }
 
 // All enhanced cloud and fallback work shares this admission, including manual requests.
 // State and physical request lifetime are owned by one serial queue.
-private final class JerkgramTranslationAdmission {
-    static let shared = JerkgramTranslationAdmission()
+private final class JgrmTranslationAdmission {
+    static let shared = JgrmTranslationAdmission()
     private final class Job {
         let key: String; let count: Int; let bytes: Int; let cacheResult: Bool
-        let start: () -> Signal<JerkgramTranslatedTexts, TranslationError>
-        var observers: [UUID: (JerkgramTranslatedTexts?, TranslationError?) -> Void] = [:]
+        let start: () -> Signal<JgrmTranslatedTexts, TranslationError>
+        var observers: [UUID: (JgrmTranslatedTexts?, TranslationError?) -> Void] = [:]
         let transport = MetaDisposable()
         var running = false
         var timer: DispatchWorkItem?
-        init(key: String, count: Int, bytes: Int, cacheResult: Bool, start: @escaping () -> Signal<JerkgramTranslatedTexts, TranslationError>) { self.key = key; self.count = count; self.bytes = bytes; self.cacheResult = cacheResult; self.start = start }
+        init(key: String, count: Int, bytes: Int, cacheResult: Bool, start: @escaping () -> Signal<JgrmTranslatedTexts, TranslationError>) { self.key = key; self.count = count; self.bytes = bytes; self.cacheResult = cacheResult; self.start = start }
     }
-    private let queue = DispatchQueue(label: "org.jerkgram.translation.admission")
+    private let queue = DispatchQueue(label: "org.jgrm.translation.admission")
     private var jobs: [String: Job] = [:]
     private var waiting: [String] = []
     private var active = 0
     private var items = 0
     private var bytes = 0
-    private var cache: [String: (JerkgramTranslatedTexts, Int)] = [:]
+    private var cache: [String: (JgrmTranslatedTexts, Int)] = [:]
     private var lru: [String] = []
     private var cacheBytes = 0
     func cancel(accountPeerId: Int64) {
@@ -172,7 +172,7 @@ private final class JerkgramTranslationAdmission {
             self.lru.removeAll(where: { $0.hasPrefix(prefix) })
         }
     }
-    func request(key: String, count: Int, bytes: Int, cacheResult: Bool, start: @escaping () -> Signal<JerkgramTranslatedTexts, TranslationError>) -> Signal<JerkgramTranslatedTexts, TranslationError> {
+    func request(key: String, count: Int, bytes: Int, cacheResult: Bool, start: @escaping () -> Signal<JgrmTranslatedTexts, TranslationError>) -> Signal<JgrmTranslatedTexts, TranslationError> {
         return Signal { [self] subscriber in
             let token = UUID()
             self.queue.async {
@@ -180,7 +180,7 @@ private final class JerkgramTranslationAdmission {
                     self.lru.removeAll(where: { $0 == key }); self.lru.append(key)
                     subscriber.putNext(cached.0); subscriber.putCompletion(); return
                 }
-                let observer: (JerkgramTranslatedTexts?, TranslationError?) -> Void = { value, error in
+                let observer: (JgrmTranslatedTexts?, TranslationError?) -> Void = { value, error in
                     if let error { subscriber.putError(error) } else if let value { subscriber.putNext(value); subscriber.putCompletion() }
                 }
                 if let job = self.jobs[key] {
@@ -221,7 +221,7 @@ private final class JerkgramTranslationAdmission {
             }))
         }
     }
-    private func finish(_ job: Job, value: JerkgramTranslatedTexts?, error: TranslationError?) {
+    private func finish(_ job: Job, value: JgrmTranslatedTexts?, error: TranslationError?) {
         guard jobs[job.key] === job else { return }
         jobs.removeValue(forKey: job.key); waiting.removeAll(where: { $0 == job.key })
         job.timer?.cancel(); job.timer = nil
@@ -229,7 +229,7 @@ private final class JerkgramTranslationAdmission {
         items -= job.count; bytes -= job.bytes
         if job.running { active -= 1 }
         if job.cacheResult, let value {
-            if let size = jerkgramTranslationPayloadBytes(value), size <= 1024 * 1024 {
+            if let size = jgrmTranslationPayloadBytes(value), size <= 1024 * 1024 {
                 cache[job.key] = (value, size); cacheBytes += size; lru.append(job.key)
                 while lru.count > 256 || cacheBytes > 1024 * 1024 {
                     if let old = cache.removeValue(forKey: lru.removeFirst()) { cacheBytes -= old.1 }
@@ -241,18 +241,18 @@ private final class JerkgramTranslationAdmission {
     }
 }
 
-private func jerkgramEnhancedTexts(account: Account, texts: JerkgramTranslatedTexts, fromLang: String?, toLang: String, allowLocalDownloads: Bool, localOnly: Bool) -> Signal<JerkgramTranslatedTexts, TranslationError> {
-    let generation = JerkgramTranslationSettings.generation(accountPeerId: account.peerId.toInt64())
-    guard jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
+private func jgrmEnhancedTexts(account: Account, texts: JgrmTranslatedTexts, fromLang: String?, toLang: String, allowLocalDownloads: Bool, localOnly: Bool) -> Signal<JgrmTranslatedTexts, TranslationError> {
+    let generation = JgrmTranslationSettings.generation(accountPeerId: account.peerId.toInt64())
+    guard jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
     guard !texts.isEmpty, texts.count <= 16 else { return .fail(.textTooLong) }
-    guard texts.allSatisfy({ jerkgramValidTranslatedEntities($0.0, $0.1) }) else { return .fail(.textIsEmpty) }
-    guard let bytes = jerkgramTranslationPayloadBytes(texts), bytes <= 16 * 1024 else { return .fail(.textTooLong) }
+    guard texts.allSatisfy({ jgrmValidTranslatedEntities($0.0, $0.1) }) else { return .fail(.textIsEmpty) }
+    guard let bytes = jgrmTranslationPayloadBytes(texts), bytes <= 16 * 1024 else { return .fail(.textTooLong) }
     let encoder = PostboxEncoder()
     for (index, text) in texts.enumerated() { encoder.encodeString(text.0, forKey: "t\(index)"); encoder.encodeObjectArray(text.1, forKey: "e\(index)") }
     let digest = sha256Digest(encoder.makeData()).map { String(format: "%02x", $0) }.joined()
-    let key = "\(account.peerId.toInt64()):\(account.id.int64):\(account.testingEnvironment):\(generation):\(JerkgramTranslationSettings.policyVersion):\(toLang):\(fromLang ?? ""):\(localOnly):\(allowLocalDownloads):\(digest)"
-    let local: () -> Signal<JerkgramTranslatedTexts, TranslationError> = {
-        guard jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
+    let key = "\(account.peerId.toInt64()):\(account.id.int64):\(account.testingEnvironment):\(generation):\(JgrmTranslationSettings.policyVersion):\(toLang):\(fromLang ?? ""):\(localOnly):\(allowLocalDownloads):\(digest)"
+    let local: () -> Signal<JgrmTranslatedTexts, TranslationError> = {
+        guard jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
         guard let service = engineExperimentalInternalTranslationService else { return .fail(.generic) }
         var mapped: [AnyHashable: String] = [:]
         for (index, text) in texts.enumerated() { mapped[AnyHashable(index)] = text.0 }
@@ -261,36 +261,36 @@ private func jerkgramEnhancedTexts(account: Account, texts: JerkgramTranslatedTe
         // chat-majority prediction, and always passes allowDownloads: false.
         return service.translate(texts: mapped, fromLang: allowLocalDownloads ? (fromLang ?? "") : "", toLang: toLang, allowDownloads: allowLocalDownloads)
         |> castError(TranslationError.self)
-        |> mapToSignal { result -> Signal<JerkgramTranslatedTexts, TranslationError> in
+        |> mapToSignal { result -> Signal<JgrmTranslatedTexts, TranslationError> in
             guard let result, result.count == texts.count else { return .fail(.generic) }
-            var values: JerkgramTranslatedTexts = []
+            var values: JgrmTranslatedTexts = []
             for index in texts.indices {
-                guard let text = result[AnyHashable(index)], let entities = jerkgramLocalTranslatedEntities(source: texts[index], translated: text) else { return .fail(.generic) }
+                guard let text = result[AnyHashable(index)], let entities = jgrmLocalTranslatedEntities(source: texts[index], translated: text) else { return .fail(.generic) }
                 values.append((text, entities))
             }
             return .single(values)
         }
     }
-    return JerkgramTranslationAdmission.shared.request(key: key, count: texts.count, bytes: bytes, cacheResult: !localOnly, start: {
-        guard jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
+    return JgrmTranslationAdmission.shared.request(key: key, count: texts.count, bytes: bytes, cacheResult: !localOnly, start: {
+        guard jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
         if localOnly { return local() }
         return _internal_translateTexts(network: account.network, texts: texts, toLang: toLang)
-        |> mapToSignal { results -> Signal<JerkgramTranslatedTexts, TranslationError> in
-            guard results.count == texts.count, results.allSatisfy({ jerkgramValidTranslatedEntities($0.0, $0.1) }) else { return .fail(.generic) }
+        |> mapToSignal { results -> Signal<JgrmTranslatedTexts, TranslationError> in
+            guard results.count == texts.count, results.allSatisfy({ jgrmValidTranslatedEntities($0.0, $0.1) }) else { return .fail(.generic) }
             return .single(results)
         }
-        |> `catch` { error -> Signal<JerkgramTranslatedTexts, TranslationError> in
+        |> `catch` { error -> Signal<JgrmTranslatedTexts, TranslationError> in
             switch error { case .generic, .tryAlternative: return local(); default: return .fail(error) }
         }
     })
-    |> mapToSignal { results -> Signal<JerkgramTranslatedTexts, TranslationError> in
-        guard jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
+    |> mapToSignal { results -> Signal<JgrmTranslatedTexts, TranslationError> in
+        guard jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
         return .single(results)
     }
 }
 
-func _internal_jerkgramEnhancedTranslate(account: Account, text: String, entities: [MessageTextEntity], fromLang: String?, toLang: String, allowLocalDownloads: Bool, localOnly: Bool) -> Signal<(String, [MessageTextEntity])?, TranslationError> {
-    return jerkgramEnhancedTexts(account: account, texts: [(text, entities)], fromLang: fromLang, toLang: toLang, allowLocalDownloads: allowLocalDownloads, localOnly: localOnly)
+func _internal_jgrmEnhancedTranslate(account: Account, text: String, entities: [MessageTextEntity], fromLang: String?, toLang: String, allowLocalDownloads: Bool, localOnly: Bool) -> Signal<(String, [MessageTextEntity])?, TranslationError> {
+    return jgrmEnhancedTexts(account: account, texts: [(text, entities)], fromLang: fromLang, toLang: toLang, allowLocalDownloads: allowLocalDownloads, localOnly: localOnly)
     |> map { $0.first }
 }
 
@@ -586,7 +586,7 @@ func _internal_translateRichMessages(account: Account, inputPeer: Api.InputPeer,
 // JG174 source fingerprint begin
 // Content-only identity; poll vote counters and unrelated message statistics do
 // not invalidate a translation. The same key is checked after edits and reloads.
-public func jerkgramTranslationSourceFingerprint(_ message: Message) -> String {
+public func jgrmTranslationSourceFingerprint(_ message: Message) -> String {
     let encoder = PostboxEncoder()
     encoder.encodeString(message.text, forKey: "text")
     encoder.encodeObjectArray(message.textEntitiesAttribute?.entities ?? [], forKey: "entities")
@@ -608,20 +608,20 @@ public func jerkgramTranslationSourceFingerprint(_ message: Message) -> String {
     return "source-v2:" + sha256Digest(encoder.makeData()).map { String(format: "%02x", $0) }.joined()
 }
 
-public func jerkgramLocalTranslationIsCurrent(_ translation: TranslationMessageAttribute, message: Message, toLang: String, accountPeerId: Int64? = nil) -> Bool {
-    return translation.toLang == toLang && !translation.jerkgramUnavailable && translation.jerkgramSourceFingerprint != nil && translation.isValidForMessage(message, accountPeerId: accountPeerId)
+public func jgrmLocalTranslationIsCurrent(_ translation: TranslationMessageAttribute, message: Message, toLang: String, accountPeerId: Int64? = nil) -> Bool {
+    return translation.toLang == toLang && !translation.jgrmUnavailable && translation.jgrmSourceFingerprint != nil && translation.isValidForMessage(message, accountPeerId: accountPeerId)
 }
-public func jerkgramLocalTranslationUnavailable(_ message: Message, toLang: String?, accountPeerId: Int64? = nil) -> Bool {
+public func jgrmLocalTranslationUnavailable(_ message: Message, toLang: String?, accountPeerId: Int64? = nil) -> Bool {
     guard let toLang,
           let translation = message.attributes.first(where: { $0 is TranslationMessageAttribute }) as? TranslationMessageAttribute else { return false }
-    return translation.jerkgramUnavailable && translation.toLang == toLang && translation.isValidForMessage(message, accountPeerId: accountPeerId)
+    return translation.jgrmUnavailable && translation.toLang == toLang && translation.isValidForMessage(message, accountPeerId: accountPeerId)
 }
 // JG174 source fingerprint end
 
-private func jerkgramEnhancedMessageTexts(_ message: Message) -> JerkgramTranslatedTexts? {
+private func jgrmEnhancedMessageTexts(_ message: Message) -> JgrmTranslatedTexts? {
     if message.attributes.contains(where: { $0 is RichTextMessageAttribute }) { return nil }
     if let poll = message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll {
-        var texts: JerkgramTranslatedTexts = [(poll.text, poll.textEntities)] + poll.options.map { ($0.text, $0.entities) }
+        var texts: JgrmTranslatedTexts = [(poll.text, poll.textEntities)] + poll.options.map { ($0.text, $0.entities) }
         if let solution = poll.results.solution { texts.append((solution.text, solution.entities)) }
         return texts
     }
@@ -633,30 +633,30 @@ private func jerkgramEnhancedMessageTexts(_ message: Message) -> JerkgramTransla
     return [(message.text, message.textEntitiesAttribute?.entities ?? [])]
 }
 
-public func jerkgramTranslationSourceMatches(_ original: Message, _ current: Message) -> Bool {
+public func jgrmTranslationSourceMatches(_ original: Message, _ current: Message) -> Bool {
     if original === current { return true }
     guard original.id == current.id, original.threadId == current.threadId else { return false }
-    return jerkgramTranslationSourceFingerprint(original) == jerkgramTranslationSourceFingerprint(current)
+    return jgrmTranslationSourceFingerprint(original) == jgrmTranslationSourceFingerprint(current)
 }
 
-private func jerkgramTranslateEnhancedMessages(account: Account, messages: [Message], fromLang: String?, toLang: String, localOnly: Bool) -> Signal<Void, TranslationError> {
+private func jgrmTranslateEnhancedMessages(account: Account, messages: [Message], fromLang: String?, toLang: String, localOnly: Bool) -> Signal<Void, TranslationError> {
     guard messages.count <= 64 else { return .fail(.textTooLong) }
-    let generation = JerkgramTranslationSettings.generation(accountPeerId: account.peerId.toInt64())
+    let generation = JgrmTranslationSettings.generation(accountPeerId: account.peerId.toInt64())
     let signals: [Signal<Bool, NoError>] = messages.map { original in
         let cancelled = Atomic(value: false)
-        let request: Signal<JerkgramTranslatedTexts?, NoError>
-        if let texts = jerkgramEnhancedMessageTexts(original) {
-            request = jerkgramEnhancedTexts(account: account, texts: texts, fromLang: fromLang, toLang: toLang, allowLocalDownloads: false, localOnly: localOnly)
+        let request: Signal<JgrmTranslatedTexts?, NoError>
+        if let texts = jgrmEnhancedMessageTexts(original) {
+            request = jgrmEnhancedTexts(account: account, texts: texts, fromLang: fromLang, toLang: toLang, allowLocalDownloads: false, localOnly: localOnly)
             |> map(Optional.init)
-            |> `catch` { _ -> Signal<JerkgramTranslatedTexts?, NoError> in .single(nil) }
+            |> `catch` { _ -> Signal<JgrmTranslatedTexts?, NoError> in .single(nil) }
         } else { request = .single(nil) }
         return request
         |> mapToSignal { translated -> Signal<Bool, NoError> in
             return account.postbox.transaction { transaction -> Bool in
-                guard !cancelled.with({ $0 }), jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return false }
+                guard !cancelled.with({ $0 }), jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return false }
                 var stored = false
                 transaction.updateMessage(original.id, update: { current in
-                    guard !cancelled.with({ $0 }), jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly), jerkgramTranslationSourceMatches(original, current) else { return .skip }
+                    guard !cancelled.with({ $0 }), jgrmPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly), jgrmTranslationSourceMatches(original, current) else { return .skip }
                     var additional: [TranslationMessageAttribute.Additional] = []
                     var solution: TranslationMessageAttribute.Additional?
                     if let translated, let poll = original.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll {
@@ -664,7 +664,7 @@ private func jerkgramTranslateEnhancedMessages(account: Account, messages: [Mess
                         if poll.results.solution != nil, let last = translated.last { solution = .init(text: last.0, entities: last.1) }
                     }
                     var attributes = current.attributes.filter { !($0 is TranslationMessageAttribute) }
-                    attributes.append(TranslationMessageAttribute(text: translated?.first?.0 ?? "", entities: translated?.first?.1 ?? [], additional: additional, pollSolution: solution, toLang: toLang, jerkgramSourceFingerprint: jerkgramTranslationSourceFingerprint(original), jerkgramUnavailable: translated == nil, jerkgramPolicyVersion: JerkgramTranslationSettings.policyVersion))
+                    attributes.append(TranslationMessageAttribute(text: translated?.first?.0 ?? "", entities: translated?.first?.1 ?? [], additional: additional, pollSolution: solution, toLang: toLang, jgrmSourceFingerprint: jgrmTranslationSourceFingerprint(original), jgrmUnavailable: translated == nil, jgrmPolicyVersion: JgrmTranslationSettings.policyVersion))
                     stored = translated != nil
                     return .update(StoreMessage(id: current.id, customStableId: nil, globallyUniqueId: current.globallyUniqueId, groupingKey: current.groupingKey, threadId: current.threadId, timestamp: current.timestamp, flags: StoreMessageFlags(current.flags), tags: current.tags, globalTags: current.globalTags, localTags: current.localTags, forwardInfo: current.forwardInfo.flatMap(StoreMessageForwardInfo.init), authorId: current.author?.id, text: current.text, attributes: attributes, media: current.media))
                 })
@@ -690,7 +690,7 @@ private func _internal_translateMessagesByPeerId(account: Account, peerId: Engin
     |> mapToSignal { (inputPeer, messages) -> Signal<Void, TranslationError> in
         // Secret messages must use the local service regardless of Premium or the enhanced feature switch.
         if enhanced || peerId.namespace == Namespaces.Peer.SecretChat {
-            return jerkgramTranslateEnhancedMessages(account: account, messages: messages, fromLang: fromLang, toLang: toLang, localOnly: peerId.namespace == Namespaces.Peer.SecretChat)
+            return jgrmTranslateEnhancedMessages(account: account, messages: messages, fromLang: fromLang, toLang: toLang, localOnly: peerId.namespace == Namespaces.Peer.SecretChat)
         }
         guard let inputPeer = inputPeer else {
             return .never()

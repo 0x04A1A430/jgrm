@@ -1722,7 +1722,7 @@ public func peerInfoScreenData(
                 if isMyProfile {
                     availablePanes?.insert(.stories, at: 0)
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
+                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: 1)
                         }
                     }
@@ -1735,7 +1735,7 @@ public func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData, peerView.peerId != context.account.peerId {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
+                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }
@@ -2081,7 +2081,7 @@ public func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, let cachedData = peerView.cachedData as? CachedChannelData {
-                        if ((cachedData.starGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts), !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
+                        if ((cachedData.starGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts), !((UserDefaults.standard.object(forKey: "jgrm.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }
@@ -2606,10 +2606,10 @@ public func peerInfoScreenData(
 /// of the profile. A profile opened from a channel's direct messages lists that channel's thread,
 /// not the private chat, so it follows the direct-messages channel's own protection (which cannot
 /// be enabled today) and never the private chat's.
-public enum JerkgramProfileCapturePolicy {
+public enum JgrmProfileCapturePolicy {
     public static func isProtected(nativeProtected: Bool) -> Bool {
         guard nativeProtected else { return false }
-        return !JerkgramProtectedContentPolicy.allowsCapture
+        return !JgrmProtectedContentPolicy.allowsCapture
     }
 }
 
@@ -2618,7 +2618,7 @@ public func peerInfoDisablesScreenshots(data: PeerInfoScreenData, peerId: Engine
     if peerId.namespace == Namespaces.Peer.SecretChat {
         return nativeProtected
     }
-    return JerkgramProfileCapturePolicy.isProtected(nativeProtected: nativeProtected)
+    return JgrmProfileCapturePolicy.isProtected(nativeProtected: nativeProtected)
 }
 
 public func peerInfoIsCopyProtected(data: PeerInfoScreenData, sharedMediaFromForumTopic: (EnginePeer.Id, Int64)?) -> Bool {
@@ -2808,7 +2808,7 @@ public func peerInfoHeaderButtonIsHiddenWhileExpanded(buttonKey: PeerInfoHeaderB
 public func peerInfoHeaderActionButtons(peer: EnginePeer?, isSecretChat: Bool, isContact: Bool) -> [PeerInfoHeaderButtonKey] {
     var result: [PeerInfoHeaderButtonKey] = []
     if !isContact && !isSecretChat, case let .user(user) = peer, user.botInfo == nil {
-        result = ((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideAddToContacts") as? Bool) ?? false) ? [.message] : [.message, .addContact]
+        result = ((UserDefaults.standard.object(forKey: "jgrm.Profile.HideAddToContacts") as? Bool) ?? false) ? [.message] : [.message, .addContact]
     }
     
     if "".isEmpty {

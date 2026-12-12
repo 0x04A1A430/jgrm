@@ -1370,7 +1370,7 @@ final class GiftStoreScreenComponent: Component {
             guard let component = self.component, let starsContext = component.context.starsContext, let controller = self.environment?.controller() else {
                 return
             }
-            let tonBalance = JerkgramLocalGramBalance.visualBalance(accountPeerId: component.context.account.peerId.toInt64()) ?? self.gramsBalance ?? 0
+            let tonBalance = JgrmLocalGramBalance.visualBalance(accountPeerId: component.context.account.peerId.toInt64()) ?? self.gramsBalance ?? 0
             if tonBalance == 0 {
                 let starsController = component.context.sharedContext.makeStarsTransactionsScreen(context: component.context, starsContext: starsContext)
                 controller.push(starsController)
@@ -1384,7 +1384,7 @@ final class GiftStoreScreenComponent: Component {
             let items: Signal<[ContextMenuItem], NoError> = combineLatest(
                 queue: Queue.mainQueue(),
                 starsContext.state,
-                JerkgramLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: giftGramsBalance(context: component.context))
+                JgrmLocalGramBalance.displayedBalance(accountPeerId: component.context.account.peerId.toInt64(), native: giftGramsBalance(context: component.context))
             )
             |> take(1)
             |> map { [weak self] starsState, tonBalance -> [ContextMenuItem] in

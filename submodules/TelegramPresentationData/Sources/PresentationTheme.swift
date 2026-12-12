@@ -1676,7 +1676,7 @@ public final class PresentationTheme: Equatable {
     }
 }
 
-private enum JerkgramSettingsThemeCache {
+private enum JgrmSettingsThemeCache {
     static let lock = NSLock()
     static weak var base: PresentationTheme?
     static var reduced = false
@@ -1684,13 +1684,13 @@ private enum JerkgramSettingsThemeCache {
 }
 
 extension PresentationTheme {
-    public func jerkgramSettingsSurfaceTheme(enabled: Bool) -> PresentationTheme {
+    public func jgrmSettingsSurfaceTheme(enabled: Bool) -> PresentationTheme {
         guard enabled && GhostBaseGlassStyle.allowsTransparentSurfaces else { return self }
         let reduced = GhostBaseGlassStyle.usesReducedEffects
-        JerkgramSettingsThemeCache.lock.lock()
-        defer { JerkgramSettingsThemeCache.lock.unlock() }
-        if JerkgramSettingsThemeCache.base === self, JerkgramSettingsThemeCache.reduced == reduced, let cached = JerkgramSettingsThemeCache.transformed { return cached }
-        let alpha = CGFloat(JerkgramSettingsMaterialPolicy.itemAlpha(isDark: self.overallDarkAppearance))
+        JgrmSettingsThemeCache.lock.lock()
+        defer { JgrmSettingsThemeCache.lock.unlock() }
+        if JgrmSettingsThemeCache.base === self, JgrmSettingsThemeCache.reduced == reduced, let cached = JgrmSettingsThemeCache.transformed { return cached }
+        let alpha = CGFloat(JgrmSettingsMaterialPolicy.itemAlpha(isDark: self.overallDarkAppearance))
         let surfaceColor = self.overallDarkAppearance ? UIColor.black : UIColor.white
         let list = self.list.withUpdated(
             blocksBackgroundColor: .clear, modalBlocksBackgroundColor: .clear,
@@ -1703,9 +1703,9 @@ extension PresentationTheme {
         let theme = PresentationTheme(name: self.name, index: self.index, referenceTheme: self.referenceTheme, overallDarkAppearance: self.overallDarkAppearance, intro: self.intro, passcode: self.passcode, rootController: self.rootController, list: list, chatList: chatList, chat: self.chat, actionSheet: self.actionSheet, contextMenu: self.contextMenu, inAppNotification: self.inAppNotification, chart: self.chart, preview: self.preview)
         theme.forceSync = self.forceSync
         theme.starGift = self.starGift
-        JerkgramSettingsThemeCache.base = self
-        JerkgramSettingsThemeCache.reduced = reduced
-        JerkgramSettingsThemeCache.transformed = theme
+        JgrmSettingsThemeCache.base = self
+        JgrmSettingsThemeCache.reduced = reduced
+        JgrmSettingsThemeCache.transformed = theme
         return theme
     }
 }
