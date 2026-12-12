@@ -99,6 +99,7 @@ private enum GhostBaseKey {
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
+    static let hidePickerCamera = "jerkgram.MediaPicker.HideCamera"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -530,6 +531,7 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
+        GhostBaseKey.hidePickerCamera: .bool(state.hidePickerCamera),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -724,6 +726,7 @@ struct GhostBaseSettingsState: Equatable {
     var doubleTapEdit: Bool
     var storiesHidden: Bool
     var hideVoiceButton: Bool
+    var hidePickerCamera: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -794,6 +797,7 @@ struct GhostBaseSettingsState: Equatable {
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hidePickerCamera: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hidePickerCamera, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -1075,6 +1079,10 @@ private func JerkgramSettingsStatusItem(
 
 
 
+private func jerkgramRoundVideoBitrateKbps() -> Int {
+    let stored = UserDefaults.standard.object(forKey: "jerkgram.RoundVideo.BitrateKbps") as? Int ?? 1200
+    return min(20000, max(200, stored))
+}
 private func jerkgramAppFontRowTitle(strings: JerkgramStrings) -> String {
     let ru = strings.languageCode.hasPrefix("ru")
     let name = JerkgramAppFont.family ?? (ru ? "Системный" : "System")
@@ -2484,6 +2492,14 @@ private func ghostBaseSettingsEntries(
             .header(8, ru ? "Интерфейс" : "Interface"),
             .toggle(8, 1, GhostBaseKey.storiesHidden, ru ? "Скрыть истории" : "Hide Stories", state.storiesHidden),
             .toggle(8, 2, GhostBaseKey.hideVoiceButton, ru ? "Убрать кнопку записи голосовых" : "Hide the voice recording button", state.hideVoiceButton),
+            .toggle(8, 3, GhostBaseKey.hidePickerCamera, ru ? "Убрать камеру в выборе фото" : "Hide the camera in the photo picker", state.hidePickerCamera),
+            .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
+            .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
+            .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
+            .researchAction(9, 2, (jerkgramRoundVideoBitrateKbps() == 1200 ? "✓ " : "") + (ru ? "Обычное — 1200 кбит/с" : "Normal — 1200 kbps"), "roundVideoKbps:1200"),
+            .researchAction(9, 3, (jerkgramRoundVideoBitrateKbps() == 2500 ? "✓ " : "") + (ru ? "Высокое — 2500 кбит/с" : "High — 2500 kbps"), "roundVideoKbps:2500"),
+            .researchAction(9, 4, (jerkgramRoundVideoBitrateKbps() == 5000 ? "✓ " : "") + (ru ? "Максимум — 5000 кбит/с" : "Maximum — 5000 kbps"), "roundVideoKbps:5000"),
+            .info(9, ru ? "Больше битрейт — чище картинка и больше размер файла." : "Higher bitrate means a cleaner picture and a larger file."),
             .header(6, strings.blockedUsers),
             .toggle(6, 1, GhostBaseKey.hideBlockedMessages, strings.hideBlockedMessages, state.hideBlockedMessages),
             .toggle(6, 2, GhostBaseKey.hideBlockedReactions, strings.hideBlockedReactions, state.hideBlockedReactions),
@@ -3688,6 +3704,13 @@ private func ghostBaseSettingsPageController(
         runResearchAction: { action in
             if action == "settings2Support" { openSupportImpl?(); return }
             if action == "settings2GhostExceptions" { pushController?(jerkgramGhostExceptionsController(context: context)); return }
+            if action.hasPrefix("roundVideoKbps:") {
+                if let value = Int(action.dropFirst("roundVideoKbps:".count)) {
+                    UserDefaults.standard.set(value, forKey: "jerkgram.RoundVideo.BitrateKbps")
+                    reloadSettings()
+                }
+                return
+            }
             if action == "appFontPicker" {
                 pushController?(jerkgramFontSettingsController(context: context))
                 return
@@ -4072,6 +4095,8 @@ private func ghostBaseSettingsPageController(
                 updated.storiesHidden = value
             case GhostBaseKey.hideVoiceButton:
                 updated.hideVoiceButton = value
+            case GhostBaseKey.hidePickerCamera:
+                updated.hidePickerCamera = value
 
             case GhostBaseKey.profileAvatarBlur:
                 updated.profileAvatarBlur = value
