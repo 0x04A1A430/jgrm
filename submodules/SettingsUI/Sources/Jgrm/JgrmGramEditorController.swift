@@ -213,7 +213,7 @@ public func jgrmGramEditorController(context: AccountContext) -> ViewController 
         } else {
             amount = "…" // Native balance not available yet; never substitute the saved zero.
         }
-        let status = JgrmLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.jgrm.languageCode)
+        let status = JgrmLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.languageCode)
         let entries: [JgrmGramEditorEntry] = [
             .balance(amount, status),
             .toggle(2, strings.localGramBalance, state.enabled),

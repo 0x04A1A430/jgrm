@@ -23,11 +23,11 @@ func jgrmLocalPremiumSettingsController(
 }
 
 func jgrmLocalPremiumSections(context: AccountContext, state: GhostBaseSettingsState, strings: JgrmStrings, isBotAccount: Bool) -> [JgrmLocalPremiumSection] {
-    let ru = strings.jgrm.languageCode.hasPrefix("ru")
+    let ru = strings.languageCode.hasPrefix("ru")
     let enabled = JgrmLocalPremiumPolicy.enabled
     let appearance = context.jgrmLocalAppearance.snapshot
     var appearanceRows: [JgrmLocalPremiumRow] = [
-        .init(key: JgrmAppIconAccess.preferenceKey, title: JgrmAppIconAccess.title(languageCode: strings.jgrm.languageCode), value: JgrmAppIconAccess.storedUnlockEnabled, enabled: enabled)
+        .init(key: JgrmAppIconAccess.preferenceKey, title: JgrmAppIconAccess.title(languageCode: strings.languageCode), value: JgrmAppIconAccess.storedUnlockEnabled, enabled: enabled)
     ]
     if !isBotAccount {
         appearanceRows += [

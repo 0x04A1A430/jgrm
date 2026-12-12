@@ -210,7 +210,7 @@ public func jgrmStarsEditorController(context: AccountContext) -> ViewController
     |> map { presentationData, state -> (ItemListControllerState, (ItemListNodeState, Any)) in
         let strings = presentationData.strings.jgrm
         let amount = JgrmLocalBalancePresentation.formattedAmount(raw: state.amount, dateTimeFormat: presentationData.dateTimeFormat)
-        let status = JgrmLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.jgrm.languageCode)
+        let status = JgrmLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.languageCode)
         let entries: [JgrmStarsEditorEntry] = [
             .balance(amount, status),
             .toggle(2, strings.localStarsBalance, state.enabled),

@@ -22,7 +22,7 @@ private enum JgrmArchivePortableImportError: Error {
 private func jgrmLocalizedArchiveError(_ error: Error, context: AccountContext) -> String {
     let strings = context.sharedContext.currentPresentationData.with { $0 }.strings.jgrm
     if let portable = error as? JgrmArchivePortableImportError {
-        let ru = strings.jgrm.languageCode.hasPrefix("ru")
+        let ru = strings.languageCode.hasPrefix("ru")
         switch portable {
         case let .savedTagsDeferred(count):
             return ru
@@ -882,7 +882,7 @@ private func jgrmProcessArchiveImport(context: AccountContext, controller: ViewC
             let alert = textAlertController(
                 context: context,
                 title: strings.importArchive,
-                text: strings.importSettingsConfirmation(accountPeerId) + recoveryNotice + jgrmLegacyArchiveEnvironmentNotice(ru: strings.jgrm.languageCode.hasPrefix("ru")) + jgrmArchiveGlobalSettingsNotice(settings, ru: strings.jgrm.languageCode.hasPrefix("ru")),
+                text: strings.importSettingsConfirmation(accountPeerId) + recoveryNotice + jgrmLegacyArchiveEnvironmentNotice(ru: strings.languageCode.hasPrefix("ru")) + jgrmArchiveGlobalSettingsNotice(settings, ru: strings.languageCode.hasPrefix("ru")),
                 actions: [
                     TextAlertAction(
                         type: .genericAction,
@@ -935,7 +935,7 @@ private func jgrmProcessArchiveImport(context: AccountContext, controller: ViewC
                                         context: context,
                                         controller: controller,
                                         presentationData: presentationData,
-                                        text: jgrmLocalizedArchiveError(error, context: context) + jgrmArchiveRecoveryNotice(account: context.account, ru: presentationData.strings.jgrm.languageCode.hasPrefix("ru"))
+                                        text: jgrmLocalizedArchiveError(error, context: context) + jgrmArchiveRecoveryNotice(account: context.account, ru: presentationData.strings.languageCode.hasPrefix("ru"))
                                     )
                                 }
                             }
@@ -1402,7 +1402,7 @@ private func jgrmImportExpandedArchive(context: AccountContext, controller: View
     let fingerprint = jgrmArchiveManifestFingerprint(data)
     Queue.mainQueue().async {
         let strings = presentationData.strings.jgrm
-        let ru = strings.jgrm.languageCode.hasPrefix("ru")
+        let ru = strings.languageCode.hasPrefix("ru")
         let alert = textAlertController(context: context, title: strings.importArchive,
             text: strings.importSettingsConfirmation(accountId) + recoveryNotice + (input.manifest.environment == nil ? jgrmLegacyArchiveEnvironmentNotice(ru: ru) : "") + jgrmArchiveGlobalSettingsNotice(input.settings, ru: ru) + (ru ? "\n\nИстория и медиа добавляются к существующим данным. При прерывании повторите импорт этого архива." : "\n\nHistory and media are added to existing data. If interrupted, import this archive again."), actions: [
                 TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: { operation.finish() }),
