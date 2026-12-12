@@ -2590,6 +2590,8 @@ private func ghostBaseSettingsEntries(
 
     if page == .appearance {
         return [
+            .header(20, strings.languageCode.hasPrefix("ru") ? "Превью" : "Preview"),
+            .messagesPreview(20, false, false, false, false),
             .header(0, strings.profileBackground),
             .toggle(0, 1, GhostBaseKey.glassEnabled, strings.profileBackgroundEffect, state.glassEnabled),
             .toggle(0, 2, GhostBaseKey.profileAvatarBlur, strings.preferAvatarAsBackground, state.profileAvatarBlur),
