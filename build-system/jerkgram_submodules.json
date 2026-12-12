@@ -1,0 +1,16 @@
+[
+  {"path": "build-system/bazel-rules/apple_support", "url": "https://github.com/bazelbuild/apple_support.git", "commit": "872de7149cfbcaaf854c7867e98b6d4798ba0d27"},
+  {"path": "build-system/bazel-rules/rules_apple", "url": "https://github.com/ali-fareed/rules_apple.git", "commit": "485016eb5b0948cc17307064e7977a6d68e94046"},
+  {"path": "build-system/bazel-rules/rules_swift", "url": "https://github.com/bazelbuild/rules_swift.git", "commit": "dd10a2497a691237eb9716586acee1a9c4fe3e59"},
+  {"path": "build-system/bazel-rules/rules_xcodeproj", "url": "https://github.com/MobileNativeFoundation/rules_xcodeproj.git", "commit": "f6a54168d19f917d0630e7d4efa8f2f9fa0ddc36"},
+  {"path": "submodules/TgVoipWebrtc/tgcalls", "url": "https://github.com/TelegramMessenger/tgcalls.git", "commit": "9437d612ae67620d25ae5cbd96c91ed0f831ed5a"},
+  {"path": "submodules/tlottie/tlottie", "url": "https://github.com/dkaraush/tlottie.git", "commit": "92df98dc209bc39b1e567ec74a8c86a0af5239de"},
+  {"path": "third-party/dav1d/dav1d", "url": "https://github.com/ali-fareed/dav1d.git", "commit": "330e20672e85f9de1678dccd6957845898ef57a1"},
+  {"path": "third-party/libvpx/libvpx", "url": "https://github.com/webmproject/libvpx.git", "commit": "83cecfe89e44e098c894674009aae53742143978"},
+  {"path": "third-party/mtproto-engine", "url": "https://github.com/TelegramMessenger/mtproto-engine.git", "commit": "39ca2bc4f531202babfa572d5012ff7b37075c48"},
+  {"path": "third-party/td/td", "url": "https://github.com/tdlib/td.git", "commit": "e894536b2f46caad93f997448d2daff9431b19dd"},
+  {"path": "third-party/tinyasr/tinyasr", "url": "https://github.com/dkaraush/tinyasr.git", "commit": "58acbfdfd73e31523f4d9ec80b9aae3c0e582f49"},
+  {"path": "third-party/tinylid/tinylid", "url": "https://github.com/dkaraush/tinylid.git", "commit": "dc720ee2289ff0cbf5959a888294be1b928ac072"},
+  {"path": "third-party/wallet-engine/wallet-engine", "url": "https://github.com/i582/wallet-engine.git", "commit": "88df18f89229e1dd6da624ada8fef66906211830"},
+  {"path": "third-party/webrtc/webrtc", "url": "https://github.com/ali-fareed/webrtc.git", "commit": "f52456fd658c01de0551d23a44ebfffe0f35c128"}
+]
