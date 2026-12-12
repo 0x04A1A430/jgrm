@@ -142,17 +142,22 @@ final class LegacyGlassView: UIView {
             return
         }
         
-        if previousParams?.style != style {
+        // Plain mode: no Liquid Glass warp, the strongest plain backdrop blur.
+        let plainGlass = JerkgramPlainGlassPolicy.isEnabled
+        if previousParams?.style != style || plainGlass {
             if let blurFilter = CALayer.blur(), let colorMatrixFilter = CALayer.colorMatrix() {
+                let blurRadius = plainGlass ? JerkgramPlainGlassPolicy.maximumBlurRadius : 2.0
                 switch style {
                 case .clear:
-                    if #available(iOS 17.0, *), DeviceMetrics.performance.isGraphicallyCapable {
+                    if plainGlass {
+                        blurFilter.setValue(blurRadius as NSNumber, forKey: "inputRadius")
+                    } else if #available(iOS 17.0, *), DeviceMetrics.performance.isGraphicallyCapable {
                         blurFilter.setValue(2.0 as NSNumber, forKey: "inputRadius")
                     } else {
                         blurFilter.setValue(6.0 as NSNumber, forKey: "inputRadius")
                     }
                 case .normal:
-                    blurFilter.setValue(2.0 as NSNumber, forKey: "inputRadius")
+                    blurFilter.setValue(blurRadius as NSNumber, forKey: "inputRadius")
                 }
                 
                 var matrix: [Float32] = [
@@ -195,7 +200,10 @@ final class LegacyGlassView: UIView {
         }
         transition.setFrame(layer: backdropLayer, frame: CGRect(origin: CGPoint(), size: size))
         
-        if #available(iOS 17.0, *), DeviceMetrics.performance.isGraphicallyCapable {
+        if plainGlass {
+            // Drop the Liquid Glass displacement left from a previous layout.
+            backdropLayer.setValue(nil, forKey: "meshTransform")
+        } else if #available(iOS 17.0, *), DeviceMetrics.performance.isGraphicallyCapable {
             let size = CGSize(width: max(1.0, size.width), height: max(1.0, size.height))
             let cornerRadius = min(min(size.width, size.height) * 0.5, shape.maximumCornerRadius(for: size))
             let displacementMagnitudePoints: CGFloat = 20.0

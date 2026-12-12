@@ -95,6 +95,7 @@ private enum GhostBaseKey {
 
     static let settingsTranslucency = "jerkgram.Settings.Translucency"
     static let glassEnabled = "jerkgram.Glass.Enabled"
+    static let plainGlass = "jerkgram.Appearance.PlainGlass"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -522,6 +523,7 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.showRegistration: .bool(state.showRegistration),
         GhostBaseKey.settingsTranslucency: .bool(state.settingsTranslucency),
         GhostBaseKey.glassEnabled: .bool(state.glassEnabled),
+        GhostBaseKey.plainGlass: .bool(state.plainGlass),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -712,6 +714,7 @@ struct GhostBaseSettingsState: Equatable {
     var showRegistration: Bool
     var settingsTranslucency: Bool
     var glassEnabled: Bool
+    var plainGlass: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -778,6 +781,7 @@ struct GhostBaseSettingsState: Equatable {
             showRegistration: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.showRegistration, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             settingsTranslucency: UserDefaults.standard.object(forKey: jerkgramScopedSettingsKey(accountPeerId: accountPeerId, key: GhostBaseKey.settingsTranslucency)) as? Bool ?? false,
             glassEnabled: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.glassEnabled, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
+            plainGlass: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.plainGlass, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -2510,6 +2514,8 @@ private func ghostBaseSettingsEntries(
             .toggle(0, 5, GhostBaseKey.profileBlurReduced, strings.reducedBlur, state.profileBlurReduced),
             .header(1, strings.interface),
             .toggle(1, 4, GhostBaseKey.settingsTranslucency, strings.translucentSettings, state.settingsTranslucency),
+            .toggle(1, 8, GhostBaseKey.plainGlass, strings.languageCode.hasPrefix("ru") ? "Выключить Liquid Glass — простой максимальный блюр" : "Disable Liquid Glass — plain maximum blur", state.plainGlass),
+            .info(1, strings.languageCode.hasPrefix("ru") ? "Liquid Glass заменяется обычным блюром. Если панели не обновились — перезапустите приложение." : "Liquid Glass is replaced with a plain blur. Restart the app if panels did not update."),
             .toggle(1, 5, GhostBaseKey.messageSeconds, strings.messageSeconds, state.messageSeconds),
             .toggle(1, 6, GhostBaseKey.hideOwnPhone, strings.hideMyPhone, state.hideOwnPhone),
             .toggle(
@@ -4040,6 +4046,9 @@ private func ghostBaseSettingsPageController(
                 updated.settingsTranslucency = value
             case GhostBaseKey.glassEnabled:
                 updated.glassEnabled = value
+            case GhostBaseKey.plainGlass:
+                updated.plainGlass = value
+                JerkgramPlainGlassPolicy.setEnabled(value)
 
             case GhostBaseKey.profileAvatarBlur:
                 updated.profileAvatarBlur = value
