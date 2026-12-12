@@ -194,7 +194,7 @@
 				<string>BlueIcon@3x.png</string>
 			</array>
 			<key>UTTypeIdentifier</key>
-			<string>ph.telegra.Telegraph.theme</string>
+			<string>app.jgrm.theme</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

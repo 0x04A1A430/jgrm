@@ -169,7 +169,7 @@ change), and anything that needs no iOS runs natively on the Mac.
 ```sh
 K3=4483DD69-685A-4FE1-89BE-65F992C271F2   # iPhone 18 Pro K3 (use the dedicated K-sims, not the shared default)
 # K1=03A7DA9C-1832-49B8-9858-2F54F2FB5A04, K2=E643A78E-DB62-4DA4-9F54-BD0836F434AF (both iPhone 18 Pro).
-BUNDLE=ph.telegra.Telegraph
+BUNDLE=app.jgrm
 # Fresh build output: go through `bazel-bin`, which bazel repoints at the LAST build's configuration.
 # Never `find` under `bazel-out`: it keeps every configuration ever built, so `… | head -1` can return a
 # stale *device* archive, which copies fine and then refuses to launch ("request was denied by service
@@ -222,7 +222,7 @@ Telegram's log files (app and call logs) live in the app group container, which 
 cannot read (it allows only `Library`, `Documents` and `tmp`). A debug build launched with `TG_LOG_TO_CONSOLE=1` prints
 the app log and the calls' WebRTC log to stdout instead, which `devicectl` streams:
 `xcrun devicectl device process launch --console --terminate-existing --device <udid> -e '{"TG_LOG_TO_CONSOLE":"1"}'
-ph.telegra.Telegraph > log.txt` (debug builds only: `AppDelegate`, `installConsoleCallLogSinkIfRequested`).
+app.jgrm > log.txt` (debug builds only: `AppDelegate`, `installConsoleCallLogSinkIfRequested`).
 
 ### Visual features and animations: verify from recorded frames
 

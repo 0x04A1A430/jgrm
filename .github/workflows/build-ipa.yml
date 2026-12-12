@@ -81,10 +81,11 @@ jobs:
           set -euxo pipefail
           mkdir -p ci-codesigning/certs ci-codesigning/profiles
           cp build-system/fake-codesigning/certs/* ci-codesigning/certs/
+          python3 build-system/jerkgram_patch_profiles.py
           python3 build-system/Make/Make.py --overrideBazelVersion --overrideXcodeVersion \
             generate-verification-profiles \
             --configurationPath build-system/jerkgram-ci-configuration.json \
-            --codesigningInformationPath build-system/fake-codesigning \
+            --codesigningInformationPath ci-fake-codesigning \
             --destination ci-codesigning/profiles
           ls -l ci-codesigning/profiles
 

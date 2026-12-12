@@ -1171,8 +1171,8 @@ A debug build launched with `TG_CALL_PLAYOUT_WAV=1` writes everything `AudioDevi
 to its `StopPlayout`, to `Documents/call-playout-<yyyyMMdd-HHmmss>.wav` in the app's data container: 16-bit PCM at
 the playout rate, the final buffer of `OnGetPlayoutData` (after the shared device's mix, every call and participant
 after NetEq, tones included). On a simulator the container is a Mac directory (`xcrun simctl get_app_container <udid>
-ph.telegra.Telegraph data`); on a phone, `xcrun devicectl device copy from --device <udid> --domain-type appDataContainer
---domain-identifier ph.telegra.Telegraph --source Documents/<file> --destination <file>`. Launch: `SIMCTL_CHILD_TG_CALL_PLAYOUT_WAV=1 xcrun
+app.jgrm data`); on a phone, `xcrun devicectl device copy from --device <udid> --domain-type appDataContainer
+--domain-identifier app.jgrm --source Documents/<file> --destination <file>`. Launch: `SIMCTL_CHILD_TG_CALL_PLAYOUT_WAV=1 xcrun
 simctl launch …` or `devicectl device process launch -e '{"TG_CALL_PLAYOUT_WAV":"1"}' …`. The call log says
 `CallPlayoutRecorder: recording playout (…) to <path>` and, at the end, the seconds written and samples dropped.
 

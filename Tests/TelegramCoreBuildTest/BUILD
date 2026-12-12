@@ -84,7 +84,7 @@ plist_fragment(
     <key>CFBundleDisplayName</key>
     <string>Test</string>
     <key>CFBundleIdentifier</key>
-    <string>ph.telegra.Telegraph</string>
+    <string>app.jgrm</string>
     <key>CFBundleName</key>
     <string>Telegram</string>
     <key>CFBundlePackageType</key>
@@ -141,7 +141,7 @@ plist_fragment(
 
 ios_application(
     name = module_name,
-    bundle_id = "ph.telegra.Telegraph",
+    bundle_id = "app.jgrm",
     families = ["iphone", "ipad"],
     minimum_os_version = "11.0",
     provisioning_profile = None,

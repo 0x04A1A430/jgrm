@@ -352,8 +352,8 @@ the gate differently asks for its own relayout, because nothing else lays out a 
     killed or forged) show it can fail; the harness runs it over its corpus (`WidgetExtensionReleaseCheckTests`); a
     DEBUG build runs it at launch over a corpus copied into Documents, with widgets in the app (it shares the
     extension): `xcrun devicectl device copy to --device <udid> --domain-type appDataContainer --domain-identifier
-    ph.telegra.Telegraph --source third-party/widget-sandbox/corpus --destination Documents/widget-corpus`, then
-    `xcrun devicectl device process launch --console --terminate-existing --device <udid> ph.telegra.Telegraph --
+    app.jgrm --source third-party/widget-sandbox/corpus --destination Documents/widget-corpus`, then
+    `xcrun devicectl device process launch --console --terminate-existing --device <udid> app.jgrm --
     -widget-extension-release-check` (the `--`: devicectl reads a dash argument before it as its own); the report is
     printed and written to `Documents/widget-release-check.json`. Keep the phone unlocked and its screen on for the ~8
     minutes it takes: a locked screen suspends the app, and the check with it, until the phone is unlocked again. It is

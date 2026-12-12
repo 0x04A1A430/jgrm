@@ -163,7 +163,7 @@ private func jerkgramResolvedApplicationGroupIdentifier(
 }
 
 private func ghostBaseV10DNSEDefaults() -> UserDefaults? {
-    return UserDefaults(suiteName: "group.ph.telegra.Telegraph")
+    return UserDefaults(suiteName: "group.app.jgrm")
 }
 
 private func ghostBaseV10DRecordNSE(_ name: String, amount: Int = 1) {
@@ -177,7 +177,7 @@ private func ghostBaseV10DRecordNSE(_ name: String, amount: Int = 1) {
     defaults.set(name, forKey: prefix + "Last")
     defaults.set(amount, forKey: prefix + "LastAmount")
     defaults.set(Int(Date().timeIntervalSince1970), forKey: prefix + "LastTime")
-    defaults.set("group.ph.telegra.Telegraph", forKey: prefix + "AppGroup")
+    defaults.set("group.app.jgrm", forKey: prefix + "AppGroup")
     defaults.synchronize()
 }
 

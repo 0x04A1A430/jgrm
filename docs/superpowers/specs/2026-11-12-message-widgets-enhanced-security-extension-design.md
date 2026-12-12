@@ -258,13 +258,13 @@ share.
 ### Build and signing
 
 - The extension is an `ios_extension(extensionkit_extension = True)` in Bazel (the vendored rules_apple supports it),
-  embedded in the app's `Extensions/`. Its bundle ID is `ph.telegra.Telegraph.WidgetRuntime` (my call).
+  embedded in the app's `Extensions/`. Its bundle ID is `app.jgrm.WidgetRuntime` (my call).
 - The app ships the extension point as a static `Extensions/<app module>.appexpt` plist
   (`EXRequiresEnhancedSecurity: true`, `EXPresentsUserInterface: false`); the extension's Info.plist names it in
   `EXAppExtensionAttributes.EXExtensionPointIdentifier`.
 - **The extension is arm64** (Hardening). The vendored rules_apple cannot build arm64e for an iOS target: its arm64e
   transition is the macOS kernel extension's.
-- Provisioning: the extension's App ID, `ph.telegra.Telegraph.WidgetRuntime`, with the Enhanced Security capability.
+- Provisioning: the extension's App ID, `app.jgrm.WidgetRuntime`, with the Enhanced Security capability.
   Its development, ad hoc and App Store profiles are in the team's fastlane match repository (2026-11-13). The enterprise
   build's App ID (`org.telegram.TelegramInternal.WidgetRuntime`) is not registered yet, so that build has no
   extension.

@@ -513,9 +513,9 @@ their expanded state each, unwatched), only made anew when next opened.
   first), then times one thread, GCD capped at the performance cores and GCD uncapped, alternating, 3 rounds: a file
   pass over `Documents/tinyasr-benchmark.wav` and a 20 s stream paced in real time (100 ms pushes: p50, p95, max,
   pushes over 100 ms), wall and process CPU time, the thermal state. On a phone: `xcrun devicectl device copy to
-  --device <udid> --domain-type appDataContainer --domain-identifier ph.telegra.Telegraph --source <16 kHz mono 16-bit
+  --device <udid> --domain-type appDataContainer --domain-identifier app.jgrm --source <16 kHz mono 16-bit
   WAV> --destination Documents/tinyasr-benchmark.wav`, then `xcrun devicectl device process launch --console
-  --terminate-existing --device <udid> ph.telegra.Telegraph -- -tinyasr-benchmark` and read the `TinyASRBenchmark`
+  --terminate-existing --device <udid> app.jgrm -- -tinyasr-benchmark` and read the `TinyASRBenchmark`
   lines, which it writes to stdout itself (no `TG_LOG_TO_CONSOLE`: the app log would load the timed run; `dictationLog`
   is `NSLog`). About 4 minutes; keep the phone unlocked. The arms differ in their width and what the width costs (the
   capped arm's per-step cursor and its lock a task): no arm counts anything, and the uncapped arm is the body before

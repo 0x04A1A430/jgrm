@@ -156,7 +156,7 @@ Design: `docs/superpowers/specs/2026-11-23-story-captions-design.md`.
 - **Image size cap**: `CaptionsCanvas.image` lowers the pixel scale so one image stays within 8 MP
   (`CaptionsCanvas.maxPixelCount`), in the editor and in the export alike.
 - **DEBUG fixture**: the simulator's test account gets no speech models, so the Captions tile never appears. Launch with
-  `SIMCTL_CHILD_TG_CAPTIONS_FIXTURE=1 xcrun simctl launch <udid> ph.telegra.Telegraph`: it shows the tile and delivers
+  `SIMCTL_CHILD_TG_CAPTIONS_FIXTURE=1 xcrun simctl launch <udid> app.jgrm`: it shows the tile and delivers
   fixed Russian words about 1 s after the tap through the normal path (`fixtureEnabled`, `MediaEditorCaptionsCoordinator`), so
   the pending "..." object shows for that second.
 - **The chat media editor has captions too** (`ChatMediaEditorScreenSubtitles.swift`; "subtitles" there, since its

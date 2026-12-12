@@ -70,7 +70,7 @@ private final class SignpostContextImpl: SignpostContext {
         }
     }
     
-    private let signpost = OSSignposter(subsystem: "ph.telegra.Telegraph", category: "StorageUsageScreen")
+    private let signpost = OSSignposter(subsystem: "app.jgrm", category: "StorageUsageScreen")
     private let id: OSSignpostID
     
     override init() {

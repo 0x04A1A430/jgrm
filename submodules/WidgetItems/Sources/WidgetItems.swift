@@ -361,10 +361,10 @@ public struct WidgetPresentationData: Codable, Equatable {
             return WidgetPresentationData.default
         }
         _ = lastDotRange
-        let baseAppBundleId = "ph.telegra.Telegraph"
+        let baseAppBundleId = "app.jgrm"
         _ = baseAppBundleId
         
-        let appGroupName = "group.ph.telegra.Telegraph"
+        let appGroupName = "group.app.jgrm"
         
         _ = appGroupName
         let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)

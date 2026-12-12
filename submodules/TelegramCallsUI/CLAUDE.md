@@ -185,9 +185,9 @@ speech guide's §7.3 (`docs/superpowers/specs/2026-11-17-speech-on-device-guide.
   - Russian "downloads" for 2 s;
   - German's download fails.
 
-  On the simulator: `SIMCTL_CHILD_TG_GROUP_CALL_CAPTIONS_SCRIPTED=1 xcrun simctl launch <udid> ph.telegra.Telegraph`.
+  On the simulator: `SIMCTL_CHILD_TG_GROUP_CALL_CAPTIONS_SCRIPTED=1 xcrun simctl launch <udid> app.jgrm`.
   On a phone: `xcrun devicectl device process launch --device <udid> -e '{"TG_GROUP_CALL_CAPTIONS_SCRIPTED":"1"}'
-  ph.telegra.Telegraph`. Without it, or in a release build, no group call screen has captions.
+  app.jgrm`. Without it, or in a release build, no group call screen has captions.
 
   A real recogniser replaces that environment. The on/off and the language are stored (`groupCallCaptionsEnabled`,
   `groupCallCaptionsLocale`). Seeing it needs a group call.

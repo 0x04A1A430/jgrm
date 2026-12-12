@@ -266,7 +266,7 @@ final class BotCheckoutNativeCardEntryControllerNode: ViewControllerTracingNode,
             let configuration = STPPaymentConfiguration.shared().copy() as! STPPaymentConfiguration
             configuration.smsAutofillDisabled = true
             configuration.publishableKey = publishableKey
-            configuration.appleMerchantIdentifier = "merchant.ph.telegra.Telegraph"
+            configuration.appleMerchantIdentifier = "merchant.app.jgrm"
 
             let apiClient = STPAPIClient(configuration: configuration)
 

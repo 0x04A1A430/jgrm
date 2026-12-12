@@ -7,7 +7,7 @@ import UIKit
 final class ShareScreenExternalShareTests: XCTestCase {
     func testCompletedExternalShareClosesTheSheet() {
         XCTAssertTrue(ShareScreen.closesAfterExternalShare(activityType: .copyToPasteboard, completed: true))
-        XCTAssertTrue(ShareScreen.closesAfterExternalShare(activityType: UIActivity.ActivityType("ph.telegra.Telegraph.Share"), completed: true))
+        XCTAssertTrue(ShareScreen.closesAfterExternalShare(activityType: UIActivity.ActivityType("app.jgrm.Share"), completed: true))
     }
 
     func testCancelledSystemSheetKeepsTheSheetOpen() {

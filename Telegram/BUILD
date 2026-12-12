@@ -474,9 +474,9 @@ plist_fragment(
 )
 
 official_apple_pay_merchants = [
-    "merchant.ph.telegra.Telegraph",
-    "merchant.sberbank.ph.telegra.Telegraph",
-    "merchant.sberbank.test.ph.telegra.Telegraph",
+    "merchant.app.jgrm",
+    "merchant.sberbank.app.jgrm",
+    "merchant.sberbank.test.app.jgrm",
     "merchant.privatbank.test.telergramios",
     "merchant.privatbank.prod.telergram",
     "merchant.paymaster.test.telegramios",
@@ -496,15 +496,15 @@ official_apple_pay_merchants = [
 ]
 
 official_bundle_ids = [
-    "ph.telegra.Telegraph",
-    "ph.telegra.Telegraph",
+    "app.jgrm",
+    "app.jgrm",
 ]
 
 store_bundle_ids = [
-    "ph.telegra.Telegraph",
+    "app.jgrm",
 ]
 
-apple_pay_merchants = official_apple_pay_merchants if telegram_bundle_id == "ph.telegra.Telegraph" else []
+apple_pay_merchants = official_apple_pay_merchants if telegram_bundle_id == "app.jgrm" else []
 
 apple_pay_merchants_fragment = "" if apple_pay_merchants == [] else """
 <key>com.apple.developer.in-app-payments</key>
@@ -588,7 +588,7 @@ official_notification_filtering_fragment = """
 <key>com.apple.developer.usernotifications.filtering</key>
 <true/>
 """
-notification_filtering_fragment = official_notification_filtering_fragment if telegram_bundle_id == "ph.telegra.Telegraph" else ""
+notification_filtering_fragment = official_notification_filtering_fragment if telegram_bundle_id == "app.jgrm" else ""
 
 store_signin_fragment = """
 <key>com.apple.developer.applesignin</key>
@@ -602,7 +602,7 @@ official_background_gpu_fragment = """
 <key>com.apple.developer.background-tasks.continued-processing.gpu</key>
 <true/>
 """
-background_gpu_fragment = official_background_gpu_fragment if telegram_bundle_id == "ph.telegra.Telegraph" else ""
+background_gpu_fragment = official_background_gpu_fragment if telegram_bundle_id == "app.jgrm" else ""
 
 plist_fragment(
     name = "TelegramEntitlements",
@@ -1987,7 +1987,7 @@ plist_fragment(
                 <string>BlueIcon@3x.png</string>
             </array>
             <key>UTTypeIdentifier</key>
-            <string>ph.telegra.Telegraph.theme</string>
+            <string>app.jgrm.theme</string>
             <key>UTTypeTagSpecification</key>
             <dict>
                 <key>public.filename-extension</key>
@@ -2023,7 +2023,7 @@ apple_prebuilt_watchos_application(
     # Watch bundle id tracks the host config ("<host>.watchkitapp"). The rule passes it
     # to xcodebuild as PRODUCT_BUNDLE_IDENTIFIER (baked + signed); the watch Info.plist
     # derives WKCompanionAppBundleIdentifier from it via $(PRODUCT_BUNDLE_IDENTIFIER:base),
-    # so the embedded watch app is correct for any host (ph.telegra.Telegraph,
+    # so the embedded watch app is correct for any host (app.jgrm,
     # org.telegram.TelegramInternal, ...) with no post-build plist patching.
     bundle_id = "{telegram_bundle_id}.watchkitapp".format(
         telegram_bundle_id = telegram_bundle_id,
@@ -2158,7 +2158,7 @@ swift_library(
 
 ios_ui_test_suite(
     name = "iOSAppUITestSuite",
-    bundle_id = "ph.telegra.Telegraph-uitests",
+    bundle_id = "app.jgrm-uitests",
     minimum_os_version = minimum_os_version,
     runners = [
         ":iPhone-17__26.2",

@@ -369,7 +369,7 @@ class Generator:
             for o in (t.get("outputs") or []) + (t.get("outs") or []):
                 self.outputs_index.setdefault(o, t["label"])
         self.app = self.by_label.get("//Telegram:Telegram")
-        self.bundle_id = (self.app or {}).get("bundle_id") or "ph.telegra.Telegraph"
+        self.bundle_id = (self.app or {}).get("bundle_id") or "app.jgrm"
 
     # ---------------- overlay ----------------
     def resolve_generated(self, relpath, want_lib=False):
