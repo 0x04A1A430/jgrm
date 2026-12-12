@@ -667,7 +667,7 @@ Converter (independent reimplementation, used for cross-check and fixture):
 
 ---
 
-## 12. What Jerkgram actually needs to ship
+## 12. What jgrm actually needs to ship
 
 1. `tdata/key_datas` → try scheme A (no passcode) then C; with passcode: trailer wrap (Argon2id/
    scrypt, if present) → B → D.

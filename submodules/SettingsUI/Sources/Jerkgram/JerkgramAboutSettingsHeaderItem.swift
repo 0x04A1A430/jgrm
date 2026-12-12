@@ -81,9 +81,9 @@ private final class JerkgramAboutSettingsHeaderItemNode: ListViewItemNode {
         let makeDetails = TextNode.asyncLayout(self.detailsNode)
         return { [weak self] item, params, neighbors in
             let labels = item.strings.jerkgram
-            let details = "\(labels.jerkgramVersion): \(JerkgramReleaseIdentity.displayVersion)\n\(labels.build): \(JerkgramReleaseIdentity.build)\n\(labels.telegramBase): \(JerkgramReleaseIdentity.telegramBase)"
+            let details = "\(labels.jerkgramVersion): \(jgrmReleaseIdentity.displayVersion)\n\(labels.build): \(jgrmReleaseIdentity.build)\n\(labels.telegramBase): \(jgrmReleaseIdentity.telegramBase)"
             let width = max(1.0, params.width - params.leftInset - params.rightInset - 64.0)
-            let (title, applyTitle) = makeTitle(TextNodeLayoutArguments(attributedString: NSAttributedString(string: "Jerkgram", font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: Font.semibold(20.0)), textColor: item.theme.list.itemPrimaryTextColor), backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: width, height: .greatestFiniteMagnitude), alignment: .center, cutout: nil, insets: .zero))
+            let (title, applyTitle) = makeTitle(TextNodeLayoutArguments(attributedString: NSAttributedString(string: "jgrm", font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: Font.semibold(20.0)), textColor: item.theme.list.itemPrimaryTextColor), backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: width, height: .greatestFiniteMagnitude), alignment: .center, cutout: nil, insets: .zero))
             let (text, applyText) = makeDetails(TextNodeLayoutArguments(attributedString: NSAttributedString(string: details, font: UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: Font.regular(15.0)), textColor: item.theme.list.freeTextColor), backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: width, height: .greatestFiniteMagnitude), alignment: .center, cutout: nil, insets: .zero))
             // RecentSessions uses a 128pt illustration with text beginning at 132pt.
             let titleY: CGFloat = 132.0
@@ -92,13 +92,13 @@ private final class JerkgramAboutSettingsHeaderItemNode: ListViewItemNode {
             return (layout, {
                 guard let self else { return }
                 let center = params.leftInset + (params.width - params.leftInset - params.rightInset) / 2.0
-                self.iconNode.image = generateTintedImage(image: UIImage(bundleImageName: "Jerkgram/Settings/AboutPlane"), color: item.theme.list.itemAccentColor)
+                self.iconNode.image = generateTintedImage(image: UIImage(bundleImageName: "jgrm/Settings/AboutPlane"), color: item.theme.list.itemAccentColor)
                 self.iconNode.frame = CGRect(x: floor(center - 64.0), y: -10.0, width: 128.0, height: 128.0)
                 let _ = applyTitle()
                 let _ = applyText()
                 self.titleNode.frame = CGRect(x: floor(center - title.size.width / 2.0), y: titleY, width: title.size.width, height: title.size.height)
                 self.detailsNode.frame = CGRect(x: floor(center - text.size.width / 2.0), y: textY, width: text.size.width, height: text.size.height)
-                self.titleNode.accessibilityLabel = "Jerkgram"
+                self.titleNode.accessibilityLabel = "jgrm"
                 self.detailsNode.accessibilityLabel = details
             })
         }

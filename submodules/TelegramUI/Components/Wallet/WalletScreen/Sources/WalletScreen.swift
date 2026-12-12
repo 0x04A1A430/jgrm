@@ -979,7 +979,7 @@ private final class WalletScreenComponent: Component {
             self.transferMotionObserver = NotificationCenter.default.addObserver(forName: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
                 self?.updatePendingTransferAnimations()
             }
-            for name in [JerkgramLocalGramBalance.changed, Notification.Name("JerkgramSettingsDidImport")] {
+            for name in [JerkgramLocalGramBalance.changed, Notification.Name("jgrmSettingsDidImport")] {
                 self.localGramObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
                     self?.refreshLocalGramBalance(notification: notification)
                 })

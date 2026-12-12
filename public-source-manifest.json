@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "project": "Jerkgram",
+  "project": "jgrm",
   "version": "1.3.1",
   "build": 203,
   "publicSourceTag": "v1.3.1",
@@ -2250,56 +2250,56 @@
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassReveal.icon/Assets/Oval.svg",
+      "path": "Telegram/Telegram-iOS/jgrmGlassReveal.icon/Assets/Oval.svg",
       "type": "file",
       "size": 364,
       "sha256": "30b7245c9edef107ea7520cdd958246fcc771fa0872bb2f6cd13ab2dc11cfffd",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassReveal.icon/Assets/Plane.svg",
+      "path": "Telegram/Telegram-iOS/jgrmGlassReveal.icon/Assets/Plane.svg",
       "type": "file",
       "size": 13683,
       "sha256": "9dc83c22a01878aac9f8494c509a7862fdd1679d7e7f7f0026afc367d3a7e304",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassReveal.icon/icon.json",
+      "path": "Telegram/Telegram-iOS/jgrmGlassReveal.icon/icon.json",
       "type": "file",
       "size": 2783,
       "sha256": "cf7c84b1ceef48a16c9ea2c193428417f99b80258752d7fcc14914f6b0ca4c89",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassSolid.icon/Assets/Oval.svg",
+      "path": "Telegram/Telegram-iOS/jgrmGlassSolid.icon/Assets/Oval.svg",
       "type": "file",
       "size": 364,
       "sha256": "30b7245c9edef107ea7520cdd958246fcc771fa0872bb2f6cd13ab2dc11cfffd",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassSolid.icon/Assets/Plane.svg",
+      "path": "Telegram/Telegram-iOS/jgrmGlassSolid.icon/Assets/Plane.svg",
       "type": "file",
       "size": 9144,
       "sha256": "bf53330c359bb661f93b86f292d48206a31027b107e7b92d274c8663d2ceb61a",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassSolid.icon/icon.json",
+      "path": "Telegram/Telegram-iOS/jgrmGlassSolid.icon/icon.json",
       "type": "file",
       "size": 2783,
       "sha256": "cf7c84b1ceef48a16c9ea2c193428417f99b80258752d7fcc14914f6b0ca4c89",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassUIPreviews/JerkgramGlassRevealPreview.png",
+      "path": "Telegram/Telegram-iOS/jgrmGlassUIPreviews/jgrmGlassRevealPreview.png",
       "type": "file",
       "size": 35799,
       "sha256": "60900a0dfe618efb8d4414e07a2f211206cbc76467fb5ddec0ef7669bbf0c77e",
       "executable": false
     },
     {
-      "path": "Telegram/Telegram-iOS/JerkgramGlassUIPreviews/JerkgramGlassSolidPreview.png",
+      "path": "Telegram/Telegram-iOS/jgrmGlassUIPreviews/jgrmGlassSolidPreview.png",
       "type": "file",
       "size": 32003,
       "sha256": "6562cd0d2f23b57cf19d0ad133f395d586cd33a65ec7a4098fb476bc36ff9dd5",
@@ -19729,7 +19729,7 @@
       "executable": false
     },
     {
-      "path": "docs/JERKGRAM_RELEASE.schema.json",
+      "path": "docs/JGRM_RELEASE.schema.json",
       "type": "file",
       "size": 1796,
       "sha256": "8c8b952375161a5cb520e8fab5d35440f960df3b8e24215f3fb52ae79d3693c0",
@@ -22592,14 +22592,14 @@
       "executable": false
     },
     {
-      "path": "submodules/AccountContext/Sources/JerkgramLocalGramBalance.swift",
+      "path": "submodules/AccountContext/Sources/jgrmLocalGramBalance.swift",
       "type": "file",
       "size": 3830,
       "sha256": "ec1189ec05c2d581f20371d17475e469dcf00d7b0632c36e4772b392e523c1ad",
       "executable": false
     },
     {
-      "path": "submodules/AccountContext/Sources/JerkgramLocalGramBalanceSignal.swift",
+      "path": "submodules/AccountContext/Sources/jgrmLocalGramBalanceSignal.swift",
       "type": "file",
       "size": 1271,
       "sha256": "bbe8b3895dcbf579bf6e18b3366dd1ca595978eadfcca13c52de664004a4a071",
@@ -25224,14 +25224,14 @@
       "executable": false
     },
     {
-      "path": "submodules/BuildConfig/Sources/JerkgramNativeKeyFile.c",
+      "path": "submodules/BuildConfig/Sources/jgrmNativeKeyFile.c",
       "type": "file",
       "size": 7621,
       "sha256": "76a6680fc796decb5cf0592bbc52dc877c19ce3bc677ad3f8217874e2add6be2",
       "executable": false
     },
     {
-      "path": "submodules/BuildConfig/Sources/JerkgramNativeKeyFile.h",
+      "path": "submodules/BuildConfig/Sources/jgrmNativeKeyFile.h",
       "type": "file",
       "size": 532,
       "sha256": "538061f9be636eb4d9a98b851a4e58f5d4ff480190cb044ffa4a1d983f5d4455",
@@ -33949,77 +33949,77 @@
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/BUILD",
+      "path": "submodules/jgrmCore/BUILD",
       "type": "file",
       "size": 266,
       "sha256": "d4e58965a3be9a5e92af75fb41bb680dfa9172dc114d0c41b235e1cda647dc0d",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramArchiveContinuity.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmArchiveContinuity.swift",
       "type": "file",
       "size": 13683,
       "sha256": "fe8e34776d948556dbf19c98a37ac8332faba01e3c62c710d312983cf37074b6",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramArchiveTransaction.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmArchiveTransaction.swift",
       "type": "file",
       "size": 11240,
       "sha256": "706c4a9c096a80e38bf26f7b78f3b97f9eb1c21f136445a16fbf43410a58ace3",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramArchiveV2.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmArchiveV2.swift",
       "type": "file",
       "size": 14248,
       "sha256": "f9ccea828cf2c41453bcc0e1ab15de1b6b71aee2d71c5bfdbea41c42ea24a3b1",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramIndex.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmIndex.swift",
       "type": "file",
       "size": 1953,
       "sha256": "68e6126a56b98084f721f7301b80b7ad44741e942aca920ee0296338844ef380",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramModels.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmModels.swift",
       "type": "file",
       "size": 4069,
       "sha256": "6ca4353bcf1ecbe94cca364106826ed7d049f81cbd6abb4fb561631e725e0800",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramNativeHistoryPortable.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmNativeHistoryPortable.swift",
       "type": "file",
       "size": 14359,
       "sha256": "9676ccceaf71e4af45d3a3d27dc0e346388f5d42269c2ec6c295ec825e1baa0a",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramRetention.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmRetention.swift",
       "type": "file",
       "size": 42430,
       "sha256": "ad26d4e4aab9afcad1327c62ba40aab094e2220bf1083fb3ff056261f05a92b5",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramSelectiveCleanup.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmSelectiveCleanup.swift",
       "type": "file",
       "size": 6620,
       "sha256": "14bdbf58e26c4938c8b65a8d3c5c062847332156684b31eb28bd648d38770d97",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramStore.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmStore.swift",
       "type": "file",
       "size": 83612,
       "sha256": "47176b7780fffcea720142f90b149dd544a957820102d8ec73227b8714ae4562",
       "executable": false
     },
     {
-      "path": "submodules/JerkgramCore/Sources/JerkgramTextDiff.swift",
+      "path": "submodules/jgrmCore/Sources/jgrmTextDiff.swift",
       "type": "file",
       "size": 3605,
       "sha256": "7aee8e43305c4b038f4f39f04eaa1f2219ae06401311a84d16d70f92efbb6915",
@@ -49034,7 +49034,7 @@
       "executable": false
     },
     {
-      "path": "submodules/PremiumUI/Sources/JerkgramLocalPremiumScreen.swift",
+      "path": "submodules/PremiumUI/Sources/jgrmLocalPremiumScreen.swift",
       "type": "file",
       "size": 16183,
       "sha256": "dcf69550c43eaa9246219907b1c5004180a0c7c41c35a960a2f8bf3c74315fa1",
@@ -51511,126 +51511,126 @@
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramAboutSettingsHeaderItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmAboutSettingsHeaderItem.swift",
       "type": "file",
       "size": 6671,
       "sha256": "5ab614519051549c3003e307ab671f57c5cc328431315ea18cdac9337f98dfc5",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramArchive.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmArchive.swift",
       "type": "file",
       "size": 4080,
       "sha256": "1f1ffe4fe5aab205189ebb3303433c4571a014353ebca8439371a592e8e99786",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramArchiveFlowController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmArchiveFlowController.swift",
       "type": "file",
       "size": 92572,
       "sha256": "a918e84f87c5f8140df91fb52e2a43c545b4a6e4837c3d3d2e20059fa08505fb",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramDataAndBackupController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmDataAndBackupController.swift",
       "type": "file",
       "size": 39598,
       "sha256": "a7863add66dd5e981d51d64ec976bff5fba1e958bcfc2fd711c18ece3dbd4280",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramDonationController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmDonationController.swift",
       "type": "file",
       "size": 20804,
       "sha256": "3b78ca93458385de0eef1bfc37916572af0bf3b7d60ddc6074d93469261248ca",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramGhostExceptionsController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmGhostExceptionsController.swift",
       "type": "file",
       "size": 17307,
       "sha256": "1a9e018f6bac178f944e8dbe2b6903993f7064ce454def1d4e2c23f324511c9f",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramGramEditorController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmGramEditorController.swift",
       "type": "file",
       "size": 10331,
       "sha256": "fd59dddc821b5b3caa4bb8bc4b09b506f47e1d638482b4f0dfdbb8cf426194dc",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramLocalBalanceHeaderItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmLocalBalanceHeaderItem.swift",
       "type": "file",
       "size": 2976,
       "sha256": "d7c593e38eb0f87a3d778fdd1f9e8253f86a4ac93b221202f38385ecad5dddde",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramLocalBalancePresentation.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmLocalBalancePresentation.swift",
       "type": "file",
       "size": 2197,
       "sha256": "fdaa7e2bea9b564293c338c43133e57c22a5fd1812ead89e0f5caeeb0853245d",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramLocalStorageMeasurement.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmLocalStorageMeasurement.swift",
       "type": "file",
       "size": 3020,
       "sha256": "7d6a3a4b9a3383be083d3d72f80de01602e5b62d10d3be315f544cf7567a18e9",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramMessagesPreviewItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmMessagesPreviewItem.swift",
       "type": "file",
       "size": 9544,
       "sha256": "76de6ff57ad6f7b76c0728271fb95119ae2871d753c52c7a506a92141f0949dd",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramPremiumSettingsHeaderItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmPremiumSettingsHeaderItem.swift",
       "type": "file",
       "size": 3336,
       "sha256": "83a54f5192d6d4b535dc0a331f829153e0a70373d0b36a00ec8261d2f5dd4fee",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramSendStylePreviewItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmSendStylePreviewItem.swift",
       "type": "file",
       "size": 4576,
       "sha256": "385028a2dea5b1a1ae5c4b7a467b0f530bc735dae87e99c71f4c60fe0baa2175",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramSettingsRootEntries.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmSettingsRootEntries.swift",
       "type": "file",
       "size": 1935,
       "sha256": "2dd0ced9a0d81aab25ae6fde3a078a82167db99a6ece334f8586950fb15a6922",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramSettingsStore.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmSettingsStore.swift",
       "type": "file",
       "size": 2372,
       "sha256": "544dae7bc4c6fec10abba839d8acdd51e3802cdb4cd1a2abe65bd1a889faa6f2",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramSettingsVisibility.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmSettingsVisibility.swift",
       "type": "file",
       "size": 149,
       "sha256": "cae13133641cd486bf556537347540efa28e06c9b9c9e4b38093a73d4e227ad6",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramStarsEditorController.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmStarsEditorController.swift",
       "type": "file",
       "size": 10975,
       "sha256": "1cb4eec6f9418cfe62755da3a2fc424142d68e43f9727d6550d69ee1c789e932",
       "executable": false
     },
     {
-      "path": "submodules/SettingsUI/Sources/Jerkgram/JerkgramStorageSettingsHeaderItem.swift",
+      "path": "submodules/SettingsUI/Sources/jgrm/jgrmStorageSettingsHeaderItem.swift",
       "type": "file",
       "size": 4746,
       "sha256": "3dad33d3a449a38e72d19249fc5c12b4c2f3d8d2009b07f422d12cb306122e26",
@@ -55942,56 +55942,56 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramArchiveFolderAdmission.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmArchiveFolderAdmission.swift",
       "type": "file",
       "size": 956,
       "sha256": "360c919b6290c05e68ab0fae9cc575e7001b1b7a2fbfdc2dbb4395694fb798be",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramGhostModePolicy.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmGhostModePolicy.swift",
       "type": "file",
       "size": 10461,
       "sha256": "9836f1b0fc4939fd8e2c20215eb336c45e5e542d87033d6cf2943dee1473d4cc",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramHTTPSPolicy.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmHTTPSPolicy.swift",
       "type": "file",
       "size": 1065,
       "sha256": "83608fc7930432ada5e6ed6dbb696ea5946d5755dcda83a520646b9af36f3d52",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramLegacyProfileHistoryLifecycle.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmLegacyProfileHistoryLifecycle.swift",
       "type": "file",
       "size": 9743,
       "sha256": "b3746e31201a5931d2e92f4bf3d9e1cbd510f15e901399a7816b105b3970ff79",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramProfileHistoryStore.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmProfileHistoryStore.swift",
       "type": "file",
       "size": 81065,
       "sha256": "75d34885837d60cd2f0f378939f4b769c518d86c930f94cc0d3bb0f48f1447c5",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramProfileObserver.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmProfileObserver.swift",
       "type": "file",
       "size": 37296,
       "sha256": "16a60b7412111be4c6638944faeceeed4c64ee4851e85eb2ccf2a92d7292ca62",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramProfileObserverAdmission.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmProfileObserverAdmission.swift",
       "type": "file",
       "size": 6340,
       "sha256": "5b5345374138a0cccd0de6470d1804bd4eec4c6052f65269153b8cb5c89fc2e3",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/JerkgramProfileObserverRequests.swift",
+      "path": "submodules/TelegramCore/Sources/jgrmProfileObserverRequests.swift",
       "type": "file",
       "size": 15256,
       "sha256": "36bac799cbb2d72a0ecd2756ccd041ba25617e26d6d523954c3546f2a7a98709",
@@ -56103,7 +56103,7 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Network/JerkgramDownloadBoostPolicy.swift",
+      "path": "submodules/TelegramCore/Sources/Network/jgrmDownloadBoostPolicy.swift",
       "type": "file",
       "size": 3502,
       "sha256": "cfdfe58597046e6d2b5ddfad6f5ea652fabccc2f7fb315d5bb011e1cd496595d",
@@ -56243,7 +56243,7 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/PendingMessages/JerkgramDeletedReplyText.swift",
+      "path": "submodules/TelegramCore/Sources/PendingMessages/jgrmDeletedReplyText.swift",
       "type": "file",
       "size": 5281,
       "sha256": "6d75b61d723d460082bd468b9fa1c0e99613ac8f11857b16756b74d5a8fe1630",
@@ -56411,14 +56411,14 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Settings/JerkgramLocalAppearanceSettings.swift",
+      "path": "submodules/TelegramCore/Sources/Settings/jgrmLocalAppearanceSettings.swift",
       "type": "file",
       "size": 4024,
       "sha256": "36867f5bac1a6e1d3ddd87b25b020a5cc956f016b0c242b07ad2a92cd672262a",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Settings/JerkgramLocalAppearanceStore.swift",
+      "path": "submodules/TelegramCore/Sources/Settings/jgrmLocalAppearanceStore.swift",
       "type": "file",
       "size": 14311,
       "sha256": "0483da91362ccea6c32c9366dcad8ad993656e3c7fe7e6e888c7c92eed20c1dc",
@@ -56929,28 +56929,28 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/State/JerkgramBotBridgeDiagnostics.swift",
+      "path": "submodules/TelegramCore/Sources/State/jgrmBotBridgeDiagnostics.swift",
       "type": "file",
       "size": 36179,
       "sha256": "d9208f60077bb8a912a71bcc5c05bfc8af83721bef3fee859b1a8d3b47510425",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/State/JerkgramBotBridgeHistory.swift",
+      "path": "submodules/TelegramCore/Sources/State/jgrmBotBridgeHistory.swift",
       "type": "file",
       "size": 49483,
       "sha256": "187266502799b10015642225eee40f49c8075245e73b1441476ecce3ab7bed9a",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/State/JerkgramBotReplayPolicy.swift",
+      "path": "submodules/TelegramCore/Sources/State/jgrmBotReplayPolicy.swift",
       "type": "file",
       "size": 2983,
       "sha256": "fa14c7c56e0e0db8bd0d5d78a96ac1e30d35d0f34e6b55feec48e6544228b467",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/State/JerkgramRetainedChat.swift",
+      "path": "submodules/TelegramCore/Sources/State/jgrmRetainedChat.swift",
       "type": "file",
       "size": 6228,
       "sha256": "afe913d6de7ddaf28a6ccddb005700d261e4965fee89f49e7b1c11408bbcbb49",
@@ -57545,7 +57545,7 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/State/Sync/JerkgramStateHooks.swift",
+      "path": "submodules/TelegramCore/Sources/State/Sync/jgrmStateHooks.swift",
       "type": "file",
       "size": 1608,
       "sha256": "f6808446c28b8d49578ff7fb0350348461469448a29d5040c63686956b520dd2",
@@ -61444,21 +61444,21 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Utils/JerkgramPerformanceDiagnostics.swift",
+      "path": "submodules/TelegramCore/Sources/Utils/jgrmPerformanceDiagnostics.swift",
       "type": "file",
       "size": 34750,
       "sha256": "5aab5eea5b26dc4c9b7a81cde7db7dc48beb034aa53fdb93a4b481d6b794d712",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Utils/JerkgramProtectedContentPolicy.swift",
+      "path": "submodules/TelegramCore/Sources/Utils/jgrmProtectedContentPolicy.swift",
       "type": "file",
       "size": 1676,
       "sha256": "4858a5266c56d0bdff76eea0be8169cd9e97e50dbe25972653a7fca0a698b6ae",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Sources/Utils/JerkgramSponsoredContentPolicy.swift",
+      "path": "submodules/TelegramCore/Sources/Utils/jgrmSponsoredContentPolicy.swift",
       "type": "file",
       "size": 1727,
       "sha256": "2cdf41bd809bf0d1a28cdec8ec4b17dab4fb6a2c340b57647dd1b460f86a610d",
@@ -63390,28 +63390,28 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Tests/JerkgramLegacyPresenceClearTests.swift",
+      "path": "submodules/TelegramCore/Tests/jgrmLegacyPresenceClearTests.swift",
       "type": "file",
       "size": 1118,
       "sha256": "bd5de4113a9baa88eb582a0bd6c81bd627792b8238a3c9f16c20577ff1b3139e",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Tests/JerkgramNativeHistoryLifecycleTests.swift",
+      "path": "submodules/TelegramCore/Tests/jgrmNativeHistoryLifecycleTests.swift",
       "type": "file",
       "size": 5456,
       "sha256": "d6a839b59908fb217306f3405148222658f66d6520e3b3035183866b24777c7f",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Tests/JerkgramPortableArchiveEncryptionTests.swift",
+      "path": "submodules/TelegramCore/Tests/jgrmPortableArchiveEncryptionTests.swift",
       "type": "file",
       "size": 2296,
       "sha256": "fb5fbcab38bb25ea2a2c75b309c803dd91246c01f91889c2297d0547316bb867",
       "executable": false
     },
     {
-      "path": "submodules/TelegramCore/Tests/JerkgramSecureStorageTests.swift",
+      "path": "submodules/TelegramCore/Tests/jgrmSecureStorageTests.swift",
       "type": "file",
       "size": 8770,
       "sha256": "8c74eceda1ccfecea10e417fecf20de4aa96216f3fced3e21680ff4d9e91fe36",
@@ -65084,14 +65084,14 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramPresentationData/Sources/JerkgramResearchStrings.swift",
+      "path": "submodules/TelegramPresentationData/Sources/jgrmResearchStrings.swift",
       "type": "file",
       "size": 3834,
       "sha256": "03ac90991d1da4d45f375a92f4a89c2f6d268064744863b72b118089ab15a1bd",
       "executable": false
     },
     {
-      "path": "submodules/TelegramPresentationData/Sources/JerkgramStrings.swift",
+      "path": "submodules/TelegramPresentationData/Sources/jgrmStrings.swift",
       "type": "file",
       "size": 58361,
       "sha256": "f27613dbfd8e3499d81dd869693e9ba122518829842ec6ed46cbef6925cfa4c0",
@@ -114441,42 +114441,42 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Contents.json",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Contents.json",
       "type": "file",
       "size": 114,
       "sha256": "19c77cdf1e604ccd48dbac2fcfc4e228354b51867cf11c7b728f3d9b090decc8",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Settings/AboutPlane.imageset/Contents.json",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Settings/AboutPlane.imageset/Contents.json",
       "type": "file",
       "size": 261,
       "sha256": "4ca7c93887b40a9834c78ff5d77f90ded0e31ec77d3d7425b9bd54461142e706",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Settings/AboutPlane.imageset/Plane.svg",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Settings/AboutPlane.imageset/Plane.svg",
       "type": "file",
       "size": 9144,
       "sha256": "bf53330c359bb661f93b86f292d48206a31027b107e7b92d274c8663d2ceb61a",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Settings/Airplane.imageset/Airplane_0.svg",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Settings/Airplane.imageset/Airplane_0.svg",
       "type": "file",
       "size": 13753,
       "sha256": "355280f5bff017d1661064635e54b20b09bc63cfaf88892153926632fd78d814",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Settings/Airplane.imageset/Contents.json",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Settings/Airplane.imageset/Contents.json",
       "type": "file",
       "size": 154,
       "sha256": "e3f0c97f31c7775e436891a08d51be4ec061e0fe179957b1c39568e467ffe3ee",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Images.xcassets/Jerkgram/Settings/Contents.json",
+      "path": "submodules/TelegramUI/Images.xcassets/jgrm/Settings/Contents.json",
       "type": "file",
       "size": 114,
       "sha256": "19c77cdf1e604ccd48dbac2fcfc4e228354b51867cf11c7b728f3d9b090decc8",
@@ -127419,63 +127419,63 @@
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramAnalyticsV3.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmAnalyticsV3.swift",
       "type": "file",
       "size": 40864,
       "sha256": "20617f45a97f84f08647747c3291c5501932798e3daf0932076dff4538f89cfa",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramAnalyticsV3Bridge.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmAnalyticsV3Bridge.swift",
       "type": "file",
       "size": 3930,
       "sha256": "1595289c3dd1dcf0909be61bf495621d6a75ec4014711b75b939fa5b4b54ee79",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramAnalyticsV3InstallationProbe.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmAnalyticsV3InstallationProbe.swift",
       "type": "file",
       "size": 2797,
       "sha256": "c51a1a4b3fc952cbb627890e775fdaf98babd692c5708af9d60af1b5f7d0860b",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramExcludedChatInputPanelNode.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmExcludedChatInputPanelNode.swift",
       "type": "file",
       "size": 1687,
       "sha256": "076b7bbd2ceafde2d4c058aa34cd0d5a4c7a2178f67a9adfd201a47aebd3e5d2",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramPreviewHistorySheet.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmPreviewHistorySheet.swift",
       "type": "file",
       "size": 14978,
       "sha256": "c99f2671b54335a6d650530b04b4c872c275e725aa890a338b6022e4ceb81e9d",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramProfileAppearanceController.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmProfileAppearanceController.swift",
       "type": "file",
       "size": 88,
       "sha256": "618bc167cf358fe78df851b83c687c2b168e1d813304cc4b7dae5aa38a62f529",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramSavedTagsController.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmSavedTagsController.swift",
       "type": "file",
       "size": 38750,
       "sha256": "732be1ef6e31898cd6721104993ac2076588ee73bab7802455665ab434cae5ca",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramSettingsPreviewContext.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmSettingsPreviewContext.swift",
       "type": "file",
       "size": 3885,
       "sha256": "42b90e4b5e6fd49bc118ddb0c6214de9471004e42e505f9fc209d953fab6980b",
       "executable": false
     },
     {
-      "path": "submodules/TelegramUI/Sources/JerkgramUpdateMetadataDownload.swift",
+      "path": "submodules/TelegramUI/Sources/jgrmUpdateMetadataDownload.swift",
       "type": "file",
       "size": 5136,
       "sha256": "cd4fdccc3f1b89f3cfaa388e6d2b2ea4ba12dddf4f75de65d031c52bb9bc724b",
@@ -203838,14 +203838,14 @@
       "executable": false
     },
     {
-      "path": "third-party/ZipArchive/PublicHeaders/ZipArchive/JerkgramBoundedZip.h",
+      "path": "third-party/ZipArchive/PublicHeaders/ZipArchive/jgrmBoundedZip.h",
       "type": "file",
       "size": 799,
       "sha256": "9aa37cc8f8c62cd0aac8f76690460e19334c38d0b2014ff93546981b2dbcdc23",
       "executable": false
     },
     {
-      "path": "third-party/ZipArchive/PublicHeaders/ZipArchive/JerkgramProtectedZip.h",
+      "path": "third-party/ZipArchive/PublicHeaders/ZipArchive/jgrmProtectedZip.h",
       "type": "file",
       "size": 907,
       "sha256": "18a543e875ecf0229dd8a015856db0d1141282000eb2311a7b821d06eb1977ac",
@@ -203866,14 +203866,14 @@
       "executable": false
     },
     {
-      "path": "third-party/ZipArchive/Sources/JerkgramBoundedZip.m",
+      "path": "third-party/ZipArchive/Sources/jgrmBoundedZip.m",
       "type": "file",
       "size": 8965,
       "sha256": "50fd3ca52d6fd10bf58707f2b49341c9ff8a330dbfcfa393b56a9b93d794bbd5",
       "executable": false
     },
     {
-      "path": "third-party/ZipArchive/Sources/JerkgramProtectedZip.m",
+      "path": "third-party/ZipArchive/Sources/jgrmProtectedZip.m",
       "type": "file",
       "size": 7759,
       "sha256": "d52193961ee0b95fda90580f97f8bd6fd7c3423596fe0777f4b9dcb944ff2eca",

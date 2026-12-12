@@ -26,3 +26,4 @@ public enum JerkgramRoundVideoSettings {
         UserDefaults.standard.set(min(self.maximumKbps, max(self.minimumKbps, value)), forKey: self.bitrateKey)
     }
 }
+

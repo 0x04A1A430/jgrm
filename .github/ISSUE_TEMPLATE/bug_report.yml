@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible Jerkgram problem
+description: Report a reproducible jgrm problem
 title: "[Bug] "
 body:
   - type: markdown
@@ -9,7 +9,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Jerkgram version / build
+      label: jgrm version / build
       placeholder: "e.g. Build 124 or v1.0.0"
     validations:
       required: true

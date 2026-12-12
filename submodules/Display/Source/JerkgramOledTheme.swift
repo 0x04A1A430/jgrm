@@ -6,7 +6,7 @@ import UIKit
 /// the greys of the built-in dark theme.
 public enum JerkgramOledTheme {
     public static let key = "jerkgram.Appearance.OledMode"
-    public static let didChangeNotification = Notification.Name("JerkgramOledThemeChanged")
+    public static let didChangeNotification = Notification.Name("jgrmOledThemeChanged")
 
     private static let lock = NSLock()
     private static var cachedValue: Bool?

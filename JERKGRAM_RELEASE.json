@@ -1,7 +1,7 @@
 {
-  "$schema": "./docs/JERKGRAM_RELEASE.schema.json",
+  "$schema": "./docs/JGRM_RELEASE.schema.json",
   "schemaVersion": 1,
-  "project": "Jerkgram",
+  "project": "jgrm",
   "repository": "jerkgram/Jerkgram-iOS",
   "status": "stable",
   "jerkgramVersion": "1.3.1",
@@ -13,11 +13,11 @@
   },
   "publicSourceTag": "v1.3.1",
   "ipa": {
-    "filename": "Jerkgram-1.3.1-Build203.ipa",
+    "filename": "jgrm-1.3.1-Build203.ipa",
     "sha256": "bd153636b3ded188f2f200a61a28db92b5f0a1a742c0f78c1265b09ddd4525f8"
   },
   "sourceSnapshot": {
-    "filename": "Jerkgram-1.3.1-source.tar.xz",
+    "filename": "jgrm-1.3.1-source.tar.xz",
     "sha256": "d138dea0ed75b03de2f98066476ca45c8ad4dc7507a99511d148f39cb515e8b3"
   },
   "sourceManifest": {

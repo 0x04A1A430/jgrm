@@ -24,7 +24,7 @@ public func jerkgramSettingsRootEntries(strings: PresentationStrings, isBotAccou
     func entry(_ id: Int, _ page: String, _ title: String, _ asset: String, _ color: UInt32) -> JerkgramSettingsRootEntry {
         return JerkgramSettingsRootEntry(id: id, page: page, title: title, icon: renderSettingsIcon(name: asset, backgroundColors: [UIColor(rgb: color)]))
     }
-    var result = [entry(0, "home", strings.settingsTitle, "Jerkgram/Settings/Airplane", 0x53606A)]
+    var result = [entry(0, "home", strings.settingsTitle, "jgrm/Settings/Airplane", 0x53606A)]
     if !isBotAccount {
         result.append(entry(1, "ghostMode", strings.ghostMode, "Chat/Context Menu/Eye", 0x4B5064))
     }

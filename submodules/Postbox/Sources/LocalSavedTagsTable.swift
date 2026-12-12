@@ -6,7 +6,7 @@ import Foundation
 public enum JerkgramLocalPremiumPolicy {
     public static let preferenceKey = "jerkgram.LocalPremium.Enabled"
     public static let savedTagsKey = "jerkgram.LocalPremium.SavedTags"
-    public static let changed = Notification.Name("JerkgramLocalPremiumPolicyChanged")
+    public static let changed = Notification.Name("jgrmLocalPremiumPolicyChanged")
     private static let lock = NSLock()
     private static var master = UserDefaults.standard.bool(forKey: preferenceKey)
     private static var tags: [Int64: Bool] = [:]

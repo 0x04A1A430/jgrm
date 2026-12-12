@@ -87,7 +87,7 @@ swift_library(
         "//submodules/Components/ViewControllerComponent",
         "//submodules/TelegramUI/Components/Chat/ChatMessageItemView",
         "//submodules/CrashReporting:CrashReporting",
-        "//submodules/JerkgramCore:JerkgramCore",
+        "//submodules/jgrmCore:jgrmCore",
         "//third-party/recaptcha:RecaptchaEnterprise",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/SSignalKit/SSignalKit:SSignalKit",

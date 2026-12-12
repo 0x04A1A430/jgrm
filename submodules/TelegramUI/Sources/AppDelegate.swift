@@ -470,7 +470,7 @@ private enum JerkGramLegacyDefaultsMigration {
         )
 
         print(
-            "[Jerkgram] migrated \\(migratedCount) legacy defaults in \\(domainName)"
+            "[jgrm] migrated \\(migratedCount) legacy defaults in \\(domainName)"
         )
     }
 
@@ -1333,8 +1333,8 @@ BuildConfig.jerkgramRecordExtensionDiagnostic(
                     PresentationAppIcon(name: "JerkGramInkSolid", imageName: "JerkGramInkSolid"),
                     PresentationAppIcon(name: "JerkGramOliveReveal", imageName: "JerkGramOliveReveal"),
                     PresentationAppIcon(name: "JerkGramOliveSolid", imageName: "JerkGramOliveSolid"),
-                    PresentationAppIcon(name: "JerkgramGlassReveal", imageName: "JerkgramGlassRevealPreview", isDefault: true),
-                    PresentationAppIcon(name: "JerkgramGlassSolid", imageName: "JerkgramGlassSolidPreview"),
+                    PresentationAppIcon(name: "jgrmGlassReveal", imageName: "jgrmGlassRevealPreview", isDefault: true),
+                    PresentationAppIcon(name: "jgrmGlassSolid", imageName: "jgrmGlassSolidPreview"),
                     PresentationAppIcon(name: "BlueIcon", imageName: "BlueIcon"),
                     PresentationAppIcon(name: "New2", imageName: "New2"),
                     PresentationAppIcon(name: "New1", imageName: "New1"),

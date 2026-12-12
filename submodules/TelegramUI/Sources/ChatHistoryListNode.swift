@@ -1368,10 +1368,10 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
                 }))
             }
         }
-        for name in [UIApplication.willResignActiveNotification, UIApplication.didBecomeActiveNotification, Notification.Name("JerkgramTranslationPolicyChanged")] {
+        for name in [UIApplication.willResignActiveNotification, UIApplication.didBecomeActiveNotification, Notification.Name("jgrmTranslationPolicyChanged")] {
             self.jerkgramTranslationObservers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main, using: { [weak self] notification in
                 guard let self else { return }
-                if name == Notification.Name("JerkgramTranslationPolicyChanged") {
+                if name == Notification.Name("jgrmTranslationPolicyChanged") {
                     guard notification.object as? Int64 == self.context.account.peerId.toInt64() else { return }
                     self.cancelJerkgramTranslations()
                     // Native history subscription reconciles the visible window once.

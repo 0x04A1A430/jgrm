@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">English</a> · <a href="README_RU.md">Русский</a></p>
 
-<img src="assets/readme/hero.svg" alt="Jerkgram — Telegram, with more control." width="100%">
+<img src="assets/readme/hero.svg" alt="jgrm — Telegram, with more control." width="100%">
 
 <p align="center">
   <a href="https://jerkgram.app/"><strong>Website</strong></a> ·
@@ -16,20 +16,20 @@
   <img alt="GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-111820?style=flat-square">
 </p>
 
-# Jerkgram
+# jgrm
 
-**Jerkgram is an independent alternative Telegram client for iOS focused on recovery, message context, customization and additional control.**
+**jgrm is an independent alternative Telegram client for iOS focused on recovery, message context, customization and additional control.**
 
 It keeps Telegram's native iOS experience as the foundation, then adds the missing layer: **what changed, what disappeared, and what still belongs to the conversation.**
 
 > [!NOTE]
-> Jerkgram 1.3.1 / Build203 is the Stable public-source release. The canonical source tag is `v1.3.1`; release artifact hashes are recorded in `JERKGRAM_RELEASE.json`.
+> jgrm 1.3.1 / Build203 is the Stable public-source release. The canonical source tag is `v1.3.1`; release artifact hashes are recorded in `JERKGRAM_RELEASE.json`.
 
 ## Context survives
 
-Jerkgram is designed around a simple idea: deleting or editing something on the server does not always need to erase all locally observed context.
+jgrm is designed around a simple idea: deleting or editing something on the server does not always need to erase all locally observed context.
 
-- **Deleted message recovery** — preserve supported message context that Jerkgram already received.
+- **Deleted message recovery** — preserve supported message context that jgrm already received.
 - **Edit history** — inspect earlier locally observed states of edited messages.
 - **Recovered replies** — preserve useful quote context around recovered messages.
 - **Recovered media** — retain supported downloaded media and its surrounding context.
@@ -46,26 +46,26 @@ Upstream tag          release-13.5
 Upstream commit       4334a025cfdfcbf10ed5d98d5f07914797e7c19f
 ```
 
-Jerkgram is independent and is **not an official Telegram application**. It is intended to use its own Telegram API credentials and its own application/signing identity.
+jgrm is independent and is **not an official Telegram application**. It is intended to use its own Telegram API credentials and its own application/signing identity.
 
 See [`UPSTREAM.md`](UPSTREAM.md) for the upstream relationship and comparison policy.
 
-## See Jerkgram in action
+## See jgrm in action
 
-The [Jerkgram website](https://jerkgram.app/) contains the current product story and real interface captures, including recovery before/after examples. Repository visuals stay intentionally release-safe rather than fabricating screenshots that may drift from the eventual Stable UI.
+The [jgrm website](https://jerkgram.app/) contains the current product story and real interface captures, including recovery before/after examples. Repository visuals stay intentionally release-safe rather than fabricating screenshots that may drift from the eventual Stable UI.
 
 ## Source transparency
 
-<img src="assets/readme/provenance.svg" alt="Jerkgram release provenance: Official Telegram to exact Jerkgram source to Stable IPA and public source snapshot." width="100%">
+<img src="assets/readme/provenance.svg" alt="jgrm release provenance: Official Telegram to exact jgrm source to Stable IPA and public source snapshot." width="100%">
 
-For every Stable release, Jerkgram aims to make one thing unambiguous:
+For every Stable release, jgrm aims to make one thing unambiguous:
 
 > **Which exact public source snapshot corresponds to this exact released IPA?**
 
 A Stable release record binds together:
 
 ```text
-Jerkgram version
+jgrm version
 Public source tag
 Telegram upstream tag + commit
 Stable IPA SHA-256
@@ -85,9 +85,9 @@ Stable releases are distributed through both **[GitHub Releases](https://github.
 
 Each GitHub Stable release is the canonical release page for that version and is intended to contain the downloadable IPA, release notes, release provenance and links to the corresponding public source.
 
-The Jerkgram website may link its **Download IPA** action directly to the IPA asset attached to the matching GitHub Release, while **View on GitHub** opens the full release page.
+The jgrm website may link its **Download IPA** action directly to the IPA asset attached to the matching GitHub Release, while **View on GitHub** opens the full release page.
 
-**AltStore Classic** and **SideStore** use the official Jerkgram AltStore source at [`https://jerkgram.app/altstore-source.json`](https://jerkgram.app/altstore-source.json). The source contains metadata only: both channels install and update from the same canonical GitHub Release IPA, and SideStore does not use a separate Jerkgram JSON feed.
+**AltStore Classic** and **SideStore** use the official jgrm AltStore source at [`https://jerkgram.app/altstore-source.json`](https://jerkgram.app/altstore-source.json). The source contains metadata only: both channels install and update from the same canonical GitHub Release IPA, and SideStore does not use a separate jgrm JSON feed.
 
 Beta testing, bug reports and feedback live in [@JerkgramCommunity](https://t.me/JerkgramCommunity).
 
@@ -120,12 +120,12 @@ This means legacy filenames that are genuinely part of the production source are
 
 ## License
 
-Jerkgram is based on Telegram for iOS and is distributed under the **GNU General Public License, version 2 or later**, subject to the licenses of included third-party components.
+jgrm is based on Telegram for iOS and is distributed under the **GNU General Public License, version 2 or later**, subject to the licenses of included third-party components.
 
 See [`LICENSE`](LICENSE), [`UPSTREAM.md`](UPSTREAM.md), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-Jerkgram is an independent project and is not affiliated with, endorsed by, or produced by Telegram. Telegram is a trademark of its respective owner.
+jgrm is an independent project and is not affiliated with, endorsed by, or produced by Telegram. Telegram is a trademark of its respective owner.
 
 ---
 
-<p align="center"><strong>Jerkgram</strong><br><sub>Telegram, with more control.</sub></p>
+<p align="center"><strong>jgrm</strong><br><sub>Telegram, with more control.</sub></p>

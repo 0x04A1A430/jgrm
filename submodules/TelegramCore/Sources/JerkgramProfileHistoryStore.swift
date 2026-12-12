@@ -54,7 +54,7 @@ final class JerkgramProfileHistoryStore {
         self.databasePath = URL(fileURLWithPath: self.directory).appendingPathComponent("history-v2.sqlite").path
         self.accountPeerId = accountPeerId
         self.environment = testingEnvironment ? "testing" : "production"
-        self.legacyPrefixes = testingEnvironment ? ["jerkgram.testing."] : ["GhostBase.", "jerkgram.", "Jerkgram."]
+        self.legacyPrefixes = testingEnvironment ? ["jerkgram.testing."] : ["GhostBase.", "jerkgram.", "jgrm."]
         self.keyData = keyData
         self.encoder.outputFormatting = [.sortedKeys]
     }

@@ -963,13 +963,13 @@ private func jerkgramSettingsMenuIcon(
     let background: UInt32
 
     switch name {
-    case "Jerkgram/NativePremium":
+    case "jgrm/NativePremium":
         return PresentationResourcesSettings.premium
     case "Item List/Icons/Gram":
         return PresentationResourcesSettings.ton
     case "Item List/Icons/Brush":
         return PresentationResourcesSettings.yourColor
-    case "Jerkgram/Settings/Airplane":
+    case "jgrm/Settings/Airplane":
         background = 0x53606A
     case "Chat/Context Menu/Eye":
         background = 0x4B5064
@@ -1019,7 +1019,7 @@ private enum GhostBaseSettingsPage: Equatable {
     var title: String {
         switch self {
         case .root:
-            return "Jerkgram"
+            return "jgrm"
         case .dataAndBackup:
             return "Data and Backup"
         case .localPremium:
@@ -1169,10 +1169,10 @@ private func jerkgramSetTelemetryEnabled(_ enabled: Bool) {
     // Close the app transport gate synchronously before making OFF visible.
     // The subsequent notification owns asynchronous local queue cleanup.
     if !enabled {
-        NotificationCenter.default.post(name: Notification.Name("JerkgramTelemetryPreferenceWillDisable"), object: nil)
+        NotificationCenter.default.post(name: Notification.Name("jgrmTelemetryPreferenceWillDisable"), object: nil)
     }
     UserDefaults.standard.set(enabled, forKey: jerkgramTelemetryEnabledKey)
-    NotificationCenter.default.post(name: Notification.Name("JerkgramTelemetryPreferenceChanged"), object: nil)
+    NotificationCenter.default.post(name: Notification.Name("jgrmTelemetryPreferenceChanged"), object: nil)
 }
 
 private enum GhostBaseSettingsEntry: ItemListNodeEntry {
@@ -1650,9 +1650,9 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
                 systemStyle: .glass,
                 icon: iconName.flatMap { name in
                     switch name {
-                    case "Jerkgram/NativeStars": return PresentationResourcesSettings.stars
-                    case "Jerkgram/NativeGram": return PresentationResourcesSettings.ton
-                    case "Jerkgram/NativePremium": return PresentationResourcesSettings.premium
+                    case "jgrm/NativeStars": return PresentationResourcesSettings.stars
+                    case "jgrm/NativeGram": return PresentationResourcesSettings.ton
+                    case "jgrm/NativePremium": return PresentationResourcesSettings.premium
                     default: return UIImage(bundleImageName: name)
                     }
                 },
@@ -2165,7 +2165,7 @@ private func jerkgramAboutChannelState(
     |> distinctUntilChanged
 }
 
-private let jerkgramSettingsDidImportNotification = Notification.Name("JerkgramSettingsDidImport")
+private let jerkgramSettingsDidImportNotification = Notification.Name("jgrmSettingsDidImport")
 
 func jerkgramNotifySettingsImported(accountPeerId: Int64) {
     NotificationCenter.default.post(
@@ -2407,7 +2407,7 @@ private func ghostBaseSettingsEntries(
         // belongs inside destinations, not in a new root hero card.
         var rootEntries: [GhostBaseSettingsEntry] = [
             .header(0, strings.features),
-            .disclosure(0, 1, strings.basicFunctions, "Jerkgram/Settings/Airplane", .home),
+            .disclosure(0, 1, strings.basicFunctions, "jgrm/Settings/Airplane", .home),
             .disclosure(0, 3, strings.messages, "Chat/Context Menu/MessageBubble", .messages),
             .disclosure(0, 4, strings.protectedContent, "Premium/CopyProtection/NoForward", .protectedContent),
             .disclosure(0, 5, strings.mediaAndStories, "Item List/Icons/Stories", .mediaStories),
@@ -2442,9 +2442,9 @@ private func ghostBaseSettingsEntries(
         }
         entries.append(contentsOf: [
             .header(1, strings.languageCode.hasPrefix("ru") ? "Локальные возможности" : "Local Features"),
-            .valueDisclosure(1, 50, strings.starsBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localStarsEnabled, raw: balance, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "Jerkgram/NativeStars", .stars),
-            .valueDisclosure(1, 51, strings.gramBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localGramEnabled, raw: state.localGramAmount, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "Jerkgram/NativeGram", .gram),
-            .disclosure(1, 52, strings.localPremium, "Jerkgram/NativePremium", .localPremium),
+            .valueDisclosure(1, 50, strings.starsBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localStarsEnabled, raw: balance, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "jgrm/NativeStars", .stars),
+            .valueDisclosure(1, 51, strings.gramBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localGramEnabled, raw: state.localGramAmount, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "jgrm/NativeGram", .gram),
+            .disclosure(1, 52, strings.localPremium, "jgrm/NativePremium", .localPremium),
             .header(2, strings.languageCode.hasPrefix("ru") ? "Данные" : "Data"),
             .disclosure(2, 1, strings.languageCode.hasPrefix("ru") ? "Хранение и перенос данных" : "Storage and Data Transfer", "Item List/Icons/Data", .dataAndBackup)
         ])
@@ -2678,9 +2678,9 @@ private func ghostBaseSettingsEntries(
         // Telegram's native URL resolver owns progress, peer fetching and errors.
         return [
             .aboutIdentity(0),
-            .researchAction(0, 1, strings.languageCode.hasPrefix("ru") ? "Канал Jerkgram" : "Jerkgram Channel", "https://t.me/JerkgramApp"),
-            .researchAction(0, 2, strings.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/JerkgramCommunity"),
-            .researchAction(0, 3, "GitHub", "https://github.com/jerkgram/Jerkgram-iOS"),
+            .researchAction(0, 1, strings.languageCode.hasPrefix("ru") ? "Канал jgrm" : "jgrm Channel", "https://t.me/jgrmApp"),
+            .researchAction(0, 2, strings.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/jgrmCommunity"),
+            .researchAction(0, 3, "GitHub", "https://github.com/jerkgram/jgrm-iOS"),
             .researchAction(0, 4, strings.languageCode.hasPrefix("ru") ? "Поддержать проект" : "Support the Project", "settings2Support"),
             .header(2, strings.privacy),
             .telemetryToggle(2, 1, strings.anonymousAnalytics, jerkgramTelemetryEnabled()),
@@ -3789,8 +3789,8 @@ private func ghostBaseSettingsPageController(
         // Project links do not subscribe to history views or channel polling.
         return .single(.unavailable)
     }
-    let aboutChannelSignal = aboutFeed("JerkgramApp")
-    let aboutCommunitySignal = aboutFeed("JerkgramCommunity")
+    let aboutChannelSignal = aboutFeed("jgrmApp")
+    let aboutCommunitySignal = aboutFeed("jgrmCommunity")
     var openAboutChannelImpl: ((EnginePeer) -> Void)?
     var openProjectLinkImpl: ((String) -> Void)?
     var openSupportImpl: (() -> Void)?
@@ -3820,7 +3820,7 @@ private func ghostBaseSettingsPageController(
                 pushController?(jerkgramTdataImportController(context: context))
                 return
             }
-            if action == "https://t.me/JerkgramApp" || action == "https://t.me/JerkgramCommunity" || action == "https://github.com/jerkgram/Jerkgram-iOS" {
+            if action == "https://t.me/jgrmApp" || action == "https://t.me/jgrmCommunity" || action == "https://github.com/jerkgram/jgrm-iOS" {
                 openProjectLinkImpl?(action)
                 return
             }

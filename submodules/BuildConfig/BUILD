@@ -18,8 +18,8 @@ objc_library(
     enable_modules = True,
     srcs = glob([
         "Sources/*.m",
-        "Sources/JerkgramNativeKeyFile.c",
-        "Sources/JerkgramNativeKeyFile.h",
+        "Sources/jgrmNativeKeyFile.c",
+        "Sources/jgrmNativeKeyFile.h",
     ]),
     copts = [
         "-Werror",

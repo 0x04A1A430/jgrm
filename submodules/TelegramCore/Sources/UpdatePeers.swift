@@ -53,7 +53,7 @@ private enum GhostBasePresenceStoreV11G {
     // Later observations start with an empty history; unrelated account keys
     // and the separate known-user/watch state remain intact.
     static func clearHistory(accountPeerId: Int64, defaults: UserDefaults) {
-        let prefixes = ["jerkgram.", "GhostBase.", "Jerkgram."].map {
+        let prefixes = ["jerkgram.", "GhostBase.", "jgrm."].map {
             $0 + "PresenceHistory1.\(accountPeerId)."
         }
         func belongs(_ key: String) -> Bool {

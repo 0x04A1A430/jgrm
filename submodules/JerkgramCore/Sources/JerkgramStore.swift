@@ -209,7 +209,7 @@ enum JerkgramLegacyArchiveMigration {
 /// Read-only backwards compatibility for the unapproved intermediate local
 /// AES-GCM format. No key creation, update or deletion. No new encrypted writes.
 private enum JerkgramLegacyArchiveCipher {
-    private static let service = "Jerkgram.PrivateArchive.AEAD.v1"
+    private static let service = "jgrm.PrivateArchive.AEAD.v1"
 
     static func existingKey(account: Int64) throws -> SymmetricKey {
         let query: [String: Any] = [
@@ -234,7 +234,7 @@ private enum JerkgramLegacyArchiveCipher {
               let combined = Data(base64Encoded: Data(frame.dropFirst(marker.count).dropLast())) else {
             throw JerkgramCoreError.invalidArchiveStorageFormat
         }
-        let aad = Data("Jerkgram.PrivateArchive.v1:\(account):events".utf8)
+        let aad = Data("jgrm.PrivateArchive.v1:\(account):events".utf8)
         let box = try AES.GCM.SealedBox(combined: combined)
         return try AES.GCM.open(box, using: key, authenticating: aad)
     }
@@ -273,7 +273,7 @@ public final class JerkgramJSONLEventStore: JerkgramEventStore {
     fileprivate init(rootURL: URL, recorderOwned: Bool) {
         self.rootURL = rootURL
         let standard = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("Jerkgram", isDirectory: true).standardizedFileURL.path
+            .appendingPathComponent("jgrm", isDirectory: true).standardizedFileURL.path
         self.requiresActiveOwner = !recorderOwned && rootURL.standardizedFileURL.path == standard
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
@@ -1446,7 +1446,7 @@ public enum JerkgramCaptureRecorder {
     private static let maximumBatchSize = 32
     private static let maximumBatchDelay: Double = 0.25
     private static let rootURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Jerkgram", isDirectory: true)
+        .appendingPathComponent("jgrm", isDirectory: true)
     // This worker may finish already accepted production work after logout;
     // public store/UI accesses are separately gated by the live owner.
     private static let store = JerkgramJSONLEventStore(rootURL: rootURL, recorderOwned: true)
@@ -1642,7 +1642,7 @@ public enum JerkgramCaptureRecorder {
                 self.setAvailability(accountPeerId: accountPeerId, unavailable: false)
             } catch {
                 self.setAvailability(accountPeerId: accountPeerId, unavailable: true)
-                NSLog("[Jerkgram archive] protection migration unavailable; source retained")
+                NSLog("[jgrm archive] protection migration unavailable; source retained")
             }
         }
     }
@@ -1673,7 +1673,7 @@ public enum JerkgramCaptureRecorder {
                     messageNamespace: messageNamespace, messageId: messageId, observedAtMs: observedAtMs, payload: payload)
                 if let dropped = self.backlog.enqueue(event) {
                     self.setAvailability(accountPeerId: dropped, dropped: true)
-                    NSLog("[Jerkgram capture] uncommitted event displaced after bounded storage backlog")
+                    NSLog("[jgrm capture] uncommitted event displaced after bounded storage backlog")
                 }
                 let delay = self.backlog.batch(accountPeerId: ticket.accountPeerId, limit: self.maximumBatchSize).count >= self.maximumBatchSize ? 0.0 : self.maximumBatchDelay
                 self.scheduleNextFlush(minimumDelay: delay)
@@ -1716,7 +1716,7 @@ public enum JerkgramCaptureRecorder {
         } catch {
             self.backlog.fail(accountPeerId: accountPeerId, now: self.monotonicNow)
             self.setAvailability(accountPeerId: accountPeerId, unavailable: true)
-            NSLog("[Jerkgram capture] owner append failed; retry scheduled")
+            NSLog("[jgrm capture] owner append failed; retry scheduled")
             throw error
         }
     }

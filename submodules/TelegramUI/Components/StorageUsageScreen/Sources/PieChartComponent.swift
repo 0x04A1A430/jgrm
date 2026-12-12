@@ -1541,11 +1541,11 @@ private final class JerkgramStorageOverviewComponent: Component {
                 transition.setFrame(view: view, frame: CGRect(origin: CGPoint(x: centerX - totalSize.width * 0.5, y: chartFrame.minY + (chartHeight - totalSize.height) * 0.5), size: totalSize))
                 view.isUserInteractionEnabled = false
                 view.isAccessibilityElement = true
-                view.accessibilityLabel = ru ? "Локальные данные Jerkgram" : "Jerkgram Local Data"
+                view.accessibilityLabel = ru ? "Локальные данные jgrm" : "jgrm Local Data"
                 view.accessibilityValue = sizeText
             }
             y += (nonempty.isEmpty ? 100.0 : chartSize.height) + 23.0
-            let titleSize = self.title.update(transition: transition, component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: ru ? "Локальные данные Jerkgram" : "Jerkgram Local Data", font: Font.semibold(20.0), textColor: component.theme.list.itemPrimaryTextColor)), horizontalAlignment: .center, maximumNumberOfLines: 0)), environment: {}, containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0))
+            let titleSize = self.title.update(transition: transition, component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: ru ? "Локальные данные jgrm" : "jgrm Local Data", font: Font.semibold(20.0), textColor: component.theme.list.itemPrimaryTextColor)), horizontalAlignment: .center, maximumNumberOfLines: 0)), environment: {}, containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0))
             if let view = self.title.view {
                 if view.superview == nil { self.addSubview(view) }
                 view.accessibilityTraits = .header

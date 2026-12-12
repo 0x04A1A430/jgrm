@@ -36,7 +36,7 @@ final class JerkgramSecureStorageTests: XCTestCase {
 
     @discardableResult private func deleteFixtureKey(_ owner: Int64) -> OSStatus {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "Jerkgram.PrivateArchive.AEAD.v1",
+            kSecAttrService as String: "jgrm.PrivateArchive.AEAD.v1",
             kSecAttrAccount as String: String(owner), kSecAttrSynchronizable as String: false]
         return SecItemDelete(query as CFDictionary)
     }
@@ -45,7 +45,7 @@ final class JerkgramSecureStorageTests: XCTestCase {
         let key = SymmetricKey(size: .bits256)
         let data = key.withUnsafeBytes { Data($0) }
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: "Jerkgram.PrivateArchive.AEAD.v1",
+            kSecAttrService as String: "jgrm.PrivateArchive.AEAD.v1",
             kSecAttrAccount as String: String(owner), kSecAttrSynchronizable as String: false,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecValueData as String: data]
@@ -56,7 +56,7 @@ final class JerkgramSecureStorageTests: XCTestCase {
 
     private func encryptedFixture(_ event: JerkgramCanonicalEvent, key: SymmetricKey) throws -> Data {
         let plaintext = try JSONEncoder().encode(event)
-        let aad = Data("Jerkgram.PrivateArchive.v1:\(event.accountPeerId):events".utf8)
+        let aad = Data("jgrm.PrivateArchive.v1:\(event.accountPeerId):events".utf8)
         let combined = try XCTUnwrap(AES.GCM.seal(plaintext, using: key, authenticating: aad).combined)
         return Data("JG1:".utf8) + combined.base64EncodedData() + Data([10])
     }

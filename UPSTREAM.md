@@ -1,6 +1,6 @@
 # Upstream
 
-Jerkgram is based on **Telegram for iOS**.
+jgrm is based on **Telegram for iOS**.
 
 ```text
 Repository   TelegramMessenger/Telegram-iOS
@@ -10,18 +10,18 @@ Commit       4334a025cfdfcbf10ed5d98d5f07914797e7c19f
 
 ## Relationship to upstream
 
-Official Telegram for iOS is the implementation and comparison baseline for Jerkgram's current release line.
+Official Telegram for iOS is the implementation and comparison baseline for jgrm's current release line.
 
-Jerkgram is an independent application. It must not present itself as the official Telegram client, and builders should use their own Telegram API credentials and application identity.
+jgrm is an independent application. It must not present itself as the official Telegram client, and builders should use their own Telegram API credentials and application identity.
 
-## Comparing Jerkgram with Telegram
+## Comparing jgrm with Telegram
 
-Each Stable Jerkgram source tag records the exact upstream Telegram tag and commit used as its base. The intended comparison is therefore:
+Each Stable jgrm source tag records the exact upstream Telegram tag and commit used as its base. The intended comparison is therefore:
 
 ```text
 Official Telegram release-13.5
             ↕
-Jerkgram Stable source tag
+jgrm Stable source tag
             ↕
 corresponding released Stable IPA
 ```

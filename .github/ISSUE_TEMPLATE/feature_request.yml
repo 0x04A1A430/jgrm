@@ -1,5 +1,5 @@
 name: Feature request
-description: Propose a focused Jerkgram improvement
+description: Propose a focused jgrm improvement
 title: "[Feature] "
 body:
   - type: textarea

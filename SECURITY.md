@@ -8,13 +8,13 @@ Do **not** post secrets, private user data, live credentials or a complete worki
 
 If GitHub private vulnerability reporting is enabled for this repository, prefer the repository's **Security → Report a vulnerability** flow.
 
-If no private reporting channel is available yet, contact the Jerkgram community without posting sensitive details and request a private contact path.
+If no private reporting channel is available yet, contact the jgrm community without posting sensitive details and request a private contact path.
 
 ## Useful report content
 
 When safe to share, include:
 
-- Jerkgram version/build;
+- jgrm version/build;
 - iOS version and device model;
 - affected feature;
 - minimal reproduction steps;

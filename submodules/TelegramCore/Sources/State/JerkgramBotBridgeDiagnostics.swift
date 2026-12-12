@@ -390,7 +390,7 @@ private struct BotBridgeDiagnosticEnvelope: Encodable {
     let directoryDeletionIsScheduledOnly = true
 }
 final class BotBridgeDiagnosticSink {
-    static let shared = BotBridgeDiagnosticSink(root: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Jerkgram/BotBridge1", isDirectory: true))
+    static let shared = BotBridgeDiagnosticSink(root: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("jgrm/BotBridge1", isDirectory: true))
     private let root: URL
     private let queue: DispatchQueue
     private let listDirectory: (URL) throws -> [URL]
@@ -407,7 +407,7 @@ final class BotBridgeDiagnosticSink {
     private var expiredRecords: UInt64 = 0
     private var exportBusy = false // protected by lock, includes queued export preparation
     private var activeExport: URL?
-    init(root: URL, queue: DispatchQueue = DispatchQueue(label: "Jerkgram.BotBridge1.sink", qos: .utility), listDirectory: @escaping (URL) throws -> [URL] = { url in
+    init(root: URL, queue: DispatchQueue = DispatchQueue(label: "jgrm.BotBridge1.sink", qos: .utility), listDirectory: @escaping (URL) throws -> [URL] = { url in
         try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey])
     }) {
         self.root = root; self.queue = queue; self.listDirectory = listDirectory

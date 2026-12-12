@@ -514,7 +514,7 @@ private final class FetchImpl {
             self.masterPendingParts = self.jerkgramBoost.maxPendingParts
             self.cdnPendingParts = self.fastDownloads ? fastDownloadCdnPendingParts : 6
             if self.jerkgramBoost.mode != .off && JerkgramDownloadBoostSettings.takeDebugLogSlot() {
-                Logger.shared.log("JerkgramDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=DC rust=" + String(self.fastDownloads) + " part=" + String(self.defaultPartSize) + " pending=" + String(self.masterPendingParts) + " initialWindow=" + String(self.jerkgramBoost.initialWindow))
+                Logger.shared.log("jgrmDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=DC rust=" + String(self.fastDownloads) + " part=" + String(self.defaultPartSize) + " pending=" + String(self.masterPendingParts) + " initialWindow=" + String(self.jerkgramBoost.initialWindow))
             }
             
             // The resource id tells concurrent downloads apart; an Api value prints only its constructor name.
@@ -1089,7 +1089,7 @@ private final class FetchImpl {
                         }
                     case let .cdnRedirect(cdnData):
                         if self.jerkgramBoost.mode != .off && JerkgramDownloadBoostSettings.takeDebugLogSlot() {
-                            Logger.shared.log("JerkgramDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=CDN stock part=" + String(self.cdnPartSize) + " pending=" + String(self.cdnPendingParts))
+                            Logger.shared.log("jgrmDownloadBoost", "mode=" + self.jerkgramBoost.mode.rawValue + " path=CDN stock part=" + String(self.cdnPartSize) + " pending=" + String(self.cdnPendingParts))
                         }
                         self.cdnReuploadCounts.removeAll()
                         self.cdnReuploadGenerations.removeAll()

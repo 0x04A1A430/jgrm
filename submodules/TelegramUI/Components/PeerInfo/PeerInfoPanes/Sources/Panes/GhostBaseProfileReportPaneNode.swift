@@ -804,14 +804,14 @@ final class GhostBaseProfileReportPaneNode: ASDisplayNode, PeerInfoPaneNode, UIS
         self.scrollNode.backgroundColor = .clear
 
         self.addSubnode(self.scrollNode)
-        for name in ["JerkgramProfileHistoryWillClear", "JerkgramProfileHistoryClearFinished", "JerkgramProfileHistoryAdmissionReady"] {
+        for name in ["jgrmProfileHistoryWillClear", "jgrmProfileHistoryClearFinished", "jgrmProfileHistoryAdmissionReady"] {
             self.clearObservers.append(NotificationCenter.default.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] notification in
                 guard let self, let account = self.account, let sender = notification.object as? Account, sender === account else { return }
                 self.reportGeneration &+= 1
                 self.reportText = nil
                 self.didStartLoading = false
                 self.updateTextLayout(transition: .immediate)
-                if name != "JerkgramProfileHistoryWillClear" && self.wasVisible { self.startLoadingIfNeeded() }
+                if name != "jgrmProfileHistoryWillClear" && self.wasVisible { self.startLoadingIfNeeded() }
             })
         }
     }

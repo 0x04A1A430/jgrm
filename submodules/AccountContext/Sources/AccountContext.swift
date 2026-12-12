@@ -2517,3 +2517,4 @@ public extension SharedAccountContext {
         return await self.makeTextProcessingScreen(context: context, theme: theme, mode: mode, inputText: inputText, copyResult: copyResult, translateChat: translateChat, localOnly: false)
     }
 }
+

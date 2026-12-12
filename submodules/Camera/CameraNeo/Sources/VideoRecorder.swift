@@ -1185,3 +1185,4 @@ final class VideoRecorder {
         }
     }
 }
+

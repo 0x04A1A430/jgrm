@@ -116,7 +116,7 @@ private func jerkgramValidatePortableSettings(_ snapshot: JerkgramSettingsSnapsh
 
 private func jerkgramCoreRootURL() -> URL {
     return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Jerkgram", isDirectory: true)
+        .appendingPathComponent("jgrm", isDirectory: true)
 }
 
 private func jerkgramSettingsSnapshot(accountPeerId: Int64) throws -> JerkgramSettingsSnapshot {
@@ -205,14 +205,14 @@ private func jerkgramArchiveJournal() throws -> JerkgramArchiveImportJournal {
     guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
         throw CocoaError(.fileReadUnknown)
     }
-    return JerkgramArchiveImportJournal(root: support.appendingPathComponent("JerkgramArchiveContinuity", isDirectory: true))
+    return JerkgramArchiveImportJournal(root: support.appendingPathComponent("jgrmArchiveContinuity", isDirectory: true))
 }
 
 func jerkgramMultiOwnerClearJournal() throws -> JerkgramMultiOwnerClearJournal {
     guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
         throw CocoaError(.fileReadUnknown)
     }
-    return JerkgramMultiOwnerClearJournal(root: support.appendingPathComponent("JerkgramClearContinuity", isDirectory: true))
+    return JerkgramMultiOwnerClearJournal(root: support.appendingPathComponent("jgrmClearContinuity", isDirectory: true))
 }
 
 func jerkgramArchivePendingClearCategories(account: Account) -> Set<String>? {
@@ -356,7 +356,7 @@ private func jerkgramPresentArchiveRecoveryConfirmation(context: AccountContext,
     let presentation = context.sharedContext.currentPresentationData.with { $0 }
     let ru = presentation.strings.jerkgram.languageCode.hasPrefix("ru")
     let alert = textAlertController(context: context, title: ru ? "Код восстановления архива" : "Archive recovery code",
-        text: (ru ? "Сохраните код отдельно от архива. Без него восстановить эту экспортированную копию невозможно. Jerkgram не сохраняет код.\n\n" : "Save this code separately from the archive. This exported copy cannot be recovered without it. Jerkgram does not store the code.\n\n") + code,
+        text: (ru ? "Сохраните код отдельно от архива. Без него восстановить эту экспортированную копию невозможно. jgrm не сохраняет код.\n\n" : "Save this code separately from the archive. This exported copy cannot be recovered without it. jgrm does not store the code.\n\n") + code,
         actions: [TextAlertAction(type: .genericAction, title: presentation.strings.Common_Cancel, action: {}),
                   TextAlertAction(type: .defaultAction, title: ru ? "Копировать код" : "Copy code", action: {
                       // Explicit action only; never sync the recovery code to Universal Clipboard.
@@ -401,7 +401,7 @@ private func jerkgramPresentConfirmedArchiveExport(context: AccountContext, cont
     // archive does not race the 250 ms capture buffer and silently miss the
     // newest deleted/edited events.
     Queue.concurrentDefaultQueue().async { [weak controller] in
-        let outputURL = operationURL.appendingPathComponent("Jerkgram-Archive.jerkgram")
+        let outputURL = operationURL.appendingPathComponent("jgrm-Archive.jerkgram")
         do {
             try jerkgramRequireArchiveAccess(context.account)
             try jerkgramRequireCompletedClear(context.account)

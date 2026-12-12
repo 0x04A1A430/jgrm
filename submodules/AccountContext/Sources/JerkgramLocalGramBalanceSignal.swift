@@ -9,7 +9,7 @@ extension JerkgramLocalGramBalance {
             let publish = {
                 subscriber.putNext(Self.visualBalance(accountPeerId: accountPeerId))
             }
-            let observers = [Self.changed, Notification.Name("JerkgramSettingsDidImport")].map { name in
+            let observers = [Self.changed, Notification.Name("jgrmSettingsDidImport")].map { name in
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { notification in
                     guard (notification.userInfo?["accountPeerId"] as? NSNumber)?.int64Value == accountPeerId else { return }
                     publish()
@@ -25,3 +25,4 @@ extension JerkgramLocalGramBalance {
         |> distinctUntilChanged
     }
 }
+

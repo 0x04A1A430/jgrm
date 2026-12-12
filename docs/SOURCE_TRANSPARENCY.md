@@ -1,6 +1,6 @@
 # Source Transparency
 
-Jerkgram's public-source policy is release-oriented.
+jgrm's public-source policy is release-oriented.
 
 ## The contract
 
@@ -10,7 +10,7 @@ For every Stable release, the project should be able to answer one question with
 
 The release record binds together:
 
-- Jerkgram version;
+- jgrm version;
 - public Git tag;
 - exact Telegram upstream tag and commit;
 - Stable IPA SHA-256;
@@ -22,9 +22,9 @@ The release record binds together:
 ```text
 Official Telegram for iOS
           ↓
-Jerkgram development pipeline
+jgrm development pipeline
           ↓
-final materialized Jerkgram source
+final materialized jgrm source
           ├──→ Stable IPA
           └──→ verified public source snapshot
 ```

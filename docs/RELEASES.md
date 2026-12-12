@@ -2,7 +2,7 @@
 
 ## Distribution model
 
-Jerkgram uses GitHub Releases and Telegram as complementary official Stable distribution channels.
+jgrm uses GitHub Releases and Telegram as complementary official Stable distribution channels.
 
 - **Canonical Stable release page and IPA asset:** [GitHub Releases](https://github.com/jerkgram/Jerkgram-iOS/releases)
 - **Stable announcements and Telegram distribution:** [@JerkgramApp](https://t.me/JerkgramApp)
@@ -14,23 +14,23 @@ Jerkgram uses GitHub Releases and Telegram as complementary official Stable dist
 
 The GitHub Release for a Stable version is the canonical public release page for that version. It should contain or link to the Stable IPA, release notes, release provenance and the corresponding public source tag/snapshot.
 
-The Jerkgram website may expose two separate actions:
+The jgrm website may expose two separate actions:
 
 - **Download IPA** — direct link to the IPA asset attached to the matching GitHub Release;
 - **View on GitHub** — link to the full GitHub Release page.
 
 Telegram remains an official release channel rather than a replacement for the GitHub release record.
 
-AltStore Classic and SideStore are installation/update channels over the same canonical GitHub Release IPA. Both consume one `altstore-source.json`; Jerkgram does not maintain a separate SideStore source. The source metadata must point to the exact GitHub Release asset rather than a copy stored in the website repository.
+AltStore Classic and SideStore are installation/update channels over the same canonical GitHub Release IPA. Both consume one `altstore-source.json`; jgrm does not maintain a separate SideStore source. The source metadata must point to the exact GitHub Release asset rather than a copy stored in the website repository.
 
-`mirrors.json` records GitHub Releases as canonical. A future verified mirror must serve a byte-identical IPA with the same SHA-256; third-party catalogs are not official mirrors merely because they redistribute Jerkgram.
+`mirrors.json` records GitHub Releases as canonical. A future verified mirror must serve a byte-identical IPA with the same SHA-256; third-party catalogs are not official mirrors merely because they redistribute jgrm.
 
 ## Stable release record
 
 Each Stable release should publish or reference:
 
 ```text
-Jerkgram version
+jgrm version
 Public source tag
 Telegram upstream tag
 Telegram upstream commit
@@ -50,9 +50,9 @@ Recommended release naming:
 
 ```text
 Git tag          v<VERSION>
-GitHub release   Jerkgram <VERSION>
-IPA              Jerkgram-<VERSION>.ipa
-Source archive   Jerkgram-<VERSION>-source.tar.xz
+GitHub release   jgrm <VERSION>
+IPA              jgrm-<VERSION>.ipa
+Source archive   jgrm-<VERSION>-source.tar.xz
 Manifest         public-source-manifest.json
 ```
 
@@ -82,11 +82,11 @@ Before a release is marked Stable:
 
 ## Current Stable
 
-Jerkgram 1.3.1 / Build203 is the current Stable release.
+jgrm 1.3.1 / Build203 is the current Stable release.
 
-- **Canonical release:** [Jerkgram 1.3.1](https://github.com/jerkgram/Jerkgram-iOS/releases/tag/v1.3.1)
+- **Canonical release:** [jgrm 1.3.1](https://github.com/jerkgram/Jerkgram-iOS/releases/tag/v1.3.1)
 - **Canonical source tag:** `v1.3.1`
-- **Canonical IPA:** `Jerkgram-1.3.1-Build203.ipa`, attached to the GitHub Release above
+- **Canonical IPA:** `jgrm-1.3.1-Build203.ipa`, attached to the GitHub Release above
 - **Exact artifact hashes and provenance:** [`JERKGRAM_RELEASE.json`](../JERKGRAM_RELEASE.json)
 
 ## 1.3.1 / Build203
@@ -94,7 +94,7 @@ Jerkgram 1.3.1 / Build203 is the current Stable release.
 - Telegram base: 13.5
 - Channel: Stable
 - [Release notes (English / Русский)](https://github.com/jerkgram/Jerkgram-iOS/releases/tag/v1.3.1)
-- [IPA](https://github.com/jerkgram/Jerkgram-iOS/releases/download/v1.3.1/Jerkgram-1.3.1-Build203.ipa) · 110802672 bytes · SHA-256 `bd153636b3ded188f2f200a61a28db92b5f0a1a742c0f78c1265b09ddd4525f8`
+- [IPA](https://github.com/jerkgram/Jerkgram-iOS/releases/download/v1.3.1/jgrm-1.3.1-Build203.ipa) · 110802672 bytes · SHA-256 `bd153636b3ded188f2f200a61a28db92b5f0a1a742c0f78c1265b09ddd4525f8`
 - [Source tag](https://github.com/jerkgram/Jerkgram-iOS/tree/v1.3.1)
 
 ## 1.3.0 / Build202
@@ -102,18 +102,18 @@ Jerkgram 1.3.1 / Build203 is the current Stable release.
 - Telegram base: 13.5
 - Channel: Stable
 - [Release notes (English / Русский)](https://github.com/jerkgram/Jerkgram-iOS/releases/tag/v1.3.0)
-- [IPA](https://github.com/jerkgram/Jerkgram-iOS/releases/download/v1.3.0/Jerkgram-1.3.0-Build202.ipa) · 110796009 bytes · SHA-256 `7789d2f3f35efa09aae684372fb7f4c9c83920563282c7f285c265de8d9002f1`
+- [IPA](https://github.com/jerkgram/Jerkgram-iOS/releases/download/v1.3.0/jgrm-1.3.0-Build202.ipa) · 110796009 bytes · SHA-256 `7789d2f3f35efa09aae684372fb7f4c9c83920563282c7f285c265de8d9002f1`
 - [Source tag](https://github.com/jerkgram/Jerkgram-iOS/tree/v1.3.0)
 
 ## 1.2.0 / Build183
 
-## 🇬🇧 Jerkgram 1.2.0
+## 🇬🇧 jgrm 1.2.0
 
-Jerkgram moves to Telegram 13.2 with local profile customization, a unified Local Premium section and the option to keep chats after removal from groups.
+jgrm moves to Telegram 13.2 with local profile customization, a unified Local Premium section and the option to keep chats after removal from groups.
 
 This release also reworks translation, improves bot-account history and expands transparent settings.
 
-Changes below are relative to Jerkgram 1.1.0.
+Changes below are relative to jgrm 1.1.0.
 
 ### ⚠️ Important: bot accounts
 
@@ -121,12 +121,12 @@ Bot-account login and use remain experimental and may be unstable. Reading or se
 
 Do not use this feature with important bots. We need further observation and feedback to investigate these issues.
 
-Report problems in [Jerkgram Community](https://t.me/JerkgramCommunity). Include the build number, what you did and what happened. Never share bot tokens or other credentials.
+Report problems in [jgrm Community](https://t.me/JerkgramCommunity). Include the build number, what you did and what happened. Never share bot tokens or other credentials.
 
 ### Telegram 13.2
 
 - Updated the Telegram codebase from 13.0 to 13.2.
-- Adapted existing Jerkgram features to the new version.
+- Adapted existing jgrm features to the new version.
 - Fixed compatibility issues in settings, profiles and message history.
 
 ### Local Premium
@@ -255,17 +255,17 @@ These changes address specific sources of extra work. They do not mean every per
 
 Download the IPA from **Assets** below and install it using your preferred signing method.
 
-[Website](https://jerkgram.app) · [iOS channel](https://t.me/JerkgramiOS) · [Community](https://t.me/JerkgramCommunity)
+[Website](https://jerkgram.app) · [iOS channel](https://t.me/jgrmiOS) · [Community](https://t.me/JerkgramCommunity)
 
 ---
 
-## 🇷🇺 Jerkgram 1.2.0
+## 🇷🇺 jgrm 1.2.0
 
-Jerkgram переходит на Telegram 13.2. В обновлении появились локальное оформление профиля, единый раздел локальных Premium-возможностей и сохранение чатов после исключения из групп.
+jgrm переходит на Telegram 13.2. В обновлении появились локальное оформление профиля, единый раздел локальных Premium-возможностей и сохранение чатов после исключения из групп.
 
 Также переработан перевод, улучшена история бот-аккаунтов и расширено прозрачное оформление настроек.
 
-Ниже перечислены изменения относительно Jerkgram 1.1.0.
+Ниже перечислены изменения относительно jgrm 1.1.0.
 
 ### ⚠️ Важно: бот-аккаунты
 
@@ -273,12 +273,12 @@ Jerkgram переходит на Telegram 13.2. В обновлении появ
 
 Не используйте эту функцию с важными ботами. Для изучения проблемы нужны дальнейшее наблюдение и обратная связь.
 
-О проблемах сообщайте в [Jerkgram Community](https://t.me/JerkgramCommunity). Укажите номер сборки, свои действия и результат. Не публикуйте токены ботов и другие данные доступа.
+О проблемах сообщайте в [jgrm Community](https://t.me/JerkgramCommunity). Укажите номер сборки, свои действия и результат. Не публикуйте токены ботов и другие данные доступа.
 
 ### Telegram 13.2
 
 - Кодовая база Telegram обновлена с 13.0 до 13.2.
-- Существующие возможности Jerkgram адаптированы к новой версии.
+- Существующие возможности jgrm адаптированы к новой версии.
 - Исправлены проблемы совместимости в настройках, профилях и истории сообщений.
 
 ### Локальные Premium-возможности
@@ -407,4 +407,4 @@ Jerkgram переходит на Telegram 13.2. В обновлении появ
 
 Скачайте IPA из раздела **Assets** ниже и установите приложение удобным способом подписи.
 
-[Сайт](https://jerkgram.app) · [Канал iOS](https://t.me/JerkgramiOS) · [Сообщество](https://t.me/JerkgramCommunity)
+[Сайт](https://jerkgram.app) · [Канал iOS](https://t.me/jgrmiOS) · [Сообщество](https://t.me/JerkgramCommunity)

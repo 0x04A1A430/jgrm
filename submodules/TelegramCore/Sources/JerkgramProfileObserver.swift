@@ -147,7 +147,7 @@ private final class JerkgramProfileObserverSession {
             let migrated = legacyLifecycle.isClearing(startupLease) && store.migrateLegacy(defaults: .standard)
             var observerMigrated = true
             if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-                let legacy = support.appendingPathComponent("Jerkgram/ProfileTimeMachine/observer-v1.sqlite").path
+                let legacy = support.appendingPathComponent("jgrm/ProfileTimeMachine/observer-v1.sqlite").path
                 if !self.testingEnvironment && !store.legacyMigrationSuppressed(defaults: .standard) && FileManager.default.fileExists(atPath: legacy) { observerMigrated = store.migrateLegacyObserver(databasePath: legacy) }
             }
             store.enumerateWatched { peerId in self.admission.addWatched(peerId) }
@@ -165,7 +165,7 @@ private final class JerkgramProfileObserverSession {
             if self.pendingGap == 0 {
                 self.storageStatus.set(.ready)
                 self.ready.set(true)
-                if let account = self.account { NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryAdmissionReady"), object: account) }
+                if let account = self.account { NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryAdmissionReady"), object: account) }
             }
         }
         self.lifecycle.unlock()
@@ -186,7 +186,7 @@ private final class JerkgramProfileObserverSession {
         self.ready.set(false)
         self.storageStatus.set(.failed(operation: operation, sqliteCode: code))
         // No IDs, profile contents, paths or encryption material in diagnostics.
-        NSLog("[Jerkgram Profile Observer] storage initialization failed: %@ (%d)", operation, code)
+        NSLog("[jgrm Profile Observer] storage initialization failed: %@ (%d)", operation, code)
     }
 
     func stop() {
@@ -302,7 +302,7 @@ private final class JerkgramProfileObserverSession {
         }
         self.generation = generation
         self.lifecycle.unlock()
-        NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryWillClear"), object: account)
+        NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryWillClear"), object: account)
         self.queue.async { [self] in
             let validate = {
                 guard self.account === account, self.admission.isClearing(generation), lifecycle.isClearing(legacyLease),
@@ -375,9 +375,9 @@ private final class JerkgramProfileObserverSession {
             if resumed, case .success = result {
                 self.storageStatus.set(.ready)
                 self.ready.set(true)
-                NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryCleared"), object: account)
+                NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryCleared"), object: account)
             }
-            NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryClearFinished"), object: account)
+            NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryClearFinished"), object: account)
             completion(result)
         }
     }
@@ -403,7 +403,7 @@ private final class JerkgramProfileObserverSession {
         } else if !self.didLogGapFailure {
             self.storageStatus.set(.failed(operation: "capture-gap-pending", sqliteCode: store.lastSQLiteCode))
             self.didLogGapFailure = true
-            NSLog("[Jerkgram Profile Observer] history capture gap pending; storage unavailable")
+            NSLog("[jgrm Profile Observer] history capture gap pending; storage unavailable")
         }
     }
 

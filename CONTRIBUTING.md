@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Jerkgram.
+Thanks for helping improve jgrm.
 
 ## Before the first Stable public source snapshot
 
@@ -16,7 +16,7 @@ Until the first Stable source tree is published, the most useful contributions a
 
 Please include when possible:
 
-- Jerkgram version or build number;
+- jgrm version or build number;
 - iOS version;
 - device model;
 - exact reproduction steps;

@@ -6,7 +6,7 @@ import UIKit
 /// blurred backdrop.
 public enum JerkgramPlainGlassPolicy {
     public static let key = "jerkgram.Appearance.PlainGlass"
-    public static let didChangeNotification = Notification.Name("JerkgramPlainGlassChanged")
+    public static let didChangeNotification = Notification.Name("jgrmPlainGlassChanged")
 
     /// The blur radius of the plain backdrop: the strongest the backdrop layer
     /// takes without turning the surface into an opaque wall.

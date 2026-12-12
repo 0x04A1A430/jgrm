@@ -1,4 +1,4 @@
-# Support Jerkgram
+# Support jgrm
 
 ## Community
 
@@ -10,6 +10,6 @@ Stable announcements are published through **[@JerkgramApp](https://t.me/Jerkgra
 
 ## Hardware sponsorship
 
-Hardware sponsorship is welcome when it directly improves Jerkgram development, build iteration, debugging or on-device testing.
+Hardware sponsorship is welcome when it directly improves jgrm development, build iteration, debugging or on-device testing.
 
 The project does not require sponsorship in order to keep its public source available. Any future sponsorship information should remain clearly separate from release/source integrity.

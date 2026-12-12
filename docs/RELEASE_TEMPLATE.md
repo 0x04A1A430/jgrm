@@ -1,16 +1,16 @@
 # Stable Release Template
 
-This document is the operator template for publishing a Jerkgram Stable release on GitHub.
+This document is the operator template for publishing a jgrm Stable release on GitHub.
 
 Do not publish a release while any `<PLACEHOLDER>` value remains.
 
 ## Release identity
 
 ```text
-Release title       Jerkgram <VERSION>
+Release title       jgrm <VERSION>
 Git tag             v<VERSION>
-IPA                  Jerkgram-<VERSION>.ipa
-Source archive       Jerkgram-<VERSION>-source.tar.xz
+IPA                  jgrm-<VERSION>.ipa
+Source archive       jgrm-<VERSION>-source.tar.xz
 Manifest             public-source-manifest.json
 Upstream tag         release-13.5
 Upstream commit      4334a025cfdfcbf10ed5d98d5f07914797e7c19f
@@ -23,15 +23,15 @@ The public source tag, `JERKGRAM_RELEASE.json`, uploaded artifacts and hashes mu
 Copy the following into the GitHub Release and replace every placeholder with the final verified value.
 
 ~~~markdown
-# Jerkgram <VERSION>
+# jgrm <VERSION>
 
-Jerkgram <VERSION> is a Stable release of Jerkgram for iOS.
+jgrm <VERSION> is a Stable release of jgrm for iOS.
 
-> Jerkgram is an independent project based on Official Telegram for iOS. It is not an official Telegram application.
+> jgrm is an independent project based on Official Telegram for iOS. It is not an official Telegram application.
 
 ## Download
 
-**IPA:** `Jerkgram-<VERSION>.ipa`
+**IPA:** `jgrm-<VERSION>.ipa`
 
 The IPA attached to this release is the canonical GitHub binary for this Stable version.
 
@@ -49,7 +49,7 @@ See the source tag and release-specific notes for the authoritative contents of 
 
 | Field | Value |
 | --- | --- |
-| Jerkgram version | `<VERSION>` |
+| jgrm version | `<VERSION>` |
 | Build number | `<BUILD_NUMBER>` |
 | Public source tag | `v<VERSION>` |
 | Telegram iOS upstream tag | `release-13.5` |
@@ -75,7 +75,7 @@ Installation depends on the signing method used on the target device. The releas
 
 ## License
 
-Jerkgram is based on Telegram for iOS and is distributed under the GNU General Public License, version 2 or later, subject to the licenses of included third-party components.
+jgrm is based on Telegram for iOS and is distributed under the GNU General Public License, version 2 or later, subject to the licenses of included third-party components.
 
 See [`LICENSE`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/LICENSE), [`UPSTREAM.md`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/UPSTREAM.md), and [`THIRD_PARTY_NOTICES.md`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/THIRD_PARTY_NOTICES.md).
 ~~~
@@ -87,7 +87,7 @@ See [`LICENSE`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/LICENSE
 - [ ] Final Stable source tree is frozen.
 - [ ] Final IPA was produced from that exact release tree.
 - [ ] No release-blocking runtime issue remains.
-- [ ] Jerkgram version and build number are final.
+- [ ] jgrm version and build number are final.
 - [ ] Telegram upstream tag and commit are still `release-13.5` / `4334a025cfdfcbf10ed5d98d5f07914797e7c19f`.
 
 ### 2. Verify public source
@@ -102,10 +102,10 @@ See [`LICENSE`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/LICENSE
 
 ### 3. Verify the IPA
 
-- [ ] Final IPA filename is `Jerkgram-<VERSION>.ipa`.
+- [ ] Final IPA filename is `jgrm-<VERSION>.ipa`.
 - [ ] IPA installs and launches on the intended supported device/iOS range.
 - [ ] Login and basic messaging work.
-- [ ] Release-critical Jerkgram features have been smoke-tested.
+- [ ] Release-critical jgrm features have been smoke-tested.
 - [ ] IPA SHA-256 is computed from the exact file that will be uploaded.
 - [ ] Uploaded IPA is byte-identical to the verified Stable IPA.
 
@@ -120,10 +120,10 @@ See [`LICENSE`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/LICENSE
 ### 5. Prepare GitHub Release
 
 - [ ] Create a **draft** GitHub Release for tag `v<VERSION>`.
-- [ ] Release title is `Jerkgram <VERSION>`.
+- [ ] Release title is `jgrm <VERSION>`.
 - [ ] Paste the release body from this template and replace every placeholder.
-- [ ] Upload `Jerkgram-<VERSION>.ipa`.
-- [ ] Upload `Jerkgram-<VERSION>-source.tar.xz`.
+- [ ] Upload `jgrm-<VERSION>.ipa`.
+- [ ] Upload `jgrm-<VERSION>-source.tar.xz`.
 - [ ] Upload `public-source-manifest.json`.
 - [ ] Confirm the displayed hashes match the locally verified values.
 - [ ] Confirm all links in the release body resolve against `v<VERSION>`.
@@ -134,7 +134,7 @@ See [`LICENSE`](https://github.com/jerkgram/Jerkgram-iOS/blob/v<VERSION>/LICENSE
 - [ ] Download the IPA back from the **draft** release and recompute SHA-256.
 - [ ] Download the source archive back and recompute SHA-256.
 - [ ] Verify both downloaded hashes still match `JERKGRAM_RELEASE.json`.
-- [ ] Verify `JERKGRAM_RELEASE.json` validates against `docs/JERKGRAM_RELEASE.schema.json`.
+- [ ] Verify `JERKGRAM_RELEASE.json` validates against `docs/JGRM_RELEASE.schema.json`.
 - [ ] Verify the release page contains no `<PLACEHOLDER>` text.
 - [ ] Verify there are no accidental internal/dev files in the tagged public tree.
 - [ ] Extract and verify the exact final IPA metadata required by the AltStore source, including bundle identifier, version/build, minimum OS and complete app permissions; do not infer entitlements or privacy usage descriptions.

@@ -20,7 +20,7 @@ struct JerkgramSavedTagsStrings {
     func text(_ en: String, _ ru: String) -> String { return self.ru ? ru : en }
     var title: String { return self.text("Local tags", "Локальные теги") }
     var locality: String {
-        return self.text("Stored only for this account on this device. No cloud sync. Local tags are NOT included in current Jerkgram backups. Removing the account or reinstalling the app can lose them.", "Хранятся только для этого аккаунта на этом устройстве. Нет синхронизации с облаком. Локальные теги НЕ входят в текущие резервные копии Jerkgram. При удалении аккаунта или переустановке приложения они могут быть потеряны.")
+        return self.text("Stored only for this account on this device. No cloud sync. Local tags are NOT included in current jgrm backups. Removing the account or reinstalling the app can lose them.", "Хранятся только для этого аккаунта на этом устройстве. Нет синхронизации с облаком. Локальные теги НЕ входят в текущие резервные копии jgrm. При удалении аккаунта или переустановке приложения они могут быть потеряны.")
     }
     var query: String { return self.text("Text search within a local tag is unavailable. Choose Search in Saved Messages for ordinary search.", "Поиск по тексту внутри локального тега недоступен. Для обычного поиска выберите «Поиск» в Избранном.") }
     func error(_ error: LocalSavedTagsError) -> String {

@@ -145,7 +145,7 @@ final class JerkgramProfileRequestIngress<Id: Hashable> {
 private final class JerkgramProfileObserverRequests {
     private weak var account: Account?
     private let accountPeerId: PeerId
-    private let queue = Queue(name: "Jerkgram.ProfileObserverRequests", qos: .utility)
+    private let queue = Queue(name: "jgrm.ProfileObserverRequests", qos: .utility)
     private let subscriptions = DisposableSet()
     private let request = MetaDisposable()
     private let ingress = Atomic<JerkgramProfileRequestIngress<PeerId>>(value: JerkgramProfileRequestIngress())
@@ -210,7 +210,7 @@ private final class JerkgramProfileObserverRequests {
     private func reportOverflow() {
         guard !self.overflowReported else { return }
         self.overflowReported = true
-        NSLog("[Jerkgram Profile Observer] BIO invalidation queue reached its bounded capacity; some invalidations were not sampled")
+        NSLog("[jgrm Profile Observer] BIO invalidation queue reached its bounded capacity; some invalidations were not sampled")
     }
 
     private var now: Double {
@@ -356,7 +356,7 @@ func jerkgramProfileObserverUnionInvalidations(_ lhs: Set<PeerId>, _ rhs: Set<Pe
         result.insert(peerId)
     }
     if overflow {
-        NSLog("[Jerkgram Profile Observer] merged BIO invalidation capacity reached")
+        NSLog("[jgrm Profile Observer] merged BIO invalidation capacity reached")
     }
     return result
 }

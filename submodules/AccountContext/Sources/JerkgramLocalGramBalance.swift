@@ -4,7 +4,7 @@ import Foundation
 public enum JerkgramLocalGramBalance {
     public static let enabledKey = "jerkgram.Gram.LocalBalance.Enabled"
     public static let amountKey = "jerkgram.Gram.LocalBalance.Amount"
-    public static let changed = Notification.Name("JerkgramLocalGramBalanceChanged")
+    public static let changed = Notification.Name("jgrmLocalGramBalanceChanged")
 
     public static func scopedKey(accountPeerId: Int64, key: String) -> String {
         return "jerkgram.account.\(accountPeerId).setting.\(key)"
@@ -62,3 +62,4 @@ public enum JerkgramLocalGramBalance {
         NotificationCenter.default.post(name: changed, object: nil, userInfo: ["accountPeerId": NSNumber(value: accountPeerId)])
     }
 }
+

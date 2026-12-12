@@ -57,12 +57,12 @@ final class JerkgramAnalyticsV3Bridge {
             self.initialized = true
             JerkgramAnalyticsV3.shared.initialize(enabled: Self.enabled, evidence: self.installationEvidence)
             self.preferenceWillDisableObserver = NotificationCenter.default.addObserver(
-                forName: Notification.Name("JerkgramTelemetryPreferenceWillDisable"), object: nil, queue: nil
+                forName: Notification.Name("jgrmTelemetryPreferenceWillDisable"), object: nil, queue: nil
             ) { _ in
                 JerkgramAnalyticsV3.shared.stopSendingImmediately()
             }
             self.preferenceObserver = NotificationCenter.default.addObserver(
-                forName: Notification.Name("JerkgramTelemetryPreferenceChanged"), object: nil, queue: nil
+                forName: Notification.Name("jgrmTelemetryPreferenceChanged"), object: nil, queue: nil
             ) { _ in
                 JerkgramAnalyticsV3.shared.setEnabled(Self.enabled)
             }

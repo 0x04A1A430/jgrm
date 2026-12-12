@@ -19,7 +19,7 @@ public enum JerkgramTranslationSettings {
         }
         lock.unlock()
         DispatchQueue.main.async {
-            for account in accounts { NotificationCenter.default.post(name: Notification.Name("JerkgramTranslationPolicyChanged"), object: account) }
+            for account in accounts { NotificationCenter.default.post(name: Notification.Name("jgrmTranslationPolicyChanged"), object: account) }
         }
     }
     private static let lock = NSLock()
@@ -64,7 +64,7 @@ public enum JerkgramTranslationSettings {
         trim()
         lock.unlock()
         DispatchQueue.main.async {
-            NotificationCenter.default.post(name: Notification.Name("JerkgramTranslationPolicyChanged"), object: accountPeerId)
+            NotificationCenter.default.post(name: Notification.Name("jgrmTranslationPolicyChanged"), object: accountPeerId)
         }
     }
 }
@@ -250,7 +250,7 @@ private func jerkgramEnhancedTexts(account: Account, texts: JerkgramTranslatedTe
     let encoder = PostboxEncoder()
     for (index, text) in texts.enumerated() { encoder.encodeString(text.0, forKey: "t\(index)"); encoder.encodeObjectArray(text.1, forKey: "e\(index)") }
     let digest = sha256Digest(encoder.makeData()).map { String(format: "%02x", $0) }.joined()
-    let key = "\(account.peerId.toInt64()):\(account.id.int64):\(account.testingEnvironment):\(generation):\(JerkgramTranslationSettings.policyVersion):\(toLang):\(fromLang ?? ""):\(localOnly):\(allowLocalDownloads):\(digest)"
+    let key = "\(account.peerId.toInt64()):\(account.id.int64):\(account.testingEnvironment):\(generation):\(jgrmTranslationSettings.policyVersion):\(toLang):\(fromLang ?? ""):\(localOnly):\(allowLocalDownloads):\(digest)"
     let local: () -> Signal<JerkgramTranslatedTexts, TranslationError> = {
         guard jerkgramPolicyIsCurrent(account: account, generation: generation, localOnly: localOnly) else { return .fail(.generic) }
         guard let service = engineExperimentalInternalTranslationService else { return .fail(.generic) }

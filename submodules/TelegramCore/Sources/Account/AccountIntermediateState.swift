@@ -295,7 +295,7 @@ struct AccountMutableState {
         guard self.jerkgramObserverInvalidatedPeerIds.count < 4096 else {
             if !self.jerkgramObserverInvalidationOverflow {
                 self.jerkgramObserverInvalidationOverflow = true
-                NSLog("[Jerkgram Profile Observer] update batch BIO invalidation capacity reached")
+                NSLog("[jgrm Profile Observer] update batch BIO invalidation capacity reached")
             }
             return
         }

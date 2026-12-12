@@ -1,6 +1,6 @@
-# Building Jerkgram from Source
+# Building jgrm from Source
 
-This guide describes the public build contract for Jerkgram Stable source snapshots.
+This guide describes the public build contract for jgrm Stable source snapshots.
 
 ## Base
 
@@ -14,7 +14,7 @@ release-13.5
 
 The public Stable snapshot contains the release source tree and the corresponding build material included with that source, including the relevant Bazel/build definitions and source dependencies.
 
-For Jerkgram 1.3.1 / Build203, use the public source tag `v1.3.1` and verify the release metadata in `JERKGRAM_RELEASE.json` before building.
+For jgrm 1.3.1 / Build203, use the public source tag `v1.3.1` and verify the release metadata in `JERKGRAM_RELEASE.json` before building.
 
 ## What you provide yourself
 
@@ -37,4 +37,4 @@ The public repository does not provide personal certificates, provisioning profi
 
 ## Build environment
 
-Jerkgram keeps the Telegram for iOS build system that is present in the corresponding release source. Local signing, provisioning and developer-specific configuration are intentionally not published as part of the Stable source record.
+jgrm keeps the Telegram for iOS build system that is present in the corresponding release source. Local signing, provisioning and developer-specific configuration are intentionally not published as part of the Stable source record.

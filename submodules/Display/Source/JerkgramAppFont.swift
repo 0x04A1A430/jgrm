@@ -9,7 +9,7 @@ import CoreText
 public enum JerkgramAppFont {
     public static let familyKey = "jerkgram.Appearance.FontFamily"
     public static let importedFamiliesKey = "jerkgram.Appearance.ImportedFontFamilies"
-    public static let changedNotification = Notification.Name("JerkgramAppFontChanged")
+    public static let changedNotification = Notification.Name("jgrmAppFontChanged")
 
     /// Families offered by the picker, besides the system font and imported ones.
     public static let suggestedFamilies: [String] = [
@@ -31,7 +31,7 @@ public enum JerkgramAppFont {
         "Verdana"
     ]
 
-    private static let fontsDirectoryName = "JerkgramFonts"
+    private static let fontsDirectoryName = "jgrmFonts"
     private static let registrationLock = NSLock()
     private static var didRegisterImportedFonts = false
     private static let familyLock = NSLock()

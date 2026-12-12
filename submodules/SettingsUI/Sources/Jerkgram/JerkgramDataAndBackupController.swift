@@ -401,7 +401,7 @@ public func jerkgramDataAndBackupController(context: AccountContext) -> ViewCont
             case .messages: return ru ? "История сообщений" : "Message History"
             }
         }.joined(separator: ", ")
-        let text = (ru ? "Очистить локальные данные Jerkgram: " : "Clear local Jerkgram data: ") + names +
+        let text = (ru ? "Очистить локальные данные jgrm: " : "Clear local jgrm data: ") + names +
             (ru ? "? Будут очищены выбранные записи в хранилищах, охваченных этой операцией. Обычные сообщения на сервере не удаляются. Копии в других хранилищах, резервных копиях и экспортированных файлах могут остаться. Физическое стирание не гарантируется." : "? This clears selected records in the stores covered by this operation. Ordinary server messages are not deleted. Copies in other stores, backups and exported files may remain. Physical erasure is not guaranteed.")
         controller.present(textAlertController(context: context, title: ru ? "Удаление локальных данных" : "Delete Local Data", text: text,
             actions: [TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
@@ -490,7 +490,7 @@ public func jerkgramDataAndBackupController(context: AccountContext) -> ViewCont
     JerkgramWave1Instrumentation.add("liveDataBackupControllers")
     actionTarget = controller
     controller.refreshStorage = refreshStorage
-    controller.importObserver = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramSettingsDidImport"), object: nil, queue: .main) { [weak controller] notification in
+    controller.importObserver = NotificationCenter.default.addObserver(forName: Notification.Name("jgrmSettingsDidImport"), object: nil, queue: .main) { [weak controller] notification in
         guard (notification.userInfo?["accountPeerId"] as? NSNumber)?.int64Value == accountPeerId else { return }
         controller?.refreshStorage?()
     }
@@ -499,7 +499,7 @@ public func jerkgramDataAndBackupController(context: AccountContext) -> ViewCont
 
 private func jerkgramDataCoreRootURL() -> URL {
     return FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Jerkgram", isDirectory: true)
+        .appendingPathComponent("jgrm", isDirectory: true)
 }
 
 private func jerkgramChatRetentionController(

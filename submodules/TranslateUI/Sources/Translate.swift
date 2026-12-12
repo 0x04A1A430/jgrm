@@ -613,7 +613,7 @@ public func jerkgramEnhancedTranslationEnabled(context: AccountContext) -> Bool 
 public func jerkgramTranslationPolicyChanges(context: AccountContext) -> Signal<UInt64, NoError> {
     return Signal { subscriber in
         let accountPeerId = context.account.peerId.toInt64()
-        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramTranslationPolicyChanged"), object: nil, queue: nil) { notification in
+        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("jgrmTranslationPolicyChanged"), object: nil, queue: nil) { notification in
             guard notification.object as? Int64 == accountPeerId else { return }
             subscriber.putNext(JerkgramTranslationSettings.generation(accountPeerId: accountPeerId))
         }

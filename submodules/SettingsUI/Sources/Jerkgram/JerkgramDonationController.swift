@@ -127,7 +127,7 @@ private final class JerkgramDonationContentComponent: Component {
                 view.accessibilityLabel = ru ? "Закрыть" : "Close"
             }
             var y: CGFloat = 72.0
-            y += place(self.title, text(ru ? "Поддержать Jerkgram" : "Support Jerkgram", size: 20.0, color: theme.list.itemPrimaryTextColor, bold: true), y: y, width: width)
+            y += place(self.title, text(ru ? "Поддержать jgrm" : "Support jgrm", size: 20.0, color: theme.list.itemPrimaryTextColor, bold: true), y: y, width: width)
             y += 14.0
             y += place(self.subtitle, text(ru ? "Выберите валюту в сети TON. Сумму и перевод вы подтверждаете в кошельке." : "Choose a currency on TON. Set the amount and confirm the transfer in your wallet.", size: 14.0, color: theme.list.itemSecondaryTextColor), y: y, width: width)
             y += 16.0

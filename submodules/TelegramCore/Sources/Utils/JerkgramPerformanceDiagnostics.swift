@@ -4,9 +4,9 @@ import Darwin
 /// Temporary, opt-in diagnostic capture. No disk/network writes or frame logging.
 public final class JerkgramPerformanceDiagnostics {
     public static let shared = JerkgramPerformanceDiagnostics()
-    public static let snapshotChanged = Notification.Name("JerkgramPerformanceSnapshotChanged")
+    public static let snapshotChanged = Notification.Name("jgrmPerformanceSnapshotChanged")
     private let lock = NSLock()
-    private let queue = DispatchQueue(label: "Jerkgram.performance.capture", qos: .utility)
+    private let queue = DispatchQueue(label: "jgrm.performance.capture", qos: .utility)
     private let capacity = 512
     private let maxCaptureSeconds = 600.0
     private var lines: [String] = []
@@ -587,7 +587,7 @@ public final class JerkgramPerformanceDiagnostics {
         self.lock.lock(); defer { self.lock.unlock() }
         let info = Bundle.main.infoDictionary ?? [:]
         let duration = self.running ? ProcessInfo.processInfo.systemUptime - self.started : self.stoppedDuration
-        let header = "Jerkgram P0 diagnostics v8\napp=\(info["CFBundleIdentifier"] ?? "unknown") version=\(info["CFBundleShortVersionString"] ?? "unknown") build=\(info["CFBundleVersion"] ?? "unknown")\nOS=\(ProcessInfo.processInfo.operatingSystemVersionString) cores=\(ProcessInfo.processInfo.activeProcessorCount)\nrecording=\(self.running) dropped=\(self.dropped) durationSeconds=\(Int(duration)) auxiliaryDropped=\(self.dropped) telemetryBlocks=\(self.telemetryBlocks.count) unsupportedTimingSamplesDropped=\(self.unsupportedTimingSamplesDropped) legacyDetailsEvicted=\(self.legacyDetailsEvicted)\nNo message/account/phone content. GPU utilization NOT measured.\n"
+        let header = "jgrm P0 diagnostics v8\napp=\(info["CFBundleIdentifier"] ?? "unknown") version=\(info["CFBundleShortVersionString"] ?? "unknown") build=\(info["CFBundleVersion"] ?? "unknown")\nOS=\(ProcessInfo.processInfo.operatingSystemVersionString) cores=\(ProcessInfo.processInfo.activeProcessorCount)\nrecording=\(self.running) dropped=\(self.dropped) durationSeconds=\(Int(duration)) auxiliaryDropped=\(self.dropped) telemetryBlocks=\(self.telemetryBlocks.count) unsupportedTimingSamplesDropped=\(self.unsupportedTimingSamplesDropped) legacyDetailsEvicted=\(self.legacyDetailsEvicted)\nNo message/account/phone content. GPU utilization NOT measured.\n"
         let measurements = self.timings.keys.sorted().map { key -> String in
             let value = self.timings[key]!
             return "\(key): calls=\(value.count) maxMs=\(Int(value.maxMs)) slow>=16.7ms=\(value.slow)"

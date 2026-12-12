@@ -620,7 +620,7 @@ final class JerkgramAnalyticsV3 {
             guard self.core == nil else { return }
             let queue = self.queue, gate = self.gate
             let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-                .appendingPathComponent("Jerkgram/Analytics", isDirectory: true)
+                .appendingPathComponent("jgrm/Analytics", isDirectory: true)
             let storage = directory.map { JerkgramAnalyticsV3FileStorage(directory: $0, legacyDefaults: .standard) }
             let dependencies = JerkgramAnalyticsV3Core.Dependencies(
                 now: Date.init, uptime: { ProcessInfo.processInfo.systemUptime },

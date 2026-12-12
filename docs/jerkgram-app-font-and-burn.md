@@ -1,15 +1,15 @@
 # App font and Burn (private fork additions)
 
-Two features added on top of Jerkgram v1.3.1 (upstream Telegram iOS release-13.5).
+Two features added on top of jgrm v1.3.1 (upstream Telegram iOS release-13.5).
 
 ## App-wide font
 
-Settings path: **Settings ▸ Jerkgram ▸ Appearance ▸ Font**.
+Settings path: **Settings ▸ jgrm ▸ Appearance ▸ Font**.
 
-- `JerkgramAppFont` (`submodules/Display/Source/JerkgramAppFont.swift`) owns the choice:
+- `jgrmAppFont` (`submodules/Display/Source/jgrmAppFont.swift`) owns the choice:
   - `UserDefaults` key `jerkgram.Appearance.FontFamily` (empty/absent = system font),
   - `jerkgram.Appearance.ImportedFontFamilies` for fonts the user added,
-  - imported files are copied to `Documents/JerkgramFonts/` and registered with
+  - imported files are copied to `Documents/jgrmFonts/` and registered with
     `CTFontManagerRegisterFontsForURL(..., .persistent)`; they are re-registered lazily on
     first font resolution after launch, so no `Info.plist` / bundle change is needed.
 - `Font` (`submodules/Display/Source/Font.swift`) consults the override for **regular-design**
@@ -22,7 +22,7 @@ Settings path: **Settings ▸ Jerkgram ▸ Appearance ▸ Font**.
 - Changing the font clears the `Font` face cache and the current screens re-lay out on their
   next presentation-data update; screens that cache attributes may need an app restart (the
   settings screen says so).
-- The font screen (`submodules/SettingsUI/Sources/Jerkgram/JerkgramFontSettingsController.swift`)
+- The font screen (`submodules/SettingsUI/Sources/jgrm/jgrmFontSettingsController.swift`)
   lists the system font, a curated set of readable system families and every imported family,
   marks families without Cyrillic coverage with ⚠︎, and imports `.ttf`/`.otf`/`.ttc` through
   the Files picker (`legacyICloudFilePicker`).
