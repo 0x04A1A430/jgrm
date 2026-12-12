@@ -8,6 +8,7 @@ import TelegramPresentationData
 import AccountContext
 import ChatPresentationInterfaceState
 import WallpaperBackgroundNode
+import GlassBackgroundComponent
 import ChatControllerInteraction
 import ChatInputNode
 import ComponentFlow
