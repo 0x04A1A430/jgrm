@@ -101,6 +101,10 @@ private enum GhostBaseKey {
     static let confirmVoiceSend = "jerkgram.Confirm.VoiceSend"
     static let confirmRoundVideo = "jerkgram.Confirm.RoundVideo"
     static let confirmCalls = "jerkgram.Confirm.Calls"
+    static let hidePremiumSection = "jerkgram.Settings.HidePremium"
+    static let hideDevicesSection = "jerkgram.Settings.HideDevices"
+    static let hideSavedMessagesSection = "jerkgram.Settings.HideSavedMessages"
+    static let hideInviteFriendsSection = "jerkgram.Settings.HideInviteFriends"
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
@@ -539,6 +543,10 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.confirmVoiceSend: .bool(state.confirmVoiceSend),
         GhostBaseKey.confirmRoundVideo: .bool(state.confirmRoundVideo),
         GhostBaseKey.confirmCalls: .bool(state.confirmCalls),
+        GhostBaseKey.hidePremiumSection: .bool(state.hidePremiumSection),
+        GhostBaseKey.hideDevicesSection: .bool(state.hideDevicesSection),
+        GhostBaseKey.hideSavedMessagesSection: .bool(state.hideSavedMessagesSection),
+        GhostBaseKey.hideInviteFriendsSection: .bool(state.hideInviteFriendsSection),
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
@@ -740,6 +748,10 @@ struct GhostBaseSettingsState: Equatable {
     var confirmVoiceSend: Bool
     var confirmRoundVideo: Bool
     var confirmCalls: Bool
+    var hidePremiumSection: Bool
+    var hideDevicesSection: Bool
+    var hideSavedMessagesSection: Bool
+    var hideInviteFriendsSection: Bool
     var doubleTapEdit: Bool
     var storiesHidden: Bool
     var hideVoiceButton: Bool
@@ -817,6 +829,10 @@ struct GhostBaseSettingsState: Equatable {
             confirmVoiceSend: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmVoiceSend, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             confirmRoundVideo: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmRoundVideo, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             confirmCalls: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmCalls, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
+            hidePremiumSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hidePremiumSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideDevicesSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideDevicesSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideSavedMessagesSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideSavedMessagesSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideInviteFriendsSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideInviteFriendsSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
@@ -2523,6 +2539,11 @@ private func ghostBaseSettingsEntries(
             .toggle(10, 1, GhostBaseKey.confirmVoiceSend, ru ? "Спрашивать перед отправкой голосового" : "Ask before sending a voice message", state.confirmVoiceSend),
             .toggle(10, 2, GhostBaseKey.confirmRoundVideo, ru ? "Спрашивать перед отправкой кружка" : "Ask before sending a video message", state.confirmRoundVideo),
             .toggle(10, 3, GhostBaseKey.confirmCalls, ru ? "Спрашивать перед звонком" : "Ask before calling", state.confirmCalls),
+            .header(11, ru ? "Меню настроек" : "Settings Menu"),
+            .toggle(11, 1, GhostBaseKey.hidePremiumSection, ru ? "Скрыть Premium и Stars" : "Hide Premium and Stars", state.hidePremiumSection),
+            .toggle(11, 2, GhostBaseKey.hideDevicesSection, ru ? "Скрыть устройства" : "Hide Devices", state.hideDevicesSection),
+            .toggle(11, 3, GhostBaseKey.hideSavedMessagesSection, ru ? "Скрыть «Избранное»" : "Hide Saved Messages", state.hideSavedMessagesSection),
+            .toggle(11, 4, GhostBaseKey.hideInviteFriendsSection, ru ? "Скрыть «Пригласить друзей»" : "Hide Invite Friends", state.hideInviteFriendsSection),
             .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
             .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
             .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
@@ -4132,6 +4153,14 @@ private func ghostBaseSettingsPageController(
                 updated.confirmRoundVideo = value
             case GhostBaseKey.confirmCalls:
                 updated.confirmCalls = value
+            case GhostBaseKey.hidePremiumSection:
+                updated.hidePremiumSection = value
+            case GhostBaseKey.hideDevicesSection:
+                updated.hideDevicesSection = value
+            case GhostBaseKey.hideSavedMessagesSection:
+                updated.hideSavedMessagesSection = value
+            case GhostBaseKey.hideInviteFriendsSection:
+                updated.hideInviteFriendsSection = value
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
             case GhostBaseKey.storiesHidden:

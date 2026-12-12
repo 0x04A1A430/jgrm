@@ -20,6 +20,8 @@ private final class ChatButtonKeyboardInputButtonNode: HighlightTrackingButtonNo
         
     private let backgroundContainerNode: ASDisplayNode
     private let backgroundView: UIImageView
+    /// The Liquid Glass surface under the tint. Nil while `JerkgramPlainGlassPolicy` asks for the plain look.
+    private var glassView: GlassBackgroundView?
     private var icon: ComponentView<Empty>?
     
     let tintMaskView: UIImageView
@@ -125,6 +127,44 @@ private final class ChatButtonKeyboardInputButtonNode: HighlightTrackingButtonNo
         } else if let iconNode = self.iconNode {
             iconNode.removeFromSupernode()
             self.iconNode = nil
+        }
+        
+        // Glass under the tint: the tint keeps the variant colour, the glass gives the surface.
+        // Plain mode (JerkgramPlainGlassPolicy) keeps the old opaque-looking fill only.
+        if !JerkgramPlainGlassPolicy.isEnabled {
+            let glassView: GlassBackgroundView
+            if let current = self.glassView {
+                glassView = current
+            } else {
+                glassView = GlassBackgroundView()
+                glassView.isUserInteractionEnabled = false
+                self.glassView = glassView
+                // Below the tint and the content, above whatever backs the keyboard.
+                self.view.insertSubview(glassView, at: 0)
+            }
+            let glassCornerRadius = min(20.0, self.bounds.height * 0.5)
+            glassView.frame = CGRect(origin: CGPoint(), size: self.bounds.size)
+            // The border matches the rounding GlassBackgroundView clips itself with (a plain corner radius).
+            glassView.layer.cornerRadius = glassCornerRadius
+            glassView.layer.borderWidth = 1.0
+            glassView.layer.borderColor = (theme.overallDarkAppearance ? UIColor.white.withAlphaComponent(0.18) : UIColor.black.withAlphaComponent(0.08)).cgColor
+            glassView.update(
+                size: self.bounds.size,
+                cornerRadius: glassCornerRadius,
+                isDark: theme.overallDarkAppearance,
+                tintColor: GlassBackgroundView.TintColor(kind: .panel),
+                isInteractive: false,
+                isVisible: true,
+                transition: .immediate
+            )
+            // Let the glass show through the tint (the variant colour stays readable on top of it).
+            self.backgroundView.alpha = 0.5
+        } else {
+            if let glassView = self.glassView {
+                self.glassView = nil
+                glassView.removeFromSuperview()
+            }
+            self.backgroundView.alpha = 1.0
         }
         
         self.backgroundContainerNode.frame = self.bounds

@@ -16,6 +16,10 @@ import WalletContext
 import NewsFeedSupport
 import DeviceAccess
 
+private func jerkgramSettingsHidden(_ key: String) -> Bool {
+    return (UserDefaults.standard.object(forKey: key) as? Bool) ?? false
+}
+
 /// What a Settings row's tap does (today's `PeerInfoInteraction` calls from `PeerInfoSettingsItems.swift`).
 enum SettingsRowAction {
     case open(SettingsDestination)
@@ -158,6 +162,9 @@ enum SettingsRowBuilder {
                     accountMenus[id] = accountContext.account.id
                     cardRows.append(ProfileInfoCardView.Row(id: id, label: "", value: NSAttributedString(), hasTap: true, hasMenu: true, accessibilityLabel: content.accessibilityText, accessibilityMoreLabel: strings.Common_More, custom: content, separatorInset: 65.0))
                 case .addAccount:
+                    if jerkgramSettingsHidden("jerkgram.Settings.HideInviteFriends") {
+                        continue
+                    }
                     cardRows.append(actionRow("addAccount", title: strings.Settings_AddAccount, image: PresentationResourcesItemList.plusIconImage(theme), action: .open(.addAccount)))
                 case let .bot(settingsBot):
                     // Today's bot rows: the app's settings icon (loaded by the view), its short name, "NEW" while not
@@ -193,12 +200,18 @@ enum SettingsRowBuilder {
                     }
                     cardRows.append(disclosure("proxy", icon: PresentationResourcesSettings.proxy, title: strings.Settings_Proxy, value: .text(label), destination: .proxy))
                 case .savedMessages:
+                    if jerkgramSettingsHidden("jerkgram.Settings.HideSavedMessages") {
+                        continue
+                    }
                     cardRows.append(disclosure("savedMessages", icon: PresentationResourcesSettings.savedMessages, title: strings.Settings_SavedMessages, destination: .savedMessages))
                 case .recentCalls:
                     cardRows.append(disclosure("recentCalls", icon: PresentationResourcesSettings.recentCalls, title: strings.CallSettings_RecentCalls, destination: .recentCalls))
                 case let .contacts(warning):
                     cardRows.append(disclosure("contacts", icon: PresentationResourcesSettings.contacts, title: strings.Contacts_Title, value: warning ? .roundBadge("!", theme.list.itemDestructiveColor) : .none, destination: .contacts))
                 case let .devices(label):
+                    if jerkgramSettingsHidden("jerkgram.Settings.HideDevices") {
+                        continue
+                    }
                     let text: String
                     switch label {
                     case .empty:
@@ -225,8 +238,14 @@ enum SettingsRowBuilder {
                     let languageName = strings.primaryComponent.localizedName
                     cardRows.append(disclosure("language", icon: PresentationResourcesSettings.language, title: strings.Settings_AppLanguage, value: .text(languageName.isEmpty ? strings.Localization_LanguageName : languageName), destination: .language))
                 case .premium:
+                    if jerkgramSettingsHidden("jerkgram.Settings.HidePremium") {
+                        continue
+                    }
                     cardRows.append(disclosure("premium", icon: PresentationResourcesSettings.premium, title: strings.Settings_Premium, destination: .premium))
                 case let .stars(showsBalance):
+                    if jerkgramSettingsHidden("jerkgram.Settings.HidePremium") {
+                        continue
+                    }
                     var value: ProfileDisclosureRowContent.Value = .none
                     if showsBalance, let starsState = data.starsState {
                         value = .attributed(balanceText(formatStarsAmountText(starsState.balance, dateTimeFormat: dateTimeFormat), fontSize: c.fontSize, color: c.colors.label, dateTimeFormat: dateTimeFormat))
