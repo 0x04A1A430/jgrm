@@ -1,0 +1,98 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Build configuration
+        type: choice
+        options:
+          - release_arm64
+          - debug_arm64
+        default: release_arm64
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 355
+    env:
+      BAZEL_USE_CPP_ONLY_TOOLCHAIN: 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcode-select -p
+          xcodebuild -version || true
+          df -h /
+
+      - name: Free disk space
+        run: |
+          set -x
+          DEV="$(xcode-select -p)"
+          KEEP="${DEV%/Contents/Developer}"
+          for app in /Applications/Xcode*.app; do
+            if [ "$app" != "$KEEP" ]; then sudo rm -rf "$app"; fi
+          done
+          sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes || true
+          rm -rf ~/Library/Developer/CoreSimulator/Caches ~/Library/Caches/Homebrew || true
+          rm -rf /usr/local/share/dotnet /usr/local/lib/android 2>/dev/null || true
+          df -h /
+
+      - name: Prepare verification signing material
+        run: |
+          set -euxo pipefail
+          mkdir -p ci-codesigning/certs ci-codesigning/profiles
+          cp build-system/fake-codesigning/certs/* ci-codesigning/certs/
+          python3 build-system/Make/Make.py --overrideBazelVersion --overrideXcodeVersion \
+            generate-verification-profiles \
+            --configurationPath build-system/jerkgram-ci-configuration.json \
+            --codesigningInformationPath build-system/fake-codesigning \
+            --destination ci-codesigning/profiles
+          ls -l ci-codesigning/profiles
+
+      - name: Build
+        run: |
+          set -euxo pipefail
+          python3 build-system/Make/Make.py --overrideBazelVersion --overrideXcodeVersion \
+            --verbose \
+            build \
+            --configurationPath build-system/jerkgram-ci-configuration.json \
+            --codesigningInformationPath ci-codesigning \
+            --buildNumber "${GITHUB_RUN_NUMBER}" \
+            --configuration "${{ inputs.configuration }}" \
+            --outputBuildArtifactsPath build-artifacts 2>&1 | tee build.log
+
+      - name: Collect artifact
+        if: success()
+        run: |
+          set -euxo pipefail
+          find build-artifacts -maxdepth 2 -type f | head -50
+          ls -lh build-artifacts || true
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jerkgram-${{ inputs.configuration }}
+          path: |
+            build-artifacts/*.ipa
+            build-artifacts/**/*.ipa
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
