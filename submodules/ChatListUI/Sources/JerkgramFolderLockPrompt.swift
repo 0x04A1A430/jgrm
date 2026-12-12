@@ -4,6 +4,7 @@ import Display
 import AsyncDisplayKit
 import TelegramPresentationData
 import PresentationDataUtils
+import TelegramCore
 import LocalAuthentication
 
 // BEGIN JERKGRAM FOLDER LOCK PROMPT
@@ -388,11 +389,11 @@ private final class JerkgramFolderLockPromptNode: ASDisplayNode {
 /// The unlock flow shared by the chat list gates: a prompt whose wrong code asks again, and a Face ID or code success
 /// that marks the folder unlocked for this run.
 public enum JerkgramFolderLockFlow {
-    public static func presentUnlock(filterId: Int32, accountPeerId: Int64, presentationData: PresentationData, present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
+    public static func presentUnlock(filterId: Int32, accountPeerId: PeerId, presentationData: PresentationData, present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
         presentUnlock(filterId: filterId, accountPeerId: accountPeerId, presentationData: presentationData, isRetry: false, present: present, completion: completion)
     }
 
-    private static func presentUnlock(filterId: Int32, accountPeerId: Int64, presentationData: PresentationData, isRetry: Bool, present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
+    private static func presentUnlock(filterId: Int32, accountPeerId: PeerId, presentationData: PresentationData, isRetry: Bool, present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
         let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
         let title: String
         if isRetry {
