@@ -112,7 +112,7 @@ jobs:
           START=$SECONDS
           python3 build-system/Make/Make.py --overrideBazelVersion --overrideXcodeVersion \
             --cacheDir "$PWD/$BAZEL_DISK_CACHE" \
-            --bazelArguments "--repository_cache=$PWD/$BAZEL_REPO_CACHE" \
+            --bazelArguments="--repository_cache=$PWD/$BAZEL_REPO_CACHE" \
             build \
             --configurationPath build-system/jerkgram-ci-configuration.json \
             --codesigningInformationPath ci-codesigning \
