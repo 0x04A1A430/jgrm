@@ -22,7 +22,7 @@ private enum JerkgramArchivePortableImportError: Error {
 private func jerkgramLocalizedArchiveError(_ error: Error, context: AccountContext) -> String {
     let strings = context.sharedContext.currentPresentationData.with { $0 }.strings.jerkgram
     if let portable = error as? JerkgramArchivePortableImportError {
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         switch portable {
         case let .savedTagsDeferred(count):
             return ru
@@ -882,7 +882,7 @@ private func jerkgramProcessArchiveImport(context: AccountContext, controller: V
             let alert = textAlertController(
                 context: context,
                 title: strings.importArchive,
-                text: strings.importSettingsConfirmation(accountPeerId) + recoveryNotice + jerkgramLegacyArchiveEnvironmentNotice(ru: strings.languageCode.hasPrefix("ru")) + jerkgramArchiveGlobalSettingsNotice(settings, ru: strings.languageCode.hasPrefix("ru")),
+                text: strings.importSettingsConfirmation(accountPeerId) + recoveryNotice + jerkgramLegacyArchiveEnvironmentNotice(ru: strings.jerkgram.languageCode.hasPrefix("ru")) + jerkgramArchiveGlobalSettingsNotice(settings, ru: strings.jerkgram.languageCode.hasPrefix("ru")),
                 actions: [
                     TextAlertAction(
                         type: .genericAction,
@@ -1402,7 +1402,7 @@ private func jerkgramImportExpandedArchive(context: AccountContext, controller: 
     let fingerprint = jerkgramArchiveManifestFingerprint(data)
     Queue.mainQueue().async {
         let strings = presentationData.strings.jerkgram
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         let alert = textAlertController(context: context, title: strings.importArchive,
             text: strings.importSettingsConfirmation(accountId) + recoveryNotice + (input.manifest.environment == nil ? jerkgramLegacyArchiveEnvironmentNotice(ru: ru) : "") + jerkgramArchiveGlobalSettingsNotice(input.settings, ru: ru) + (ru ? "\n\nИстория и медиа добавляются к существующим данным. При прерывании повторите импорт этого архива." : "\n\nHistory and media are added to existing data. If interrupted, import this archive again."), actions: [
                 TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: { operation.finish() }),

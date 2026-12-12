@@ -108,7 +108,7 @@ private enum JerkgramFontPageEntry: ItemListNodeEntry {
 }
 
 private func jerkgramFontPageEntries(selected: String?, strings: PresentationStrings) -> [JerkgramFontPageEntry] {
-    let ru = strings.languageCode.hasPrefix("ru")
+    let ru = strings.jerkgram.languageCode.hasPrefix("ru")
     var entries: [JerkgramFontPageEntry] = []
 
     let selectedFamily = (selected?.isEmpty ?? true) ? nil : selected
@@ -160,7 +160,7 @@ func jerkgramFontSettingsController(context: AccountContext) -> ViewController {
     )
     |> deliverOnMainQueue
     |> map { presentationData, selected -> (ItemListControllerState, (ItemListNodeState, Any)) in
-        let ru = presentationData.strings.languageCode.hasPrefix("ru")
+        let ru = presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
         let itemPresentationData = ItemListPresentationData(presentationData)
         let controllerState = ItemListControllerState(
             presentationData: itemPresentationData,
@@ -203,7 +203,7 @@ func jerkgramFontSettingsController(context: AccountContext) -> ViewController {
                     JerkgramAppFont.family = family
                     selectedPromise.set(family)
                 } catch {
-                    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.languageCode.hasPrefix("ru")
+                    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.jerkgram.languageCode.hasPrefix("ru")
                     let alert = textAlertController(
                         context: context,
                         title: ru ? "Не удалось добавить шрифт" : "Could Not Add Font",

@@ -210,7 +210,7 @@ public func jerkgramStarsEditorController(context: AccountContext) -> ViewContro
     |> map { presentationData, state -> (ItemListControllerState, (ItemListNodeState, Any)) in
         let strings = presentationData.strings.jerkgram
         let amount = JerkgramLocalBalancePresentation.formattedAmount(raw: state.amount, dateTimeFormat: presentationData.dateTimeFormat)
-        let status = JerkgramLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.languageCode)
+        let status = JerkgramLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.jerkgram.languageCode)
         let entries: [JerkgramStarsEditorEntry] = [
             .balance(amount, status),
             .toggle(2, strings.localStarsBalance, state.enabled),

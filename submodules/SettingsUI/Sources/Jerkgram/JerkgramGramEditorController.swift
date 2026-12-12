@@ -213,7 +213,7 @@ public func jerkgramGramEditorController(context: AccountContext) -> ViewControl
         } else {
             amount = "…" // Native balance not available yet; never substitute the saved zero.
         }
-        let status = JerkgramLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.languageCode)
+        let status = JerkgramLocalBalancePresentation.status(enabled: state.enabled, languageCode: strings.jerkgram.languageCode)
         let entries: [JerkgramGramEditorEntry] = [
             .balance(amount, status),
             .toggle(2, strings.localGramBalance, state.enabled),

@@ -505,7 +505,7 @@ public final class SecretMediaPreviewController: ViewController {
         guard let message = self.messageView?.message else {
             return
         }
-        let ru = self.presentationData.strings.languageCode.hasPrefix("ru")
+        let ru = self.presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
         let alert = textAlertController(
             context: self.context,
             title: ru ? "Сжечь медиа?" : "Burn this media?",
@@ -571,7 +571,7 @@ public final class SecretMediaPreviewController: ViewController {
             }
         }
         if let message = message {
-            let ru = self.presentationData.strings.languageCode.hasPrefix("ru")
+            let ru = self.presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
             let ghostBaseTimedPreviewSave = (((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.Enabled") as? Bool) ?? true) && ((JerkgramHotSettings.object(forKey: "jerkgram.ProtectedContent.OneTimeSave") as? Bool) ?? false) && message.id.peerId.namespace != Namespaces.Peer.SecretChat && message.paidContent == nil && message.minAutoremoveOrClearTimeout != nil)
             var rightBarButtonItems: [UIBarButtonItem] = []
             if ghostBaseTimedPreviewSave, let media = mediaForMessage(message: message) {
@@ -580,7 +580,7 @@ public final class SecretMediaPreviewController: ViewController {
             }
             if message.autoclearAttribute != nil || message.autoremoveAttribute != nil {
                 let burnItem = UIBarButtonItem(title: ru ? "Сжечь" : "Burn", style: .plain, target: self, action: #selector(self.burnCurrentTimedMedia))
-                burnItem.tintColor = .systemRed
+                burnItem.tintColor = UIColor.systemRed
                 rightBarButtonItems.append(burnItem)
             }
             self.navigationItem.rightBarButtonItems = rightBarButtonItems.isEmpty ? nil : rightBarButtonItems

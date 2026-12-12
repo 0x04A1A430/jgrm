@@ -426,7 +426,7 @@ private func ghostBaseSendStyleMenuItems(
                 MessageTextEntity(range: titleRange, type: .Underline)
             )
         case "spoiler":
-            let example = strings.languageCode.hasPrefix("ru") ? "пример" : "example"
+            let example = strings.jerkgram.languageCode.hasPrefix("ru") ? "пример" : "example"
             displayText += "  " + example
 
             let range = (displayText as NSString).range(
@@ -1197,7 +1197,7 @@ private func jerkgramRoundVideoBitrateKbps() -> Int {
     return min(20000, max(200, stored))
 }
 private func jerkgramAppFontRowTitle(strings: JerkgramStrings) -> String {
-    let ru = strings.languageCode.hasPrefix("ru")
+    let ru = strings.jerkgram.languageCode.hasPrefix("ru")
     let name = JerkgramAppFont.family ?? (ru ? "Системный" : "System")
     return ru ? "Шрифт: \(name)" : "Font: \(name)"
 }
@@ -2477,30 +2477,30 @@ private func ghostBaseSettingsEntries(
         if inlineExpanded.contains(GhostBaseKey.profileEnabled) {
             entries.append(contentsOf: [
                 .toggle(0, 2, GhostBaseKey.showIds, strings.telegramId, state.showIds, enabled: state.profileEnabled),
-                .toggle(0, 3, GhostBaseKey.showDCs, strings.languageCode.hasPrefix("ru") ? "Дата-центр" : "Data Center", state.showDCs, enabled: state.profileEnabled),
+                .toggle(0, 3, GhostBaseKey.showDCs, strings.jerkgram.languageCode.hasPrefix("ru") ? "Дата-центр" : "Data Center", state.showDCs, enabled: state.profileEnabled),
                 .toggle(0, 4, GhostBaseKey.showRegistration, strings.registrationDate, state.showRegistration, enabled: state.profileEnabled)
             ])
         }
         entries.append(contentsOf: [
-            .header(1, strings.languageCode.hasPrefix("ru") ? "Локальные возможности" : "Local Features"),
-            .valueDisclosure(1, 50, strings.starsBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localStarsEnabled, raw: balance, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "jgrm/NativeStars", .stars),
-            .valueDisclosure(1, 51, strings.gramBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localGramEnabled, raw: state.localGramAmount, dateTimeFormat: dateTimeFormat, languageCode: strings.languageCode), "jgrm/NativeGram", .gram),
+            .header(1, strings.jerkgram.languageCode.hasPrefix("ru") ? "Локальные возможности" : "Local Features"),
+            .valueDisclosure(1, 50, strings.starsBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localStarsEnabled, raw: balance, dateTimeFormat: dateTimeFormat, languageCode: strings.jerkgram.languageCode), "jgrm/NativeStars", .stars),
+            .valueDisclosure(1, 51, strings.gramBalance, JerkgramLocalBalancePresentation.summary(enabled: state.localGramEnabled, raw: state.localGramAmount, dateTimeFormat: dateTimeFormat, languageCode: strings.jerkgram.languageCode), "jgrm/NativeGram", .gram),
             .disclosure(1, 52, strings.localPremium, "jgrm/NativePremium", .localPremium),
-            .header(2, strings.languageCode.hasPrefix("ru") ? "Данные" : "Data"),
-            .disclosure(2, 1, strings.languageCode.hasPrefix("ru") ? "Хранение и перенос данных" : "Storage and Data Transfer", "Item List/Icons/Data", .dataAndBackup)
+            .header(2, strings.jerkgram.languageCode.hasPrefix("ru") ? "Данные" : "Data"),
+            .disclosure(2, 1, strings.jerkgram.languageCode.hasPrefix("ru") ? "Хранение и перенос данных" : "Storage and Data Transfer", "Item List/Icons/Data", .dataAndBackup)
         ])
         return entries
     }
 
     if page == .localPremium {
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         let masterEnabled = JerkgramLocalPremiumPolicy.enabled
         let appearance = context.jerkgramLocalAppearance.snapshot
         var result: [GhostBaseSettingsEntry] = [
             .header(0, strings.localPremium),
             .toggle(0, 1, JerkgramLocalPremiumPolicy.preferenceKey, ru ? "Включить локальный Premium" : "Enable Local Premium", JerkgramLocalPremiumPolicy.enabled),
             .header(1, strings.appearance),
-            .toggle(1, 1, JerkgramAppIconAccess.preferenceKey, JerkgramAppIconAccess.title(languageCode: strings.languageCode), JerkgramAppIconAccess.storedUnlockEnabled, enabled: masterEnabled),
+            .toggle(1, 1, JerkgramAppIconAccess.preferenceKey, JerkgramAppIconAccess.title(languageCode: strings.jerkgram.languageCode), JerkgramAppIconAccess.storedUnlockEnabled, enabled: masterEnabled),
             .header(2, ru ? "Загрузки" : "Downloads"),
             .downloadBoost(2, 1, state.downloadBoost, enabled: masterEnabled),
             .info(2, strings.downloadBoostHint),
@@ -2540,7 +2540,7 @@ private func ghostBaseSettingsEntries(
     }
 
     if page == .ghostMode {
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         let expanded = inlineExpanded.contains("settings2.ghostOtherActions")
         var result: [GhostBaseSettingsEntry] = [
             .header(0, strings.ghostMode),
@@ -2573,7 +2573,7 @@ private func ghostBaseSettingsEntries(
     }
 
     if page == .messages {
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         let retainExcluded = JerkgramRetentionRuntime.configuration(accountPeerId: context.account.peerId.toInt64()).accountPolicy.retainExcludedChats
         let showingHistory = state.showEditHistory && inlineExpanded.contains("messages.history")
         var preview: [GhostBaseSettingsEntry] = [
@@ -2650,7 +2650,7 @@ private func ghostBaseSettingsEntries(
     }
 
     if page == .protectedContent {
-        let ru = strings.languageCode.hasPrefix("ru")
+        let ru = strings.jerkgram.languageCode.hasPrefix("ru")
         return [
             .header(0, strings.protectedContent),
             .toggle(0, 1, GhostBaseKey.protectedEnabled, strings.protectionEnabled, state.protectedEnabled),
@@ -2671,18 +2671,18 @@ private func ghostBaseSettingsEntries(
     if page == .mediaStories {
         return [
             .mediaAnimation(0),
-            .header(0, strings.languageCode.hasPrefix("ru") ? "Одноразовые медиа" : "View-Once Media"),
+            .header(0, strings.jerkgram.languageCode.hasPrefix("ru") ? "Одноразовые медиа" : "View-Once Media"),
             .toggle(0, 2, GhostBaseKey.oneTimeScreenshots, strings.oneTimeScreenshots, state.oneTimeScreenshots),
             .toggle(0, 3, GhostBaseKey.oneTimeScreenRecording, strings.oneTimeScreenRecording, state.oneTimeScreenRecording),
             .toggle(0, 4, GhostBaseKey.oneTimeSave, strings.oneTimeSave, state.oneTimeSave),
-            .header(2, strings.languageCode.hasPrefix("ru") ? "Истории" : "Stories"),
+            .header(2, strings.jerkgram.languageCode.hasPrefix("ru") ? "Истории" : "Stories"),
             .toggle(2, 1, GhostBaseKey.storySave, strings.storySave, state.storySave),
         ]
     }
 
     if page == .appearance {
         return [
-            .header(20, strings.languageCode.hasPrefix("ru") ? "Превью" : "Preview"),
+            .header(20, strings.jerkgram.languageCode.hasPrefix("ru") ? "Превью" : "Preview"),
             .messagesPreview(20, false, false, false, false, jerkgramPreviewStyleToken()),
             .header(0, strings.profileBackground),
             .toggle(0, 1, GhostBaseKey.glassEnabled, strings.profileBackgroundEffect, state.glassEnabled),
@@ -2692,10 +2692,10 @@ private func ghostBaseSettingsEntries(
             .toggle(0, 5, GhostBaseKey.profileBlurReduced, strings.reducedBlur, state.profileBlurReduced),
             .header(1, strings.interface),
             .toggle(1, 4, GhostBaseKey.settingsTranslucency, strings.translucentSettings, state.settingsTranslucency),
-            .toggle(1, 8, GhostBaseKey.plainGlass, strings.languageCode.hasPrefix("ru") ? "Выключить Liquid Glass — простой максимальный блюр" : "Disable Liquid Glass — plain maximum blur", state.plainGlass),
-            .toggle(1, 9, GhostBaseKey.oledMode, strings.languageCode.hasPrefix("ru") ? "OLED-тема — истинно чёрные поверхности" : "OLED theme — true-black surfaces", state.oledMode),
-            .info(1, strings.languageCode.hasPrefix("ru") ? "OLED работает с тёмной темой: фон списков и чатов становится чисто чёрным." : "OLED applies to the dark theme: list and chat backgrounds become pure black."),
-            .info(1, strings.languageCode.hasPrefix("ru") ? "Liquid Glass заменяется обычным блюром. Если панели не обновились — перезапустите приложение." : "Liquid Glass is replaced with a plain blur. Restart the app if panels did not update."),
+            .toggle(1, 8, GhostBaseKey.plainGlass, strings.jerkgram.languageCode.hasPrefix("ru") ? "Выключить Liquid Glass — простой максимальный блюр" : "Disable Liquid Glass — plain maximum blur", state.plainGlass),
+            .toggle(1, 9, GhostBaseKey.oledMode, strings.jerkgram.languageCode.hasPrefix("ru") ? "OLED-тема — истинно чёрные поверхности" : "OLED theme — true-black surfaces", state.oledMode),
+            .info(1, strings.jerkgram.languageCode.hasPrefix("ru") ? "OLED работает с тёмной темой: фон списков и чатов становится чисто чёрным." : "OLED applies to the dark theme: list and chat backgrounds become pure black."),
+            .info(1, strings.jerkgram.languageCode.hasPrefix("ru") ? "Liquid Glass заменяется обычным блюром. Если панели не обновились — перезапустите приложение." : "Liquid Glass is replaced with a plain blur. Restart the app if panels did not update."),
             .toggle(1, 5, GhostBaseKey.messageSeconds, strings.messageSeconds, state.messageSeconds),
             .toggle(1, 6, GhostBaseKey.hideOwnPhone, strings.hideMyPhone, state.hideOwnPhone),
             .toggle(
@@ -2706,9 +2706,9 @@ private func ghostBaseSettingsEntries(
                 state.showRamUnderClock
             ),
             .info(1, strings.hidePhoneHint),
-            .header(2, strings.languageCode.hasPrefix("ru") ? "Шрифт" : "Font"),
+            .header(2, strings.jerkgram.languageCode.hasPrefix("ru") ? "Шрифт" : "Font"),
             .researchAction(2, 1, jerkgramAppFontRowTitle(strings: strings), "appFontPicker"),
-            .info(2, strings.languageCode.hasPrefix("ru")
+            .info(2, strings.jerkgram.languageCode.hasPrefix("ru")
                 ? "Шрифт для всего приложения: встроенный или свой файл .ttf/.otf."
                 : "The app-wide font: a built-in family or your own .ttf/.otf file."),
             .header(3, strings.backdropDiagnostics),
@@ -2716,9 +2716,9 @@ private func ghostBaseSettingsEntries(
             .researchAction(3, 2, strings.stopBackdropRecording, "performanceStop"),
             .researchAction(3, 3, strings.copyBackdropReport, "performanceCopy"),
             .researchAction(3, 4, strings.shareBackdropReport, "performanceShare"),
-            .header(4, strings.languageCode.hasPrefix("ru") ? "Аккаунты" : "Accounts"),
-            .researchAction(4, 1, strings.languageCode.hasPrefix("ru") ? "Импорт аккаунтов из tdata" : "Import Accounts from tdata", "tdataImport"),
-            .info(4, strings.languageCode.hasPrefix("ru")
+            .header(4, strings.jerkgram.languageCode.hasPrefix("ru") ? "Аккаунты" : "Accounts"),
+            .researchAction(4, 1, strings.jerkgram.languageCode.hasPrefix("ru") ? "Импорт аккаунтов из tdata" : "Import Accounts from tdata", "tdataImport"),
+            .info(4, strings.jerkgram.languageCode.hasPrefix("ru")
                 ? "Добавление аккаунтов из папки Telegram Desktop tdata без входа по коду."
                 : "Add accounts from a Telegram Desktop tdata folder without signing in with a code."),
         ]
@@ -2729,10 +2729,10 @@ private func ghostBaseSettingsEntries(
         // Telegram's native URL resolver owns progress, peer fetching and errors.
         return [
             .aboutIdentity(0),
-            .researchAction(0, 1, strings.languageCode.hasPrefix("ru") ? "Канал jgrm" : "jgrm Channel", "https://t.me/JerkgramApp"),
-            .researchAction(0, 2, strings.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/JerkgramCommunity"),
+            .researchAction(0, 1, strings.jerkgram.languageCode.hasPrefix("ru") ? "Канал jgrm" : "jgrm Channel", "https://t.me/JerkgramApp"),
+            .researchAction(0, 2, strings.jerkgram.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/JerkgramCommunity"),
             .researchAction(0, 3, "GitHub", "https://github.com/jerkgram/jgrm-iOS"),
-            .researchAction(0, 4, strings.languageCode.hasPrefix("ru") ? "Поддержать проект" : "Support the Project", "settings2Support"),
+            .researchAction(0, 4, strings.jerkgram.languageCode.hasPrefix("ru") ? "Поддержать проект" : "Support the Project", "settings2Support"),
             .header(2, strings.privacy),
             .telemetryToggle(2, 1, strings.anonymousAnalytics, jerkgramTelemetryEnabled()),
             .info(2, strings.anonymousAnalyticsDescription),

@@ -98,7 +98,7 @@ private enum JerkgramTdataImportPageEntry: ItemListNodeEntry {
 }
 
 private func jerkgramTdataImportPageEntries(accounts: [JerkgramTdataAccount], strings: PresentationStrings, status: String?) -> [JerkgramTdataImportPageEntry] {
-    let ru = strings.languageCode.hasPrefix("ru")
+    let ru = strings.jerkgram.languageCode.hasPrefix("ru")
     var entries: [JerkgramTdataImportPageEntry] = []
 
     entries.append(.header(0, ru ? "Папка tdata" : "tdata Folder"))
@@ -154,7 +154,7 @@ func jerkgramTdataImportController(context: AccountContext) -> ViewController {
     )
     |> deliverOnMainQueue
     |> map { presentationData, accounts, status -> (ItemListControllerState, (ItemListNodeState, Any)) in
-        let ru = presentationData.strings.languageCode.hasPrefix("ru")
+        let ru = presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
         let itemPresentationData = ItemListPresentationData(presentationData)
         let controllerState = ItemListControllerState(
             presentationData: itemPresentationData,
@@ -195,7 +195,7 @@ func jerkgramTdataImportController(context: AccountContext) -> ViewController {
                 guard let url = urls.first else {
                     return
                 }
-                statusPromise.set(presentationData.strings.languageCode.hasPrefix("ru") ? "Читаю tdata…" : "Reading tdata…")
+                statusPromise.set(presentationData.strings.jerkgram.languageCode.hasPrefix("ru") ? "Читаю tdata…" : "Reading tdata…")
                 DispatchQueue.global(qos: .userInitiated).async {
                     let result = Result { try JerkgramTdataReader.readAccounts(directory: url) }
                     DispatchQueue.main.async {
@@ -203,13 +203,13 @@ func jerkgramTdataImportController(context: AccountContext) -> ViewController {
                         case let .success(accounts):
                             parsedAccounts = accounts
                             accountsPromise.set(accounts)
-                            statusPromise.set(presentationData.strings.languageCode.hasPrefix("ru")
+                            statusPromise.set(presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
                                 ? "Найдено аккаунтов: \(accounts.count)"
                                 : "Accounts found: \(accounts.count)")
                         case let .failure(error):
                             parsedAccounts = []
                             accountsPromise.set([])
-                            let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.languageCode.hasPrefix("ru")
+                            let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.jerkgram.languageCode.hasPrefix("ru")
                             let message: String
                             if let error = error as? JerkgramTdataError {
                                 switch error {
@@ -250,7 +250,7 @@ func jerkgramTdataImportController(context: AccountContext) -> ViewController {
         importDisposable = (JerkgramTdataImporter.importAccounts(context: context, accounts: accounts)
         |> deliverOnMainQueue).start(next: { result in
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-            let ru = presentationData.strings.languageCode.hasPrefix("ru")
+            let ru = presentationData.strings.jerkgram.languageCode.hasPrefix("ru")
             var text: String
             if result.addedCount > 0 {
                 text = ru

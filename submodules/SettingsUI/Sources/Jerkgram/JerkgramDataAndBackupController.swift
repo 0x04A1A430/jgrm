@@ -141,7 +141,7 @@ private func jerkgramMediaLimitTitle(_ value: JerkgramMediaByteLimit, strings: J
 
 private func jerkgramDataEntries(state: JerkgramDataUIState, strings: JerkgramStrings) -> [JerkgramDataUIEntry] {
     let policy = state.configuration.accountPolicy
-    let ru = strings.languageCode.hasPrefix("ru")
+    let ru = strings.jerkgram.languageCode.hasPrefix("ru")
     let measured = state.measurement
     var entries: [JerkgramDataUIEntry] = [
         .header(1, strings.retentionRules),
@@ -474,7 +474,7 @@ public func jerkgramDataAndBackupController(context: AccountContext) -> ViewCont
         return (
             ItemListControllerState(
                 presentationData: ItemListPresentationData(presentationData),
-                title: .text(strings.languageCode.hasPrefix("ru") ? "Хранение и перенос данных" : "Storage and Data Transfer"),
+                title: .text(strings.jerkgram.languageCode.hasPrefix("ru") ? "Хранение и перенос данных" : "Storage and Data Transfer"),
                 leftNavigationButton: nil, rightNavigationButton: nil,
                 backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back)
             ),
@@ -555,7 +555,7 @@ private func jerkgramChatRetentionController(
         let override = stateValue.with { $0.configuration.chatOverrides.first(where: { $0.chatPeerId == chatPeerId }) }
         let sheet = ActionSheetController(presentationData: presentationData)
         var choices: [ActionSheetItem] = []
-        choices.append(ActionSheetCheckboxItem(title: strings.languageCode.hasPrefix("ru") ? "По общей настройке" : "Use Account Setting", label: "", value: action == "chatDuration" ? override?.historyDuration == nil : override?.mediaByteLimit == nil, action: { _ in
+        choices.append(ActionSheetCheckboxItem(title: strings.jerkgram.languageCode.hasPrefix("ru") ? "По общей настройке" : "Use Account Setting", label: "", value: action == "chatDuration" ? override?.historyDuration == nil : override?.mediaByteLimit == nil, action: { _ in
             update(authorizeHistory: action == "chatDuration", authorizeMedia: action == "chatMedia") { value in
                 if action == "chatDuration" { value.historyDuration = nil } else { value.mediaByteLimit = nil }
             }
@@ -592,7 +592,7 @@ private func jerkgramChatRetentionController(
         let entries: [JerkgramDataUIEntry] = [
             .header(0, strings.perChatRules),
             .toggle(0, 1, strings.saveThisChat, "chatCapture", override.captureEnabled ?? true),
-            .action(0, 2, strings.languageCode.hasPrefix("ru") ? "Срок хранения истории сообщений" : "Message History Duration", jerkgramDurationTitle(policy.historyDuration, strings: strings), "chatDuration"),
+            .action(0, 2, strings.jerkgram.languageCode.hasPrefix("ru") ? "Срок хранения истории сообщений" : "Message History Duration", jerkgramDurationTitle(policy.historyDuration, strings: strings), "chatDuration"),
             .action(0, 3, strings.recoveredMediaLimit, jerkgramMediaLimitTitle(policy.mediaByteLimit, strings: strings), "chatMedia"),
             .info(0, strings.chatRuleHint(chatPeerId)),
         ]

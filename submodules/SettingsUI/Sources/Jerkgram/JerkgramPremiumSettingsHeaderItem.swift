@@ -23,11 +23,11 @@ func jerkgramLocalPremiumSettingsController(
 }
 
 func jerkgramLocalPremiumSections(context: AccountContext, state: GhostBaseSettingsState, strings: JerkgramStrings, isBotAccount: Bool) -> [JerkgramLocalPremiumSection] {
-    let ru = strings.languageCode.hasPrefix("ru")
+    let ru = strings.jerkgram.languageCode.hasPrefix("ru")
     let enabled = JerkgramLocalPremiumPolicy.enabled
     let appearance = context.jerkgramLocalAppearance.snapshot
     var appearanceRows: [JerkgramLocalPremiumRow] = [
-        .init(key: JerkgramAppIconAccess.preferenceKey, title: JerkgramAppIconAccess.title(languageCode: strings.languageCode), value: JerkgramAppIconAccess.storedUnlockEnabled, enabled: enabled)
+        .init(key: JerkgramAppIconAccess.preferenceKey, title: JerkgramAppIconAccess.title(languageCode: strings.jerkgram.languageCode), value: JerkgramAppIconAccess.storedUnlockEnabled, enabled: enabled)
     ]
     if !isBotAccount {
         appearanceRows += [
