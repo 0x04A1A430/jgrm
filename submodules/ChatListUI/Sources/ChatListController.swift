@@ -6517,7 +6517,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         
         var actions: [ContextMenuItem] = []
-        if adPeer.sponsorInfo != nil || adPeer.additionalInfo != nil {
+        if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideProxySponsor") as? Bool) ?? false), adPeer.sponsorInfo != nil || adPeer.additionalInfo != nil {
             actions.append(.action(ContextMenuActionItem(text: presentationData.strings.Chat_ContextMenu_AdSponsorInfo, textColor: .primary, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Channels"), color: theme.actionSheet.primaryTextColor)
             }, iconSource: nil, action: { [weak self] c, _ in

@@ -219,7 +219,9 @@ private func storePromoData(transaction: Transaction, accountPeerId: EnginePeer.
         }
         
         var additionalChatListItems: [AdditionalChatListItem] = []
-        if let kind, let peer, let parsedPeer = transaction.getPeer(peer.peerId) {
+        // A proxy sponsor is a promo row the user may not want in the chat list.
+        let hidesProxySponsor = (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideProxySponsor") as? Bool) ?? false
+        if let kind, let peer, let parsedPeer = transaction.getPeer(peer.peerId), !(hidesProxySponsor && kind == .proxy) {
             additionalChatListItems.append(PromoChatListItem(peerId: parsedPeer.id, kind: kind))
         }
         transaction.replaceAdditionalChatListItems(additionalChatListItems)

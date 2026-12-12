@@ -1005,7 +1005,7 @@ public func chatListNodeEntriesForView(view: EngineChatList, state: ChatListNode
             
             if displayArchiveIntro {
                 //result.append(.ArchiveIntro(presentationData: state.presentationData))
-            } else if !contacts.isEmpty && !result.contains(where: { entry in
+            } else if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideEmptyStatePromo") as? Bool) ?? false), !contacts.isEmpty && !result.contains(where: { entry in
                 if case .PeerEntry = entry {
                     return true
                 } else {

@@ -2039,7 +2039,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             )
         }
         
-        if !hideTopPanels, hasTranslationPanel, let translationState = self.chatPresentationInterfaceState.translationState {
+        if !hideTopPanels, hasTranslationPanel, !((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideTranslateBar") as? Bool) ?? false), let translationState = self.chatPresentationInterfaceState.translationState {
             headerPanels.append(HeaderPanelContainerComponent.Panel(
                 key: "translate",
                 orderIndex: 5,

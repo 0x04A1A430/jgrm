@@ -610,7 +610,7 @@ func infoItems(
         }
         
         if !isMyProfile {
-            if !data.isContact, user.botInfo == nil {
+            if !data.isContact, user.botInfo == nil, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideAddToContacts") as? Bool) ?? false) {
                 items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: ItemAddToContacts, text: presentationData.strings.PeerInfo_AddToContacts, action: {
                     interaction.openAddContact()
                 }))

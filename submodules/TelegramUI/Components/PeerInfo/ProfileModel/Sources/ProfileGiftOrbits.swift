@@ -49,6 +49,9 @@ public enum ProfileGiftOrbitsKind: Equatable {
 }
 
 public func profileShowsGiftOrbits(kind: ProfileGiftOrbitsKind) -> Bool {
+    if (UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftOrbits") as? Bool) ?? false {
+        return false
+    }
     switch kind {
     case .user, .secretChat, .myProfile, .channel:
         return true

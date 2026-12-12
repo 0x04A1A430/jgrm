@@ -2808,7 +2808,7 @@ public func peerInfoHeaderButtonIsHiddenWhileExpanded(buttonKey: PeerInfoHeaderB
 public func peerInfoHeaderActionButtons(peer: EnginePeer?, isSecretChat: Bool, isContact: Bool) -> [PeerInfoHeaderButtonKey] {
     var result: [PeerInfoHeaderButtonKey] = []
     if !isContact && !isSecretChat, case let .user(user) = peer, user.botInfo == nil {
-        result = [.message, .addContact]
+        result = ((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideAddToContacts") as? Bool) ?? false) ? [.message] : [.message, .addContact]
     }
     
     if "".isEmpty {

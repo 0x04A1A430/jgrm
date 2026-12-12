@@ -772,6 +772,9 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
         guard let data = self.currentData else {
             return false
         }
+        if (UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftOrbits") as? Bool) ?? false {
+            return false
+        }
         return profileShowsGiftOrbits(kind: self.orbitGiftsKind(data: data))
     }
 
