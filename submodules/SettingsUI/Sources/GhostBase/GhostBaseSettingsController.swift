@@ -96,6 +96,7 @@ private enum GhostBaseKey {
     static let settingsTranslucency = "jerkgram.Settings.Translucency"
     static let glassEnabled = "jerkgram.Glass.Enabled"
     static let plainGlass = "jerkgram.Appearance.PlainGlass"
+    static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -524,6 +525,7 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.settingsTranslucency: .bool(state.settingsTranslucency),
         GhostBaseKey.glassEnabled: .bool(state.glassEnabled),
         GhostBaseKey.plainGlass: .bool(state.plainGlass),
+        GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -715,6 +717,7 @@ struct GhostBaseSettingsState: Equatable {
     var settingsTranslucency: Bool
     var glassEnabled: Bool
     var plainGlass: Bool
+    var doubleTapEdit: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -782,6 +785,7 @@ struct GhostBaseSettingsState: Equatable {
             settingsTranslucency: UserDefaults.standard.object(forKey: jerkgramScopedSettingsKey(accountPeerId: accountPeerId, key: GhostBaseKey.settingsTranslucency)) as? Bool ?? false,
             glassEnabled: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.glassEnabled, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             plainGlass: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.plainGlass, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -2467,6 +2471,8 @@ private func ghostBaseSettingsEntries(
             .info(4, strings.portableReplyHint),
             .header(5, ru ? "Чаты" : "Chats"),
             .toggle(5, 1, "settings2.retainedChats", ru ? "Оставлять чаты после исключения" : "Keep Chats After Removal", retainExcluded),
+            .header(7, ru ? "Жесты" : "Gestures"),
+            .toggle(7, 1, GhostBaseKey.doubleTapEdit, ru ? "Двойной тап — изменение своего сообщения" : "Double tap edits your message", state.doubleTapEdit),
             .header(6, strings.blockedUsers),
             .toggle(6, 1, GhostBaseKey.hideBlockedMessages, strings.hideBlockedMessages, state.hideBlockedMessages),
             .toggle(6, 2, GhostBaseKey.hideBlockedReactions, strings.hideBlockedReactions, state.hideBlockedReactions),
@@ -4049,6 +4055,8 @@ private func ghostBaseSettingsPageController(
             case GhostBaseKey.plainGlass:
                 updated.plainGlass = value
                 JerkgramPlainGlassPolicy.setEnabled(value)
+            case GhostBaseKey.doubleTapEdit:
+                updated.doubleTapEdit = value
 
             case GhostBaseKey.profileAvatarBlur:
                 updated.profileAvatarBlur = value

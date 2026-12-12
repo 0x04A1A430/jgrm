@@ -5032,6 +5032,20 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                     strongSelf.push(messageStatsController(context: context, subject: .message(id: messageId)))
                 })
             }, delay: true)
+        }, editMessageText: { [weak self] messageId in
+            guard let self else {
+                return
+            }
+            let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: messageId))
+            |> deliverOnMainQueue).startStandalone(next: { [weak self] message in
+                guard let self, let message = message else {
+                    return
+                }
+                guard canEditMessage(context: self.context, limitsConfiguration: self.context.currentLimitsConfiguration.with { EngineConfiguration.Limits($0) }, message: message) else {
+                    return
+                }
+                self.interfaceInteraction?.setupEditMessage(messageId, { _ in })
+            })
         }, editMessageMedia: { [weak self] messageId, draw in
             guard let strongSelf = self else {
                 return

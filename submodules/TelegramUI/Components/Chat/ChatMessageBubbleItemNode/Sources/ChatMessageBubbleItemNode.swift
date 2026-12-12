@@ -6721,7 +6721,10 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                 } else if case .tap = gesture {
                     item.controllerInteraction.clickThroughMessage(self.view, location)
                 } else if case .doubleTap = gesture {
-                    if canAddMessageReactions(message: EngineMessage(item.message)) {
+                    let doubleTapEdits = (UserDefaults.standard.object(forKey: "jerkgram.Messages.DoubleTapEdit") as? Bool) ?? true
+                    if doubleTapEdits && !item.message.flags.contains(.Incoming) {
+                        item.controllerInteraction.editMessageText(item.message.id)
+                    } else if canAddMessageReactions(message: EngineMessage(item.message)) {
                         item.controllerInteraction.updateMessageReaction(item.message, .default, false, nil)
                     }
                 }

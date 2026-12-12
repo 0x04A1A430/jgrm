@@ -295,6 +295,8 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     public let openReplyThreadOriginalMessage: (EngineRawMessage) -> Void
     public let openMessageStats: (EngineMessage.Id) -> Void
     public let editMessageMedia: (EngineMessage.Id, Bool) -> Void
+    /// Enters text editing for an editable message (Jerkgram double tap).
+    public let editMessageText: (EngineMessage.Id) -> Void
     public let copyText: (String) -> Void
     public let displayUndo: (UndoOverlayContent) -> Void
     public let isAnimatingMessage: (UInt32) -> Bool
@@ -500,6 +502,7 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
         openReplyThreadOriginalMessage: @escaping (EngineRawMessage) -> Void,
         openMessageStats: @escaping (EngineMessage.Id) -> Void,
         editMessageMedia: @escaping (EngineMessage.Id, Bool) -> Void,
+        editMessageText: @escaping (EngineMessage.Id) -> Void = { _ in },
         copyText: @escaping (String) -> Void,
         displayUndo: @escaping (UndoOverlayContent) -> Void,
         isAnimatingMessage: @escaping (UInt32) -> Bool,
@@ -635,6 +638,7 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
         self.openReplyThreadOriginalMessage = openReplyThreadOriginalMessage
         self.openMessageStats = openMessageStats
         self.editMessageMedia = editMessageMedia
+        self.editMessageText = editMessageText
         self.copyText = copyText
         self.displayUndo = displayUndo
         self.isAnimatingMessage = isAnimatingMessage
