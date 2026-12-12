@@ -47,6 +47,9 @@ jobs:
           for app in /Applications/Xcode*.app; do
             if [ "$app" != "$KEEP" ]; then sudo rm -rf "$app"; fi
           done
+          if [ ! -e /Applications/Xcode.app ] && [ -n "$KEEP" ] && [ -d "$KEEP" ]; then
+            sudo ln -sfn "$KEEP" /Applications/Xcode.app
+          fi
           sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes || true
           rm -rf ~/Library/Developer/CoreSimulator/Caches ~/Library/Caches/Homebrew || true
           rm -rf /usr/local/share/dotnet /usr/local/lib/android 2>/dev/null || true
