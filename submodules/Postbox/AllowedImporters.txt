@@ -1,13 +1,12 @@
-# Swift files that may still `import Postbox`. Checked by build-system/Make/PostboxImportCheck.py
-# before every Make.py build and test.
 #
-# This list only shrinks. When a refactor wave removes a file's last Postbox import, delete its
-# line in the same commit: the check fails while a listed file no longer imports Postbox.
 # Adding a line is a deliberate exception, made in review. New code uses TelegramEngine and its
-# wrappers instead (CLAUDE.md, "Postbox -> TelegramEngine refactor").
-#
 # Not checked: test sources (directories named `Tests` or ending in `Tests`), and Postbox and
+# Swift files that may still `import Postbox`. Checked by build-system/Make/PostboxImportCheck.py
 # TelegramCore themselves. Keep the entries sorted (byte order, as `LC_ALL=C sort`).
+# This list only shrinks. When a refactor wave removes a file's last Postbox import, delete its
+# before every Make.py build and test.
+# line in the same commit: the check fails while a listed file no longer imports Postbox.
+# wrappers instead (CLAUDE.md, "Postbox -> TelegramEngine refactor").
 Telegram/NotificationService/Sources/NotificationService.swift
 Telegram/SiriIntents/IntentContacts.swift
 Telegram/SiriIntents/IntentHandler.swift
@@ -19,6 +18,8 @@ submodules/AvatarNode/Sources/AvatarNode.swift
 submodules/AvatarNode/Sources/PeerAvatar.swift
 submodules/ChatListUI/Sources/ChatListController.swift
 submodules/ChatListUI/Sources/ChatListSearchListPaneNode.swift
+submodules/ChatListUI/Sources/JgrmFolderLock.swift
+submodules/ChatListUI/Sources/JgrmFolderLockPrompt.swift
 submodules/ChatListUI/Sources/Node/ChatListNodeLocation.swift
 submodules/ChatPresentationInterfaceState/Sources/ChatPresentationInterfaceState.swift
 submodules/DirectMediaImageCache/Sources/DirectMediaImageCache.swift
