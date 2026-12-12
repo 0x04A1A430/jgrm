@@ -8,6 +8,7 @@ fake-codesigning, exactly the way Make.py generate-verification-profiles does it
 """
 
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -32,6 +33,13 @@ def patch_profile(source, destination, certificate_data, signing_identity, keych
     parsed_plist_text = run_executable_with_output('security', arguments=['cms', '-D', '-i', source], check_result=True)
     patch_count = parsed_plist_text.count(OLD_IDENTIFIER)
     parsed_plist_text = parsed_plist_text.replace(OLD_IDENTIFIER, NEW_IDENTIFIER)
+    parsed_plist_text, expiration_count = re.subn(
+        r'(<key>ExpirationDate</key>\s*<date>)[^<]*(</date>)',
+        r'\g<1>2035-01-01T00:00:00Z\g<2>',
+        parsed_plist_text
+    )
+    if expiration_count == 0:
+        print('warning: ExpirationDate not found in {}'.format(source))
 
     parsed_plist_file = tempfile.mktemp()
     with open(parsed_plist_file, 'w+') as file:
