@@ -105,6 +105,14 @@ private enum GhostBaseKey {
     static let hideDevicesSection = "jerkgram.Settings.HideDevices"
     static let hideSavedMessagesSection = "jerkgram.Settings.HideSavedMessages"
     static let hideInviteFriendsSection = "jerkgram.Settings.HideInviteFriends"
+    static let hideProxySponsor = "jerkgram.ChatList.HideProxySponsor"
+    static let hideEmptyStatePromo = "jerkgram.ChatList.HideEmptyStatePromo"
+    static let hideAddToContacts = "jerkgram.Profile.HideAddToContacts"
+    static let hideGiftOrbits = "jerkgram.Profile.HideGiftOrbits"
+    static let hideBoost = "jerkgram.Profile.HideBoost"
+    static let hideTranslateBar = "jerkgram.Chat.HideTranslateBar"
+    static let hideSupportRows = "jerkgram.Settings.HideSupport"
+    static let hideSuggestions = "jerkgram.Settings.HideSuggestions"
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
@@ -547,6 +555,14 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.hideDevicesSection: .bool(state.hideDevicesSection),
         GhostBaseKey.hideSavedMessagesSection: .bool(state.hideSavedMessagesSection),
         GhostBaseKey.hideInviteFriendsSection: .bool(state.hideInviteFriendsSection),
+        GhostBaseKey.hideProxySponsor: .bool(state.hideProxySponsor),
+        GhostBaseKey.hideEmptyStatePromo: .bool(state.hideEmptyStatePromo),
+        GhostBaseKey.hideAddToContacts: .bool(state.hideAddToContacts),
+        GhostBaseKey.hideGiftOrbits: .bool(state.hideGiftOrbits),
+        GhostBaseKey.hideBoost: .bool(state.hideBoost),
+        GhostBaseKey.hideTranslateBar: .bool(state.hideTranslateBar),
+        GhostBaseKey.hideSupportRows: .bool(state.hideSupportRows),
+        GhostBaseKey.hideSuggestions: .bool(state.hideSuggestions),
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
@@ -752,6 +768,14 @@ struct GhostBaseSettingsState: Equatable {
     var hideDevicesSection: Bool
     var hideSavedMessagesSection: Bool
     var hideInviteFriendsSection: Bool
+    var hideProxySponsor: Bool
+    var hideEmptyStatePromo: Bool
+    var hideAddToContacts: Bool
+    var hideGiftOrbits: Bool
+    var hideBoost: Bool
+    var hideTranslateBar: Bool
+    var hideSupportRows: Bool
+    var hideSuggestions: Bool
     var doubleTapEdit: Bool
     var storiesHidden: Bool
     var hideVoiceButton: Bool
@@ -833,6 +857,14 @@ struct GhostBaseSettingsState: Equatable {
             hideDevicesSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideDevicesSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideSavedMessagesSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideSavedMessagesSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideInviteFriendsSection: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideInviteFriendsSection, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideProxySponsor: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideProxySponsor, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideEmptyStatePromo: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideEmptyStatePromo, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideAddToContacts: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideAddToContacts, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideGiftOrbits: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideGiftOrbits, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideBoost: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideBoost, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideTranslateBar: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideTranslateBar, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideSupportRows: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideSupportRows, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideSuggestions: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideSuggestions, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
@@ -2544,6 +2576,15 @@ private func ghostBaseSettingsEntries(
             .toggle(11, 2, GhostBaseKey.hideDevicesSection, ru ? "Скрыть устройства" : "Hide Devices", state.hideDevicesSection),
             .toggle(11, 3, GhostBaseKey.hideSavedMessagesSection, ru ? "Скрыть «Избранное»" : "Hide Saved Messages", state.hideSavedMessagesSection),
             .toggle(11, 4, GhostBaseKey.hideInviteFriendsSection, ru ? "Скрыть «Пригласить друзей»" : "Hide Invite Friends", state.hideInviteFriendsSection),
+            .header(12, ru ? "Скрыть лишнее" : "Hide Extras"),
+            .toggle(12, 1, GhostBaseKey.hideProxySponsor, ru ? "Скрыть спонсора прокси" : "Hide the proxy sponsor", state.hideProxySponsor),
+            .toggle(12, 2, GhostBaseKey.hideEmptyStatePromo, ru ? "Скрыть заглушку пустого списка чатов" : "Hide the empty chat list promo", state.hideEmptyStatePromo),
+            .toggle(12, 3, GhostBaseKey.hideAddToContacts, ru ? "Скрыть «Добавить в контакты» в профиле" : "Hide Add to Contacts on profiles", state.hideAddToContacts),
+            .toggle(12, 4, GhostBaseKey.hideGiftOrbits, ru ? "Скрыть подарки вокруг аватара" : "Hide gift orbits around the avatar", state.hideGiftOrbits),
+            .toggle(12, 5, GhostBaseKey.hideBoost, ru ? "Скрыть бусты каналов" : "Hide channel boosts", state.hideBoost),
+            .toggle(12, 6, GhostBaseKey.hideTranslateBar, ru ? "Скрыть панель перевода в чате" : "Hide the in-chat translation bar", state.hideTranslateBar),
+            .toggle(12, 7, GhostBaseKey.hideSupportRows, ru ? "Скрыть «Помощь» и советы в настройках" : "Hide Help and tips in Settings", state.hideSupportRows),
+            .toggle(12, 8, GhostBaseKey.hideSuggestions, ru ? "Скрыть карточку-подсказку в настройках" : "Hide the Settings suggestion card", state.hideSuggestions),
             .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
             .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
             .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
@@ -4163,6 +4204,22 @@ private func ghostBaseSettingsPageController(
                 updated.hideSavedMessagesSection = value
             case GhostBaseKey.hideInviteFriendsSection:
                 updated.hideInviteFriendsSection = value
+            case GhostBaseKey.hideProxySponsor:
+                updated.hideProxySponsor = value
+            case GhostBaseKey.hideEmptyStatePromo:
+                updated.hideEmptyStatePromo = value
+            case GhostBaseKey.hideAddToContacts:
+                updated.hideAddToContacts = value
+            case GhostBaseKey.hideGiftOrbits:
+                updated.hideGiftOrbits = value
+            case GhostBaseKey.hideBoost:
+                updated.hideBoost = value
+            case GhostBaseKey.hideTranslateBar:
+                updated.hideTranslateBar = value
+            case GhostBaseKey.hideSupportRows:
+                updated.hideSupportRows = value
+            case GhostBaseKey.hideSuggestions:
+                updated.hideSuggestions = value
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
             case GhostBaseKey.storiesHidden:
