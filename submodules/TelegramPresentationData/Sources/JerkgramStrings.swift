@@ -981,8 +981,8 @@ public extension JerkgramStrings {
 }
 
 public enum JerkgramReleaseIdentity {
-    public static let displayVersion = Bundle.main.object(forInfoDictionaryKey: "jgrmProductDisplayVersion") as? String ?? "1.3.0"
-    public static let technicalVersion = Bundle.main.object(forInfoDictionaryKey: "jgrmProductTechnicalVersion") as? String ?? "1.3.0"
+    public static let displayVersion = Bundle.main.object(forInfoDictionaryKey: "JerkgramProductDisplayVersion") as? String ?? "1.3.0"
+    public static let technicalVersion = Bundle.main.object(forInfoDictionaryKey: "JerkgramProductTechnicalVersion") as? String ?? "1.3.0"
     public static let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
     public static let telegramBase = "13.5"
 

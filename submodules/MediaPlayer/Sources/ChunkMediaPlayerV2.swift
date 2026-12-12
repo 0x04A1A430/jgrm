@@ -355,7 +355,7 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
     deinit {
         if self.ghostBaseHadSecondaryOutput {
             JerkgramPerformanceDiagnostics.shared.record("player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
-            Logger.shared.log("jgrmProfilePerf", "player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
+            Logger.shared.log("JerkgramProfilePerf", "player deinit primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls) ticks=\(self.ghostBaseTimerTicks) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)) outputs=\(self.secondaryVideoRenderers.count)")
         }
         self.partsStateDisposable?.dispose()
         self.updateTimer?.invalidate()
@@ -397,7 +397,7 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
                     if self.ghostBaseDetachedPlayingTicks == 60 && !self.ghostBaseDidLogDetached {
                         self.ghostBaseDidLogDetached = true
                         JerkgramPerformanceDiagnostics.shared.record("detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) play=\(self.ghostBasePlayCalls); correlate profile visibility")
-                        Logger.shared.log("jgrmProfilePerf", "detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) ticks=60 play=\(self.ghostBasePlayCalls) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)); correlate profile visibility before diagnosing leak")
+                        Logger.shared.log("JerkgramProfilePerf", "detached-playing primary=\(ObjectIdentifier(self.videoRenderer)) ticks=60 play=\(self.ghostBasePlayCalls) maxUpdateMs=\(Int(self.ghostBaseMaxUpdateMs)); correlate profile visibility before diagnosing leak")
                     }
                 } else {
                     self.ghostBaseDetachedPlayingTicks = 0
@@ -417,7 +417,7 @@ public final class ChunkMediaPlayerV2: ChunkMediaPlayer {
                 let elapsed = (ProcessInfo.processInfo.systemUptime - started) * 1000.0
                 let identities = layers.map { String(describing: ObjectIdentifier($0)) }.joined(separator: ",")
                 JerkgramPerformanceDiagnostics.shared.record("secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
-                Logger.shared.log("jgrmProfilePerf", "secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
+                Logger.shared.log("JerkgramProfilePerf", "secondary-mutation primary=\(ObjectIdentifier(self.videoRenderer)) outputs=[\(identities)] ms=\(Int(elapsed)) playing=\(self.isPlaying)")
             }
         }
 

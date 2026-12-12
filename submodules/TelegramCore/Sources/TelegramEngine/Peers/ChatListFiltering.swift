@@ -9,7 +9,7 @@ public enum JerkgramDefaultFolderSettings {
     // Retain stored opt-in/order for a future repair; all runtime consumers stay native.
     public static let runtimeEnabled = false
     public static let preferenceKey = "jerkgram.UnlockDefaultChatFolder"
-    public static let changed = Notification.Name("jgrmDefaultFolderPolicyChanged")
+    public static let changed = Notification.Name("JerkgramDefaultFolderPolicyChanged")
     private static let lock = NSLock()
     private static var values: [Int64: (Bool, UInt64)] = [:]
     private static var order: [Int64] = []

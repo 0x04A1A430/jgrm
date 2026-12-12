@@ -1169,10 +1169,10 @@ private func jerkgramSetTelemetryEnabled(_ enabled: Bool) {
     // Close the app transport gate synchronously before making OFF visible.
     // The subsequent notification owns asynchronous local queue cleanup.
     if !enabled {
-        NotificationCenter.default.post(name: Notification.Name("jgrmTelemetryPreferenceWillDisable"), object: nil)
+        NotificationCenter.default.post(name: Notification.Name("JerkgramTelemetryPreferenceWillDisable"), object: nil)
     }
     UserDefaults.standard.set(enabled, forKey: jerkgramTelemetryEnabledKey)
-    NotificationCenter.default.post(name: Notification.Name("jgrmTelemetryPreferenceChanged"), object: nil)
+    NotificationCenter.default.post(name: Notification.Name("JerkgramTelemetryPreferenceChanged"), object: nil)
 }
 
 private enum GhostBaseSettingsEntry: ItemListNodeEntry {
@@ -2165,7 +2165,7 @@ private func jerkgramAboutChannelState(
     |> distinctUntilChanged
 }
 
-private let jerkgramSettingsDidImportNotification = Notification.Name("jgrmSettingsDidImport")
+private let jerkgramSettingsDidImportNotification = Notification.Name("JerkgramSettingsDidImport")
 
 func jerkgramNotifySettingsImported(accountPeerId: Int64) {
     NotificationCenter.default.post(
@@ -2678,8 +2678,8 @@ private func ghostBaseSettingsEntries(
         // Telegram's native URL resolver owns progress, peer fetching and errors.
         return [
             .aboutIdentity(0),
-            .researchAction(0, 1, strings.languageCode.hasPrefix("ru") ? "Канал jgrm" : "jgrm Channel", "https://t.me/jgrmApp"),
-            .researchAction(0, 2, strings.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/jgrmCommunity"),
+            .researchAction(0, 1, strings.languageCode.hasPrefix("ru") ? "Канал jgrm" : "jgrm Channel", "https://t.me/JerkgramApp"),
+            .researchAction(0, 2, strings.languageCode.hasPrefix("ru") ? "Сообщество" : "Community", "https://t.me/JerkgramCommunity"),
             .researchAction(0, 3, "GitHub", "https://github.com/jerkgram/jgrm-iOS"),
             .researchAction(0, 4, strings.languageCode.hasPrefix("ru") ? "Поддержать проект" : "Support the Project", "settings2Support"),
             .header(2, strings.privacy),
@@ -3789,8 +3789,8 @@ private func ghostBaseSettingsPageController(
         // Project links do not subscribe to history views or channel polling.
         return .single(.unavailable)
     }
-    let aboutChannelSignal = aboutFeed("jgrmApp")
-    let aboutCommunitySignal = aboutFeed("jgrmCommunity")
+    let aboutChannelSignal = aboutFeed("JerkgramApp")
+    let aboutCommunitySignal = aboutFeed("JerkgramCommunity")
     var openAboutChannelImpl: ((EnginePeer) -> Void)?
     var openProjectLinkImpl: ((String) -> Void)?
     var openSupportImpl: (() -> Void)?
@@ -3820,7 +3820,7 @@ private func ghostBaseSettingsPageController(
                 pushController?(jerkgramTdataImportController(context: context))
                 return
             }
-            if action == "https://t.me/jgrmApp" || action == "https://t.me/jgrmCommunity" || action == "https://github.com/jerkgram/jgrm-iOS" {
+            if action == "https://t.me/JerkgramApp" || action == "https://t.me/JerkgramCommunity" || action == "https://github.com/jerkgram/jgrm-iOS" {
                 openProjectLinkImpl?(action)
                 return
             }

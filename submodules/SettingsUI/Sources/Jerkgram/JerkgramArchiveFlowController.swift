@@ -205,14 +205,14 @@ private func jerkgramArchiveJournal() throws -> JerkgramArchiveImportJournal {
     guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
         throw CocoaError(.fileReadUnknown)
     }
-    return JerkgramArchiveImportJournal(root: support.appendingPathComponent("jgrmArchiveContinuity", isDirectory: true))
+    return JerkgramArchiveImportJournal(root: support.appendingPathComponent("JerkgramArchiveContinuity", isDirectory: true))
 }
 
 func jerkgramMultiOwnerClearJournal() throws -> JerkgramMultiOwnerClearJournal {
     guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
         throw CocoaError(.fileReadUnknown)
     }
-    return JerkgramMultiOwnerClearJournal(root: support.appendingPathComponent("jgrmClearContinuity", isDirectory: true))
+    return JerkgramMultiOwnerClearJournal(root: support.appendingPathComponent("JerkgramClearContinuity", isDirectory: true))
 }
 
 func jerkgramArchivePendingClearCategories(account: Account) -> Set<String>? {

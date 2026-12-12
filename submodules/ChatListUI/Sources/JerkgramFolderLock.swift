@@ -10,7 +10,7 @@ import CryptoKit
 /// Every change posts `JerkgramFolderLock.changed` on the main thread.
 public enum JerkgramFolderLock {
     /// A code or the Face ID switch of a folder changed.
-    public static let changed = Notification.Name("jgrmFolderLockChanged")
+    public static let changed = Notification.Name("JerkgramFolderLockChanged")
 
     private static let stateLock = NSLock()
     /// Folders unlocked for this app run (`markUnlocked`); a new run asks again.

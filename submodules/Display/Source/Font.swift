@@ -189,7 +189,7 @@ public struct Font {
     }
 
     public static func with(size: CGFloat, design: Design = .regular, weight: Weight = .regular, width: Width = .standard, traits: Traits = []) -> UIFont {
-        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)_\(jgrmAppFont.family ?? "system")"
+        let key = "\(size)_\(design.key)_\(weight.key)_\(width.key)_\(traits.rawValue)_\(JerkgramAppFont.family ?? "system")"
         
         if let cachedFont = self.cache.get(key) {
             return cachedFont

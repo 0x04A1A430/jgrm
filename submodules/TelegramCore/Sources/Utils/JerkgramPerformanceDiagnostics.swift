@@ -4,7 +4,7 @@ import Darwin
 /// Temporary, opt-in diagnostic capture. No disk/network writes or frame logging.
 public final class JerkgramPerformanceDiagnostics {
     public static let shared = JerkgramPerformanceDiagnostics()
-    public static let snapshotChanged = Notification.Name("jgrmPerformanceSnapshotChanged")
+    public static let snapshotChanged = Notification.Name("JerkgramPerformanceSnapshotChanged")
     private let lock = NSLock()
     private let queue = DispatchQueue(label: "jgrm.performance.capture", qos: .utility)
     private let capacity = 512

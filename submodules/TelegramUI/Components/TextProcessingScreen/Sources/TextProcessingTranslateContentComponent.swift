@@ -244,7 +244,7 @@ final class TextProcessingTranslateContentComponent: Component {
             super.init(frame: frame)
             
             self.layer.addSublayer(self.separatorLayer)
-            self.policyObserver = NotificationCenter.default.addObserver(forName: Notification.Name("jgrmTranslationPolicyChanged"), object: nil, queue: .main) { [weak self] notification in
+            self.policyObserver = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramTranslationPolicyChanged"), object: nil, queue: .main) { [weak self] notification in
                 guard let self, let component = self.component, case .translate = component.mode,
                       notification.object as? Int64 == component.context.account.peerId.toInt64() else { return }
                 self.localTranslationGeneration += 1

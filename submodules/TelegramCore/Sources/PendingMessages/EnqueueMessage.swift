@@ -1439,14 +1439,14 @@ private func ghostBaseQuoteBody(
         if recoveredMedia {
             label(poll.isClosed ? .pollClosed : .pollOpen)
             if let total = poll.results.totalVoters {
-                append("\(jgrmDeletedReplyLabel.votes.text(languageCode: languageCode)): \(total)")
+                append("\(JerkgramDeletedReplyLabel.votes.text(languageCode: languageCode)): \(total)")
             }
         }
         for option in poll.options {
             append(option.text, option.entities, prefix: "• ")
             if recoveredMedia, let voter = poll.results.voters?.first(where: { $0.opaqueIdentifier == option.opaqueIdentifier }) {
                 if let count = voter.count {
-                    append("\(jgrmDeletedReplyLabel.votes.text(languageCode: languageCode)): \(count)")
+                    append("\(JerkgramDeletedReplyLabel.votes.text(languageCode: languageCode)): \(count)")
                 }
                 if voter.selected { label(.selected) }
             }
@@ -1491,7 +1491,7 @@ private func ghostBaseQuoteBody(
                         if let item = originalTodo.items.first(where: { $0.id == id }) {
                             append(item.text, item.entities, prefix: prefix)
                         } else {
-                            append("\(jgrmDeletedReplyLabel.task.text(languageCode: languageCode)) #\(id)", prefix: prefix)
+                            append("\(JerkgramDeletedReplyLabel.task.text(languageCode: languageCode)) #\(id)", prefix: prefix)
                         }
                     }
                 } else {
@@ -1517,7 +1517,7 @@ private func ghostBaseQuoteBody(
     } else if let dice = source.media.first as? TelegramMediaDice {
         append(dice.emoji)
         if let value = dice.value {
-            append("\(jgrmDeletedReplyLabel.dice.text(languageCode: languageCode)): \(value)")
+            append("\(JerkgramDeletedReplyLabel.dice.text(languageCode: languageCode)): \(value)")
         }
     } else if let invoice = source.media.first as? TelegramMediaInvoice {
         label(.invoice)

@@ -353,8 +353,8 @@ alternate_icon_folders = [
 
 composer_icon_folders = [
     "Telegram",
-    "jgrmGlassReveal",
-    "jgrmGlassSolid",
+    "JerkgramGlassReveal",
+    "JerkgramGlassSolid",
 ]
 
 [
@@ -376,9 +376,9 @@ composer_icon_folders = [
 ]
 
 filegroup(
-    name = "jgrmGlassUIPreviews",
+    name = "JerkgramGlassUIPreviews",
     srcs = glob([
-        "Telegram-iOS/jgrmGlassUIPreviews/*.png",
+        "Telegram-iOS/JerkgramGlassUIPreviews/*.png",
     ]),
 )
 
@@ -1827,7 +1827,7 @@ plist_fragment(
     <string>Telegram</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
-    <key>jgrmReleaseMetadataVersion</key>
+    <key>JerkgramReleaseMetadataVersion</key>
     <integer>1</integer>
     <key>CFBundleSignature</key>
     <string>????</string>
@@ -2069,7 +2069,7 @@ ios_application(
         ":UrlTypesInfoPlist",
     ],
     app_icons = [ ":{}_icon".format(name) for name in composer_icon_folders ],
-    primary_app_icon = "jgrmGlassReveal",
+    primary_app_icon = "JerkgramGlassReveal",
     alternate_icons = [
         ":{}".format(name) for name in alternate_icon_folders
     ],
@@ -2077,7 +2077,7 @@ ios_application(
         ":LaunchScreen",
         "//third-party/recaptcha:RecaptchaEnterprisePrivacyBundle",
         "//third-party/webrtc/absl:AbseilPrivacyBundle",
-        ":jgrmGlassUIPreviews",
+        ":JerkgramGlassUIPreviews",
         #":DefaultAppIcon",
     ] + ([":WidgetRuntimeExtension_ExtensionPoint"] if telegram_has_widget_runtime_extension else []),
     frameworks = [

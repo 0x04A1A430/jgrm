@@ -165,7 +165,7 @@ private final class JerkgramProfileObserverSession {
             if self.pendingGap == 0 {
                 self.storageStatus.set(.ready)
                 self.ready.set(true)
-                if let account = self.account { NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryAdmissionReady"), object: account) }
+                if let account = self.account { NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryAdmissionReady"), object: account) }
             }
         }
         self.lifecycle.unlock()
@@ -302,7 +302,7 @@ private final class JerkgramProfileObserverSession {
         }
         self.generation = generation
         self.lifecycle.unlock()
-        NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryWillClear"), object: account)
+        NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryWillClear"), object: account)
         self.queue.async { [self] in
             let validate = {
                 guard self.account === account, self.admission.isClearing(generation), lifecycle.isClearing(legacyLease),
@@ -375,9 +375,9 @@ private final class JerkgramProfileObserverSession {
             if resumed, case .success = result {
                 self.storageStatus.set(.ready)
                 self.ready.set(true)
-                NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryCleared"), object: account)
+                NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryCleared"), object: account)
             }
-            NotificationCenter.default.post(name: Notification.Name("jgrmProfileHistoryClearFinished"), object: account)
+            NotificationCenter.default.post(name: Notification.Name("JerkgramProfileHistoryClearFinished"), object: account)
             completion(result)
         }
     }

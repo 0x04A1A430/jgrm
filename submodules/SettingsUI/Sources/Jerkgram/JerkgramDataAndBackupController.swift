@@ -490,7 +490,7 @@ public func jerkgramDataAndBackupController(context: AccountContext) -> ViewCont
     JerkgramWave1Instrumentation.add("liveDataBackupControllers")
     actionTarget = controller
     controller.refreshStorage = refreshStorage
-    controller.importObserver = NotificationCenter.default.addObserver(forName: Notification.Name("jgrmSettingsDidImport"), object: nil, queue: .main) { [weak controller] notification in
+    controller.importObserver = NotificationCenter.default.addObserver(forName: Notification.Name("JerkgramSettingsDidImport"), object: nil, queue: .main) { [weak controller] notification in
         guard (notification.userInfo?["accountPeerId"] as? NSNumber)?.int64Value == accountPeerId else { return }
         controller?.refreshStorage?()
     }
