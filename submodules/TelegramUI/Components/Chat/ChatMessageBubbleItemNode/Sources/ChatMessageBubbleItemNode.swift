@@ -1821,9 +1821,10 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
         var layoutConstants = bubbleStyle.isBubbleless ? chatMessageBubblelessLayoutConstants(layoutConstants, mainRadius: item.presentationData.chatBubbleCorners.mainRadius, isCard: bubbleStyle == .bubblelessCard) : layoutConstants
         // Without bubbles a channel without profiles has no avatar column to carry a follow-up post's time, so its posts
         // keep their header on every post.
+        let isChannelPostForWide = chatMessageBubblelessIsChannelPostWithoutProfiles(chatPeer: firstMessage.peers[firstMessage.id.peerId].flatMap({ EnginePeer($0) }))
         var isBubblelessChannelPost = false
         if bubbleStyle.isBubbleless {
-            isBubblelessChannelPost = chatMessageBubblelessIsChannelPostWithoutProfiles(chatPeer: firstMessage.peers[firstMessage.id.peerId].flatMap({ EnginePeer($0) }))
+            isBubblelessChannelPost = isChannelPostForWide
         }
         
         let messageTheme = incoming ? item.presentationData.theme.theme.chat.message.incoming : item.presentationData.theme.theme.chat.message.outgoing
@@ -2303,6 +2304,8 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
             maximumContentWidth = bubblelessColumn.width
             bubblelessSideButtonsX = bubblelessColumn.originX + bubblelessColumn.width + 8.0
         }
+        // Wide channel posts (jerkgram) scale from the style's own media limits, before a bubbleless column widens them.
+        let jerkgramBaseImageMaxDimensions = layoutConstants.image.maxDimensions
         if let bubblelessColumn, bubbleStyle == .bubbleless, !item.message.media.contains(where: { ($0 as? TelegramMediaFile)?.isDisplayablePass == true }) {
             // Without bubbles media may span the text column, as text does; a wallet pass keeps its size in bubbles.
             layoutConstants.image.maxDimensions = chatMessageBubblelessMediaMaxDimensions(layoutConstants.image.maxDimensions, columnWidth: bubblelessColumn.width, isChannelPost: isBubblelessChannelPost, bubbleMaxWidth: layoutConstants.bubble.maximumWidthFill.widthFor(baseWidth))
@@ -2328,6 +2331,12 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                 hasInstantVideo = true
                 break
             }
+        }
+        // Wide channel posts (jerkgram): a channel post's media uses the full text column in every bubble style, after
+        // the column itself has settled (joined channels, giveaways and playing instant videos move it).
+        let jerkgramWideChannelPosts = (UserDefaults.standard.object(forKey: "jerkgram.Chat.WideChannelPosts") as? Bool) ?? false
+        if jerkgramWideChannelPosts && isChannelPostForWide {
+            layoutConstants.image.maxDimensions = jerkgramWideChannelPostMediaMaxDimensions(jerkgramBaseImageMaxDimensions, columnWidth: maximumContentWidth, isChannelPost: isChannelPostForWide, enabled: jerkgramWideChannelPosts)
         }
         maximumContentWidth = max(0.0, maximumContentWidth)
         

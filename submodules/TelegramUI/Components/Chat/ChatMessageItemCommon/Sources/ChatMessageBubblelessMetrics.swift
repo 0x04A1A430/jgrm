@@ -206,6 +206,18 @@ public func chatMessageBubblelessMediaMaxDimensions(_ maxDimensions: CGSize, col
     return result
 }
 
+/// Wide channel posts (jerkgram): a channel post's media spans the text column rather than a bubble's width. Upright
+/// media keeps its proportion, capped at the column; everything else is left as the style laid it out.
+public func jerkgramWideChannelPostMediaMaxDimensions(_ maxDimensions: CGSize, columnWidth: CGFloat, isChannelPost: Bool, enabled: Bool) -> CGSize {
+    guard enabled, isChannelPost, columnWidth > 0.0 else {
+        return maxDimensions
+    }
+    var result = maxDimensions
+    result.width = columnWidth
+    result.height = min(floor(maxDimensions.height * columnWidth / max(maxDimensions.width, 1.0)), columnWidth)
+    return result
+}
+
 /// Large emoji sit closer to their header and their neighbours: no room above, the glyphs' own empty bottom taken back
 /// without reactions, and under a header they move up into it.
 public func chatMessageBubblelessLargeEmojiInsets(emojiHeight: CGFloat, hasReactions: Bool, underHeader: Bool) -> (top: CGFloat, bottom: CGFloat, headerOverlap: CGFloat) {

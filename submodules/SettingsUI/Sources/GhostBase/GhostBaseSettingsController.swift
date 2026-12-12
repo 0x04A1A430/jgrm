@@ -97,6 +97,10 @@ private enum GhostBaseKey {
     static let glassEnabled = "jerkgram.Glass.Enabled"
     static let plainGlass = "jerkgram.Appearance.PlainGlass"
     static let oledMode = "jerkgram.Appearance.OledMode"
+    static let wideChannelPosts = "jerkgram.Chat.WideChannelPosts"
+    static let confirmVoiceSend = "jerkgram.Confirm.VoiceSend"
+    static let confirmRoundVideo = "jerkgram.Confirm.RoundVideo"
+    static let confirmCalls = "jerkgram.Confirm.Calls"
     static let doubleTapEdit = "jerkgram.Messages.DoubleTapEdit"
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
@@ -531,6 +535,10 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.glassEnabled: .bool(state.glassEnabled),
         GhostBaseKey.plainGlass: .bool(state.plainGlass),
         GhostBaseKey.oledMode: .bool(state.oledMode),
+        GhostBaseKey.wideChannelPosts: .bool(state.wideChannelPosts),
+        GhostBaseKey.confirmVoiceSend: .bool(state.confirmVoiceSend),
+        GhostBaseKey.confirmRoundVideo: .bool(state.confirmRoundVideo),
+        GhostBaseKey.confirmCalls: .bool(state.confirmCalls),
         GhostBaseKey.doubleTapEdit: .bool(state.doubleTapEdit),
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
@@ -728,6 +736,10 @@ struct GhostBaseSettingsState: Equatable {
     var glassEnabled: Bool
     var plainGlass: Bool
     var oledMode: Bool
+    var wideChannelPosts: Bool
+    var confirmVoiceSend: Bool
+    var confirmRoundVideo: Bool
+    var confirmCalls: Bool
     var doubleTapEdit: Bool
     var storiesHidden: Bool
     var hideVoiceButton: Bool
@@ -801,6 +813,10 @@ struct GhostBaseSettingsState: Equatable {
             glassEnabled: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.glassEnabled, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             plainGlass: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.plainGlass, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             oledMode: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.oledMode, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            wideChannelPosts: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.wideChannelPosts, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            confirmVoiceSend: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmVoiceSend, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
+            confirmRoundVideo: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmRoundVideo, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
+            confirmCalls: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.confirmCalls, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             doubleTapEdit: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.doubleTapEdit, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
@@ -2502,6 +2518,11 @@ private func ghostBaseSettingsEntries(
             .toggle(8, 2, GhostBaseKey.hideVoiceButton, ru ? "Убрать кнопку записи голосовых" : "Hide the voice recording button", state.hideVoiceButton),
             .toggle(8, 3, GhostBaseKey.hidePickerCamera, ru ? "Убрать камеру в выборе фото" : "Hide the camera in the photo picker", state.hidePickerCamera),
             .toggle(8, 4, GhostBaseKey.hideCameraSwipe, ru ? "Убрать свайп камеры в списке чатов" : "Hide the chat-list camera swipe", state.hideCameraSwipe),
+            .toggle(8, 5, GhostBaseKey.wideChannelPosts, ru ? "Широкие посты в каналах" : "Wide posts in channels", state.wideChannelPosts),
+            .header(10, ru ? "Подтверждения" : "Confirmations"),
+            .toggle(10, 1, GhostBaseKey.confirmVoiceSend, ru ? "Спрашивать перед отправкой голосового" : "Ask before sending a voice message", state.confirmVoiceSend),
+            .toggle(10, 2, GhostBaseKey.confirmRoundVideo, ru ? "Спрашивать перед отправкой кружка" : "Ask before sending a video message", state.confirmRoundVideo),
+            .toggle(10, 3, GhostBaseKey.confirmCalls, ru ? "Спрашивать перед звонком" : "Ask before calling", state.confirmCalls),
             .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
             .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
             .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
@@ -4103,6 +4124,14 @@ private func ghostBaseSettingsPageController(
             case GhostBaseKey.oledMode:
                 updated.oledMode = value
                 JerkgramOledTheme.setEnabled(value)
+            case GhostBaseKey.wideChannelPosts:
+                updated.wideChannelPosts = value
+            case GhostBaseKey.confirmVoiceSend:
+                updated.confirmVoiceSend = value
+            case GhostBaseKey.confirmRoundVideo:
+                updated.confirmRoundVideo = value
+            case GhostBaseKey.confirmCalls:
+                updated.confirmCalls = value
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
             case GhostBaseKey.storiesHidden:
