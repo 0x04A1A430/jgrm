@@ -79,6 +79,9 @@ public final class ChatListV2Screen: ViewControllerComponentContainer, ChatListC
     var folderEmissionTokens = ChatListV2LatestToken()
     let foldersVersion = ValuePromise<Int>(0, ignoreRepeated: true)
     private var foldersDisposable: Disposable?
+    /// "Unlock default chat folder": the folder the launch restore landed on, waiting for the lock prompt
+    /// (`jerkgramPresentPendingStartupUnlock`, `ChatListV2ScreenFolderLock.swift`).
+    var jerkgramPendingStartupUnlock: Int32?
 
     /// The header's panels' sources: the chat list notice, the player, live locations (`GlobalControlPanelsContext`).
     let globalControlPanelsContext: GlobalControlPanelsContext
@@ -395,6 +398,7 @@ public final class ChatListV2Screen: ViewControllerComponentContainer, ChatListC
         self.componentView?.setIsShown(true)
         self.setupHistoryPreloadIfNeeded()
         self.runAppearancePrompts()
+        self.jerkgramPresentPendingStartupUnlock()
     }
 
     override public func viewWillDisappear(_ animated: Bool) {

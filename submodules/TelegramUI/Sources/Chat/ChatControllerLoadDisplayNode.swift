@@ -5196,7 +5196,7 @@ private func jerkgramBuild135VisibleUnreadCount(
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = 0
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = 0
                             } else {
-                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = mentionCount
+                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = reactionCount
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = pollVoteCount
                             }
@@ -5217,7 +5217,7 @@ private func jerkgramBuild135VisibleUnreadCount(
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = 0
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = 0
                             } else {
-                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = mentionCount
+                                strongSelf.chatDisplayNode.navigateButtons.mentionCount = ((UserDefaults.standard.object(forKey: "jerkgram.Chat.HideMentions") as? Bool) ?? false) ? 0 : mentionCount
                                 strongSelf.chatDisplayNode.navigateButtons.reactionsCount = reactionCount
                                 strongSelf.chatDisplayNode.navigateButtons.pollVotesCount = pollVoteCount
                             }

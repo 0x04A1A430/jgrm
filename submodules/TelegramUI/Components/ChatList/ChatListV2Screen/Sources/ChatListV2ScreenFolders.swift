@@ -84,7 +84,12 @@ extension ChatListV2Screen {
             let wasInitialized = self.shared.folders != nil
             var selected = chatListV2ResolvedFolderSelection(selected: wasInitialized ? self.shared.selectedFolder : nil, previousOrder: previousOrder, order: order, first: first)
             // A folder with a code is not restored into: its tab asks for the code (Face ID or the code) first.
+            // With "Unlock default chat folder" on, the folder the app starts on is offered through that same prompt
+            // instead of being silently left behind; a cancelled prompt leaves the user on All Chats.
             if self.jerkgramFolderNeedsUnlock(selected) {
+                if !wasInitialized, let filterId = selected.filterId, JerkgramFolderLock.defaultFolderLockRequired(filterId: filterId, accountPeerId: accountPeerId) {
+                    self.jerkgramPendingStartupUnlock = filterId
+                }
                 selected = .all
             }
             let selectionChanged = selected != self.shared.selectedFolder
@@ -120,6 +125,7 @@ extension ChatListV2Screen {
             self.foldersVersionValue += 1
             self.foldersVersion.set(self.foldersVersionValue)
             (self.parent as? TabBarController)?.updateLayout(transition: .immediate)
+            self.jerkgramPresentPendingStartupUnlock()
         })
     }
 
@@ -129,7 +135,7 @@ extension ChatListV2Screen {
         let presentationData = self.presentationData
         // The notice, the player and live locations (CLCN:1519-1617), on every list.
         var panels: [HeaderPanelContainerComponent.Panel] = []
-        if let chatListNotice = self.globalControlPanelsContextState?.chatListNotice {
+        if !((UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideServiceRows") as? Bool) ?? false), let chatListNotice = self.globalControlPanelsContextState?.chatListNotice {
             panels.append(HeaderPanelContainerComponent.Panel(
                 key: "chatListNotice",
                 orderIndex: 0,

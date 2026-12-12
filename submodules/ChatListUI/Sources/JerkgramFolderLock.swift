@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import TelegramCore
 
 // BEGIN JERKGRAM FOLDER LOCK
 /// Password protection for chat folders ("double bottom"): a folder with a code set can only be entered after Face ID
@@ -47,6 +48,15 @@ public enum JerkgramFolderLock {
     /// A folder with a code set that this app run has not unlocked yet.
     public static func isLocked(filterId: Int32, accountPeerId: Int64) -> Bool {
         return hasLock(filterId: filterId, accountPeerId: accountPeerId) && !gatePassed(filterId: filterId, accountPeerId: accountPeerId)
+    }
+
+    /// "Unlock default chat folder" (`JerkgramDefaultFolderSettings`): the folder the chat list starts on is protected
+    /// by the code configured for it, so opening it goes through this lock flow (Face ID first when switched on).
+    public static func defaultFolderLockRequired(filterId: Int32, accountPeerId: Int64) -> Bool {
+        guard JerkgramDefaultFolderSettings.enabled(accountPeerId: accountPeerId) else {
+            return false
+        }
+        return isLocked(filterId: filterId, accountPeerId: accountPeerId)
     }
 
     /// Sets (or clears, with `nil`) the folder's 4-digit code. Setting a code relocks the folder; clearing the code

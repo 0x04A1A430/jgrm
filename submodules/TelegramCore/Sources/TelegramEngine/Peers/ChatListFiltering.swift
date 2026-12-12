@@ -6,8 +6,11 @@ internal import TelegramApi
 
 // BEGIN JERKGRAM DEFAULT FOLDER FOUNDATION
 public enum JerkgramDefaultFolderSettings {
-    // Retain stored opt-in/order for a future repair; all runtime consumers stay native.
-    public static let runtimeEnabled = false
+    // Master switch of the Jerkgram folder policy (start folder + its order). Read live from the runtime key the
+    // settings page projects, so a toggle takes effect without a relaunch; off until the user opts in.
+    public static var runtimeEnabled: Bool {
+        return (UserDefaults.standard.object(forKey: JerkgramDefaultFolderSettings.preferenceKey) as? Bool) ?? false
+    }
     public static let preferenceKey = "jerkgram.UnlockDefaultChatFolder"
     public static let changed = Notification.Name("JerkgramDefaultFolderPolicyChanged")
     private static let lock = NSLock()

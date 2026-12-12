@@ -4,6 +4,7 @@ import TelegramCore
 import AccountContext
 import TelegramPresentationData
 import ChatListUI
+import ChatListFilterTabContainerNode
 import ChatListV2Model
 
 // The folders' password protection ("double bottom"): a folder with a code set opens only after Face ID (when enabled
@@ -29,5 +30,23 @@ extension ChatListV2Screen {
             },
             completion: completion
         )
+    }
+
+    /// "Unlock default chat folder": the folder the chat list starts on opens through the same prompt as a tab's tap
+    /// (Face ID first when it is switched on) instead of being left behind on All Chats. `reloadFolders` names the
+    /// folder; this runs once the screen and its pager are on screen, and `viewDidAppear` asks again for a folder that
+    /// arrived before that. A cancelled prompt leaves the user on All Chats.
+    func jerkgramPresentPendingStartupUnlock() {
+        guard let filterId = self.jerkgramPendingStartupUnlock else {
+            return
+        }
+        guard case .chatList(groupId: .root) = self.location, !self.isSideList, !self.previewing, self.view.window != nil, self.shared.switchToFolder != nil else {
+            return
+        }
+        self.jerkgramPendingStartupUnlock = nil
+        guard JerkgramFolderLock.defaultFolderLockRequired(filterId: filterId, accountPeerId: self.context.account.peerId) else {
+            return
+        }
+        self.selectTab(id: .filter(filterId), switchToChatsIfNeeded: false)
     }
 }

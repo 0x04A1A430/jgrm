@@ -2265,6 +2265,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
 
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        self.presentPendingStartupUnlock()
         if case .chatList(.root) = self.location, !self.previewing, !self.isSideList {
             self.isOnScreenForListViews = true
             if self.inForegroundDisposable == nil {
@@ -3572,6 +3573,8 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
     
     private var jerkgramFilterSnapshot: JerkgramChatListFilterSnapshot?
     private var jerkgramReorderProposal: JerkgramChatListFilterProposal?
+    /// The start folder waiting for its lock prompt; presented once the list is on screen (`presentPendingStartupUnlock`).
+    private var jerkgramPendingStartupUnlockFilterId: Int32?
     private var skipTabContainerUpdate = false
     fileprivate func reorderingDonePressed() -> Bool {
         guard let defaultFilters = self.tabContainerData else {
@@ -4022,7 +4025,12 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             var selectedEntryId = !strongSelf.initializedFilters ? firstItemEntryId : strongSelf.chatListDisplayNode.mainContainerNode.currentItemFilter
             var resetCurrentEntry = false
             // A folder with a code is not restored into: the tab asks for it (Face ID or the code) before opening.
+            // With "Unlock default chat folder" on, the start tab is offered through that lock flow instead of being
+            // silently left behind on All Chats; a cancelled prompt leaves the user there.
             if case let .filter(lockFilterId) = selectedEntryId, JerkgramFolderLock.isLocked(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
+                if !strongSelf.initializedFilters, snapshot.startupReady, selectedEntryId == firstItemEntryId, JerkgramFolderLock.defaultFolderLockRequired(filterId: lockFilterId, accountPeerId: strongSelf.context.account.peerId) {
+                    strongSelf.jerkgramPendingStartupUnlockFilterId = lockFilterId
+                }
                 selectedEntryId = .all
             }
             if snapshot.localActive, case let .filter(id) = selectedEntryId, !snapshot.allowedIds.contains(id) {
@@ -4104,7 +4112,21 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
             if resetCurrentEntry {
                 strongSelf.selectTab(id: selectedEntryId, switchToChatsIfNeeded: false)
             }
+            strongSelf.presentPendingStartupUnlock()
         }))
+    }
+
+    /// "Unlock default chat folder": the start folder with a code opens through `JerkgramFolderLockFlow` (Face ID first
+    /// when it is switched on) instead of being freely visible. `selectTab` runs the flow and switches on success.
+    private func presentPendingStartupUnlock() {
+        guard let filterId = self.jerkgramPendingStartupUnlockFilterId, self.view.window != nil else {
+            return
+        }
+        self.jerkgramPendingStartupUnlockFilterId = nil
+        guard JerkgramFolderLock.defaultFolderLockRequired(filterId: filterId, accountPeerId: self.context.account.peerId) else {
+            return
+        }
+        self.selectTab(id: .filter(filterId), switchToChatsIfNeeded: false)
     }
     
     /// Turns the temporary "Show Unread" mode on or off; turning it on from a tab's menu also switches to that tab.

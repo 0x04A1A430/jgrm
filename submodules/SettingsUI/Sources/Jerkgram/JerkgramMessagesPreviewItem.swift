@@ -25,7 +25,10 @@ final class JerkgramMessagesPreviewItem: ListViewItem, ItemListItem {
 
     init(context: AccountContext, presentationData: PresentationData, showDeleted: Bool, showEditHistory: Bool, portableReply: Bool, sectionId: ItemListSectionId, presentController: @escaping (ViewController) -> Void, showingHistory: Bool, openHistory: @escaping () -> Void) {
         self.context = context
-        self.presentationData = presentationData
+        // The preview is a view-layer surface: it resolves the OLED switch the
+        // same way the app does, so the row shows the true-black variant even
+        // when it is rebuilt before the presentation data catches up.
+        self.presentationData = presentationData.withUpdated(theme: presentationData.theme.jerkgramOledThemeIfEnabled())
         self.showDeleted = showDeleted
         self.showEditHistory = showEditHistory
         self.portableReply = portableReply

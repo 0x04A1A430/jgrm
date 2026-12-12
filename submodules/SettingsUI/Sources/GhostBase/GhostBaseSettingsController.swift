@@ -118,6 +118,12 @@ private enum GhostBaseKey {
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
     static let hidePickerCamera = "jerkgram.MediaPicker.HideCamera"
     static let hideCameraSwipe = "jerkgram.ChatList.HideCameraSwipe"
+    static let hideServiceRows = "jerkgram.ChatList.HideServiceRows"
+    static let hideRecentSearch = "jerkgram.ChatList.HideRecentSearch"
+    static let hideGiftsTab = "jerkgram.Profile.HideGiftsTab"
+    static let hideStoryRing = "jerkgram.Profile.HideStoryRing"
+    static let hideMentions = "jerkgram.Chat.HideMentions"
+    static let hideStoryBar = "jerkgram.ChatList.HideStoryBar"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -568,6 +574,12 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
         GhostBaseKey.hidePickerCamera: .bool(state.hidePickerCamera),
         GhostBaseKey.hideCameraSwipe: .bool(state.hideCameraSwipe),
+        GhostBaseKey.hideServiceRows: .bool(state.hideServiceRows),
+        GhostBaseKey.hideRecentSearch: .bool(state.hideRecentSearch),
+        GhostBaseKey.hideGiftsTab: .bool(state.hideGiftsTab),
+        GhostBaseKey.hideStoryRing: .bool(state.hideStoryRing),
+        GhostBaseKey.hideMentions: .bool(state.hideMentions),
+        GhostBaseKey.hideStoryBar: .bool(state.hideStoryBar),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -781,6 +793,12 @@ struct GhostBaseSettingsState: Equatable {
     var hideVoiceButton: Bool
     var hidePickerCamera: Bool
     var hideCameraSwipe: Bool
+    var hideServiceRows: Bool
+    var hideRecentSearch: Bool
+    var hideGiftsTab: Bool
+    var hideStoryRing: Bool
+    var hideMentions: Bool
+    var hideStoryBar: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -870,6 +888,12 @@ struct GhostBaseSettingsState: Equatable {
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hidePickerCamera: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hidePickerCamera, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideCameraSwipe: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideCameraSwipe, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideServiceRows: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideServiceRows, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideRecentSearch: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideRecentSearch, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideGiftsTab: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideGiftsTab, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideStoryRing: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideStoryRing, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideMentions: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideMentions, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideStoryBar: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideStoryBar, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -1151,6 +1175,23 @@ private func JerkgramSettingsStatusItem(
 
 
 
+// The Appearance preview is a view-layer surface: it must redraw when the OLED
+// or the plain-glass switch changes. The notifications bump this counter and
+// the preview row carries it as its update token, so the list diffs the row and
+// rebuilds it with the new theme instead of leaving the old render in place.
+private let jerkgramPreviewStyleTokenLock = NSLock()
+private var jerkgramPreviewStyleTokenValue: Int32 = 0
+private func jerkgramPreviewStyleToken() -> Int32 {
+    jerkgramPreviewStyleTokenLock.lock()
+    defer { jerkgramPreviewStyleTokenLock.unlock() }
+    return jerkgramPreviewStyleTokenValue
+}
+private func jerkgramInvalidatePreviewStyle() {
+    jerkgramPreviewStyleTokenLock.lock()
+    jerkgramPreviewStyleTokenValue = jerkgramPreviewStyleTokenValue &+ 1
+    jerkgramPreviewStyleTokenLock.unlock()
+}
+
 private func jerkgramRoundVideoBitrateKbps() -> Int {
     let stored = UserDefaults.standard.object(forKey: "jerkgram.RoundVideo.BitrateKbps") as? Int ?? 1200
     return min(20000, max(200, stored))
@@ -1176,7 +1217,7 @@ private func jerkgramSetTelemetryEnabled(_ enabled: Bool) {
 }
 
 private enum GhostBaseSettingsEntry: ItemListNodeEntry {
-    case messagesPreview(Int32, Bool, Bool, Bool, Bool)
+    case messagesPreview(Int32, Bool, Bool, Bool, Bool, Int32)
     case mediaAnimation(Int32)
     case aboutIdentity(Int32)
     case aboutValue(Int32, Int32, String, String)
@@ -1198,7 +1239,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
 
     var section: ItemListSectionId {
         switch self {
-        case let .messagesPreview(section, _, _, _, _): return section
+        case let .messagesPreview(section, _, _, _, _, _): return section
         case let .mediaAnimation(section): return section
         case let .aboutIdentity(section): return section
         case let .header(section, _):
@@ -1238,7 +1279,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
 
     var stableId: Int32 {
         switch self {
-        case let .messagesPreview(section, _, _, _, showingHistory): return section * 1000 + (showingHistory ? 3 : 1)
+        case let .messagesPreview(section, _, _, _, showingHistory, _): return section * 1000 + (showingHistory ? 3 : 1)
         case let .mediaAnimation(section): return section * 1000 - 1
         case let .aboutIdentity(section): return section * 1000 - 1
         case let .header(section, _):
@@ -1278,9 +1319,9 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
 
     static func ==(lhs: GhostBaseSettingsEntry, rhs: GhostBaseSettingsEntry) -> Bool {
         switch lhs {
-        case let .messagesPreview(section, deleted, edited, portable, showingHistory):
-            if case let .messagesPreview(otherSection, otherDeleted, otherEdited, otherPortable, otherHistory) = rhs {
-                return section == otherSection && deleted == otherDeleted && edited == otherEdited && portable == otherPortable && showingHistory == otherHistory
+        case let .messagesPreview(section, deleted, edited, portable, showingHistory, styleToken):
+            if case let .messagesPreview(otherSection, otherDeleted, otherEdited, otherPortable, otherHistory, otherStyleToken) = rhs {
+                return section == otherSection && deleted == otherDeleted && edited == otherEdited && portable == otherPortable && showingHistory == otherHistory && styleToken == otherStyleToken
             }
             return false
         case let .mediaAnimation(section):
@@ -1386,7 +1427,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
         let arguments = arguments as! GhostBaseSettingsArguments
 
         switch self {
-        case let .messagesPreview(_, deleted, edited, portable, showingHistory):
+        case let .messagesPreview(_, deleted, edited, portable, showingHistory, _):
             return JerkgramMessagesPreviewItem(context: arguments.context, presentationData: arguments.context.sharedContext.currentPresentationData.with { $0 }.withUpdated(theme: presentationData.theme), showDeleted: deleted, showEditHistory: edited, portableReply: portable, sectionId: self.section, presentController: arguments.presentPreviewController, showingHistory: showingHistory, openHistory: { arguments.toggleInlineDisclosure("messages.history") })
         case .aboutIdentity:
             return JerkgramAboutSettingsHeaderItem(theme: presentationData.theme, strings: presentationData.strings, sectionId: self.section)
@@ -2538,7 +2579,7 @@ private func ghostBaseSettingsEntries(
         var preview: [GhostBaseSettingsEntry] = [
             .header(0, showingHistory ? strings.messageHistory : (ru ? "Пример сообщений" : "Message Preview"))
         ]
-        preview.append(.messagesPreview(0, state.showDeleted, state.showEditHistory, state.deletedPortableReplies, showingHistory))
+        preview.append(.messagesPreview(0, state.showDeleted, state.showEditHistory, state.deletedPortableReplies, showingHistory, jerkgramPreviewStyleToken()))
         if !showingHistory {
             preview.append(.info(0, ru ? "Удерживайте изменённое сообщение, чтобы открыть историю изменений." : "Touch and hold the edited message to open its edit history."))
         }
@@ -2585,6 +2626,16 @@ private func ghostBaseSettingsEntries(
             .toggle(12, 6, GhostBaseKey.hideTranslateBar, ru ? "Скрыть панель перевода в чате" : "Hide the in-chat translation bar", state.hideTranslateBar),
             .toggle(12, 7, GhostBaseKey.hideSupportRows, ru ? "Скрыть «Помощь» и советы в настройках" : "Hide Help and tips in Settings", state.hideSupportRows),
             .toggle(12, 8, GhostBaseKey.hideSuggestions, ru ? "Скрыть карточку-подсказку в настройках" : "Hide the Settings suggestion card", state.hideSuggestions),
+            .header(13, ru ? "Скрыть лишнее ещё" : "Hide More"),
+            .toggle(13, 1, GhostBaseKey.hideServiceRows, ru ? "Скрыть сервисные строки «Premium»/«Stars»" : "Hide the Premium/Stars rows in the chat list", state.hideServiceRows),
+            .toggle(13, 2, GhostBaseKey.hideRecentSearch, ru ? "Скрыть недавние поисковые запросы" : "Hide recent search suggestions", state.hideRecentSearch),
+            .toggle(13, 3, GhostBaseKey.hideGiftsTab, ru ? "Скрыть вкладку «Подарки» в профиле" : "Hide the Gifts tab on profiles", state.hideGiftsTab),
+            .toggle(13, 4, GhostBaseKey.hideStoryRing, ru ? "Скрыть кольцо истории в профиле" : "Hide the profile story ring", state.hideStoryRing),
+            .toggle(13, 5, GhostBaseKey.hideMentions, ru ? "Скрыть упоминания в чате" : "Hide mentions in chats", state.hideMentions),
+            .toggle(13, 6, GhostBaseKey.hideStoryBar, ru ? "Скрыть полосу историй в списке чатов" : "Hide the stories bar in the chat list", state.hideStoryBar),
+            .header(14, ru ? "Папки" : "Folders"),
+            .toggle(14, 1, JerkgramDefaultFolderSettings.preferenceKey, ru ? "Открывать папку по умолчанию по Face ID" : "Open the default folder with Face ID", state.unlockDefaultChatFolder),
+            .info(14, ru ? "Папка по умолчанию будет открываться после кода папки или Face ID." : "The default folder opens only after its code or Face ID."),
             .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
             .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
             .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
@@ -2632,7 +2683,7 @@ private func ghostBaseSettingsEntries(
     if page == .appearance {
         return [
             .header(20, strings.languageCode.hasPrefix("ru") ? "Превью" : "Preview"),
-            .messagesPreview(20, false, false, false, false),
+            .messagesPreview(20, false, false, false, false, jerkgramPreviewStyleToken()),
             .header(0, strings.profileBackground),
             .toggle(0, 1, GhostBaseKey.glassEnabled, strings.profileBackgroundEffect, state.glassEnabled),
             .toggle(0, 2, GhostBaseKey.profileAvatarBlur, strings.preferAvatarAsBackground, state.profileAvatarBlur),
@@ -3374,8 +3425,28 @@ private func ghostBaseSettingsPageController(
         subscriber.putNext(())
         return ActionDisposable { NotificationCenter.default.removeObserver(observer) }
     } : .single(())
+    // The Appearance preview is not a peer of the theme pipeline: the OLED and
+    // plain-glass switches post their own notifications, so the page subscribes
+    // to both, bumps the preview's update token and rebuilds, which rebuilds the
+    // preview row with the switch applied. The observers live exactly as long as
+    // this signal and are removed with it.
+    let previewStyleChanges: Signal<Void, NoError> = page == .appearance ? Signal { subscriber in
+        var observers: [NSObjectProtocol] = []
+        for name in [JerkgramOledTheme.didChangeNotification, JerkgramPlainGlassPolicy.didChangeNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                jerkgramInvalidatePreviewStyle()
+                subscriber.putNext(())
+            })
+        }
+        subscriber.putNext(())
+        return ActionDisposable {
+            for observer in observers {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+    } : .single(())
     let jerkgramImportRefreshStateSignal = combineLatest(
-        combineLatest(statePromise.get(), context.jerkgramLocalAppearance.updates, premiumChanges) |> map { state, _, _ in state },
+        combineLatest(combineLatest(statePromise.get(), context.jerkgramLocalAppearance.updates, premiumChanges) |> map { state, _, _ in state }, previewStyleChanges) |> map { state, _ in state },
         jerkgramImportRefreshSignal
     )
     |> map { (state: GhostBaseSettingsState, _: Void) -> GhostBaseSettingsState in state }
@@ -4229,6 +4300,18 @@ private func ghostBaseSettingsPageController(
                 updated.hideSupportRows = value
             case GhostBaseKey.hideSuggestions:
                 updated.hideSuggestions = value
+            case GhostBaseKey.hideServiceRows:
+                updated.hideServiceRows = value
+            case GhostBaseKey.hideRecentSearch:
+                updated.hideRecentSearch = value
+            case GhostBaseKey.hideGiftsTab:
+                updated.hideGiftsTab = value
+            case GhostBaseKey.hideStoryRing:
+                updated.hideStoryRing = value
+            case GhostBaseKey.hideMentions:
+                updated.hideMentions = value
+            case GhostBaseKey.hideStoryBar:
+                updated.hideStoryBar = value
             case GhostBaseKey.doubleTapEdit:
                 updated.doubleTapEdit = value
             case GhostBaseKey.storiesHidden:

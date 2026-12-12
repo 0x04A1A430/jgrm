@@ -1722,7 +1722,7 @@ public func peerInfoScreenData(
                 if isMyProfile {
                     availablePanes?.insert(.stories, at: 0)
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0 {
+                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: 1)
                         }
                     }
@@ -1735,7 +1735,7 @@ public func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData, peerView.peerId != context.account.peerId {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0 {
+                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0, !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }
@@ -2081,7 +2081,7 @@ public func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, let cachedData = peerView.cachedData as? CachedChannelData {
-                        if (cachedData.starGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts {
+                        if ((cachedData.starGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts), !((UserDefaults.standard.object(forKey: "jerkgram.Profile.HideGiftsTab") as? Bool) ?? false) {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }

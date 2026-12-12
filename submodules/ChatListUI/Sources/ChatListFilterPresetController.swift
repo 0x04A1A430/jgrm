@@ -613,6 +613,9 @@ private struct ChatListFilterPresetControllerState: Equatable {
     /// Bumped when the folder lock changes: the lock lives in UserDefaults, not in this state, so the value only makes
     /// the state differ and the list re-read it.
     var lockUpdated: Int = 0
+    /// The code of a folder that does not exist yet: its id is allocated by the engine on save, so the code waits here
+    /// and is stored for the created folder.
+    var pendingLockCode: String? = nil
     
     var isComplete: Bool {
         if self.name.text.isEmpty {
@@ -737,18 +740,27 @@ private func chatListFilterPresetControllerEntries(context: AccountContext, pres
     entries.append(.tagColor(colors: context.peerNameColors, currentColor: tagColor, isPremium: isPremium))
     entries.append(.tagColorFooter)
     
+    let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
     if let currentPreset {
         // "Double bottom": the folder's code (a local secret) and Face ID.
         let accountPeerId = context.account.peerId
         let filterId = currentPreset.id
         let hasCode = JerkgramFolderLock.hasLock(filterId: filterId, accountPeerId: accountPeerId)
-        let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
         entries.append(.lockHeader(isRussian ? "Защита" : "Lock"))
         if hasCode {
             entries.append(.lockBiometrics(title: "Face ID", value: JerkgramFolderLock.biometricsEnabled(filterId: filterId, accountPeerId: accountPeerId)))
         }
         entries.append(.lockCode(title: isRussian ? "Код папки" : "Folder code"))
         if hasCode {
+            entries.append(.lockRemoveCode(title: isRussian ? "Убрать код" : "Remove code"))
+        }
+    } else {
+        // A folder that is not saved yet has no id (the engine allocates it on save), so its code waits in
+        // `state.pendingLockCode` and is stored for the folder `apply` creates. Face ID needs a stored code, so it
+        // appears only after the folder is saved.
+        entries.append(.lockHeader(isRussian ? "Защита" : "Lock"))
+        entries.append(.lockCode(title: isRussian ? "Код папки" : "Folder code"))
+        if state.pendingLockCode != nil {
             entries.append(.lockRemoveCode(title: isRussian ? "Убрать код" : "Remove code"))
         }
     }
@@ -2085,31 +2097,49 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
             }
         },
         setLockCode: {
-            guard let initialPreset else {
-                return
-            }
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
-            let prompt = JerkgramFolderLockPrompt(presentationData: presentationData, title: isRussian ? "Код папки" : "Folder code", allowsBiometrics: false, mode: .setCode, completion: { success, code in
-                guard success, let code else {
-                    return
-                }
-                JerkgramFolderLock.setCode(code, filterId: initialPreset.id, accountPeerId: context.account.peerId)
-                updateState { current in
-                    var state = current
-                    state.lockUpdated += 1
-                    return state
-                }
-            })
-            presentControllerImpl?(prompt, nil)
+            let presentNewCode: () -> Void = {
+                let prompt = JerkgramFolderLockPrompt(presentationData: presentationData, title: isRussian ? "Код папки" : "Folder code", allowsBiometrics: false, mode: .setCode, completion: { success, code in
+                    guard success, let code else {
+                        return
+                    }
+                    if let initialPreset {
+                        JerkgramFolderLock.setCode(code, filterId: initialPreset.id, accountPeerId: context.account.peerId)
+                    }
+                    updateState { current in
+                        var state = current
+                        if initialPreset == nil {
+                            // The folder has no id yet: `apply` stores the code for the folder it creates.
+                            state.pendingLockCode = code
+                        }
+                        state.lockUpdated += 1
+                        return state
+                    }
+                })
+                presentControllerImpl?(prompt, nil)
+            }
+            if let initialPreset, JerkgramFolderLock.hasLock(filterId: initialPreset.id, accountPeerId: context.account.peerId) {
+                // A code is already set: it must be entered first, exactly as when the folder is opened ("Неверный
+                // код" on a wrong one, asking again).
+                JerkgramFolderLockFlow.presentUnlock(filterId: initialPreset.id, accountPeerId: context.account.peerId, presentationData: presentationData, present: { prompt in
+                    presentControllerImpl?(prompt, nil)
+                }, completion: { success in
+                    if success {
+                        presentNewCode()
+                    }
+                })
+            } else {
+                presentNewCode()
+            }
         },
         removeLockCode: {
-            guard let initialPreset else {
-                return
+            if let initialPreset {
+                JerkgramFolderLock.setCode(nil, filterId: initialPreset.id, accountPeerId: context.account.peerId)
             }
-            JerkgramFolderLock.setCode(nil, filterId: initialPreset.id, accountPeerId: context.account.peerId)
             updateState { current in
                 var state = current
+                state.pendingLockCode = nil
                 state.lockUpdated += 1
                 return state
             }
@@ -2158,6 +2188,13 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
                 save = context.engine.peers.createJerkgramChatFolder(title: state.name, emoticon: nil, data: data)
             }
             let _ = (save |> deliverOnMainQueue).start(next: { filters in
+                if initialPreset == nil, let pendingCode = stateValue.with({ $0 }).pendingLockCode {
+                    // A new folder: its id is only known now, and `createJerkgramChatFolder` appends it, so the last
+                    // filter carrying this folder's name is the one just created.
+                    if let createdFolder = filters.last, case let .filter(createdId, createdTitle, _, _) = createdFolder, createdTitle == state.name {
+                        JerkgramFolderLock.setCode(pendingCode, filterId: createdId, accountPeerId: context.account.peerId)
+                    }
+                }
                 updated(filters)
                 
                 if waitForSync {

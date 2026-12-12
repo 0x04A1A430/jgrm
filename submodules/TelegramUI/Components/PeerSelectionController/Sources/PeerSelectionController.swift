@@ -572,7 +572,17 @@ public final class PeerSelectionControllerImpl: ViewController, PeerSelectionCon
             
             let isPremium = peerView.peers[peerView.peerId]?.isPremium
             
-            let (items, filtersLimit) = jerkgramChatFolderTabs(countAndFilterItems.1, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
+            // A folder with a code set stays out of this picker: it has no gate to ask for the code (the chat list's
+            // `JerkgramFolderLockFlow`), so its chats must not be reachable from here until the folder is unlocked.
+            let accountPeerId = strongSelf.context.account.peerId
+            let visibleFilterItems: [(ChatListFilter, Int, Bool)] = countAndFilterItems.1.filter { item in
+                if case let .filter(id, _, _, _) = item.0 {
+                    return !JerkgramFolderLock.isLocked(filterId: id, accountPeerId: accountPeerId)
+                }
+                return true
+            }
+            
+            let (items, filtersLimit) = jerkgramChatFolderTabs(visibleFilterItems, cloudLimit: isPremium == false ? limits.maxFoldersCount : nil)
             var filterItems: [ChatListFilterTabEntry] = []
             
             for (filter, unreadCount, hasUnmutedUnread) in items {
