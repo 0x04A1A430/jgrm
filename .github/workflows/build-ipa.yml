@@ -14,12 +14,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BAZEL_DISK_CACHE: .bazel-cache
+  BAZEL_REPO_CACHE: .bazel-repo-cache
+
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 355
-    env:
-      BAZEL_USE_CPP_ONLY_TOOLCHAIN: 0
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,6 +65,17 @@ jobs:
           echo "$HOME/openssl3-bin" >> "$GITHUB_PATH"
           "$HOME/openssl3-bin/openssl" version
 
+      - name: Restore bazel disk cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .bazel-cache
+            .bazel-repo-cache
+          key: bazel-${{ runner.os }}-${{ inputs.configuration }}-${{ hashFiles('versions.json') }}-${{ github.run_id }}
+          restore-keys: |
+            bazel-${{ runner.os }}-${{ inputs.configuration }}-${{ hashFiles('versions.json') }}-
+            bazel-${{ runner.os }}-${{ inputs.configuration }}-
+
       - name: Prepare verification signing material
         run: |
           set -euxo pipefail
@@ -73,32 +90,57 @@ jobs:
 
       - name: Build
         run: |
-          set -euxo pipefail
+          set -o pipefail
+          START=$SECONDS
           python3 build-system/Make/Make.py --overrideBazelVersion --overrideXcodeVersion \
-            --verbose \
+            --cacheDir "$PWD/$BAZEL_DISK_CACHE" \
+            --bazelArguments "--repository_cache=$PWD/$BAZEL_REPO_CACHE" \
             build \
             --configurationPath build-system/jerkgram-ci-configuration.json \
             --codesigningInformationPath ci-codesigning \
             --buildNumber "${GITHUB_RUN_NUMBER}" \
             --configuration "${{ inputs.configuration }}" \
+            --enableParallelSwiftmoduleGeneration \
             --outputBuildArtifactsPath build-artifacts 2>&1 | tee build.log
+          STATUS=${PIPESTATUS[0]}
+          echo "BUILD_SECONDS=$((SECONDS-START))" >> "$GITHUB_ENV"
+          exit $STATUS
+
+      - name: Report failure
+        if: failure()
+        run: |
+          python3 - "$GITHUB_STEP_SUMMARY" <<'PY' || true
+          import sys, re
+          path = sys.argv[1]
+          log = open('build.log', errors='replace').read().splitlines()
+          errors = [l for l in log if re.search(r'(^|\s)(error:|ERROR:|fatal error:|\*\*\* )', l)]
+          tail = log[-60:]
+          with open(path, 'a') as f:
+              f.write('### Build failed\n\n')
+              if errors:
+                  f.write('First errors:\n\n```\n' + '\n'.join(errors[:25]) + '\n```\n\n')
+              f.write('Last 60 log lines:\n\n```\n' + '\n'.join(tail) + '\n```\n')
+          for line in errors[:10]:
+              print('::error::' + line.replace('%', '%25').replace('\r', ' ')[:900])
+          PY
+          grep -m 20 -i "error:" build.log | head -20 || true
 
       - name: Collect artifact
         if: success()
         run: |
           set -euxo pipefail
-          find build-artifacts -maxdepth 2 -type f | head -50
           ls -lh build-artifacts || true
+          echo "build took ${BUILD_SECONDS:-?}s" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload IPA
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: jerkgram-${{ inputs.configuration }}
+          name: jgrm-${{ inputs.configuration }}
           path: |
             build-artifacts/*.ipa
             build-artifacts/**/*.ipa
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
       - name: Upload build log
