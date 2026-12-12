@@ -5,6 +5,7 @@ import AsyncDisplayKit
 import TelegramPresentationData
 import PresentationDataUtils
 import TelegramCore
+import Postbox
 import LocalAuthentication
 
 // BEGIN JGRM FOLDER LOCK PROMPT

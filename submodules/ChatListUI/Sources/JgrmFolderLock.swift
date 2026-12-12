@@ -1,6 +1,7 @@
 import Foundation
 import CryptoKit
 import TelegramCore
+import Postbox
 
 // BEGIN JGRM FOLDER LOCK
 /// Password protection for chat folders ("double bottom"): a folder with a code set can only be entered after Face ID
