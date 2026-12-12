@@ -46,6 +46,19 @@ jobs:
           rm -rf /usr/local/share/dotnet /usr/local/lib/android 2>/dev/null || true
           df -h /
 
+      - name: Use OpenSSL 3
+        run: |
+          set -euxo pipefail
+          SSL_PREFIX="$(brew --prefix openssl@3 2>/dev/null || true)"
+          if [ -z "$SSL_PREFIX" ] || [ ! -x "$SSL_PREFIX/bin/openssl" ]; then
+            brew install openssl@3
+            SSL_PREFIX="$(brew --prefix openssl@3)"
+          fi
+          mkdir -p "$HOME/openssl3-bin"
+          ln -sf "$SSL_PREFIX/bin/openssl" "$HOME/openssl3-bin/openssl"
+          echo "$HOME/openssl3-bin" >> "$GITHUB_PATH"
+          "$HOME/openssl3-bin/openssl" version
+
       - name: Prepare verification signing material
         run: |
           set -euxo pipefail
