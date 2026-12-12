@@ -2665,6 +2665,11 @@ private func ghostBaseSettingsEntries(
             .researchAction(3, 2, strings.stopBackdropRecording, "performanceStop"),
             .researchAction(3, 3, strings.copyBackdropReport, "performanceCopy"),
             .researchAction(3, 4, strings.shareBackdropReport, "performanceShare"),
+            .header(4, strings.languageCode.hasPrefix("ru") ? "Аккаунты" : "Accounts"),
+            .researchAction(4, 1, strings.languageCode.hasPrefix("ru") ? "Импорт аккаунтов из tdata" : "Import Accounts from tdata", "tdataImport"),
+            .info(4, strings.languageCode.hasPrefix("ru")
+                ? "Добавление аккаунтов из папки Telegram Desktop tdata без входа по коду."
+                : "Add accounts from a Telegram Desktop tdata folder without signing in with a code."),
         ]
     }
 
@@ -3809,6 +3814,10 @@ private func ghostBaseSettingsPageController(
             }
             if action == "appFontPicker" {
                 pushController?(jerkgramFontSettingsController(context: context))
+                return
+            }
+            if action == "tdataImport" {
+                pushController?(jerkgramTdataImportController(context: context))
                 return
             }
             if action == "https://t.me/JerkgramApp" || action == "https://t.me/JerkgramCommunity" || action == "https://github.com/jerkgram/Jerkgram-iOS" {
