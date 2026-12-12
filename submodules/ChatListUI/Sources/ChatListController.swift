@@ -3102,6 +3102,9 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 guard let self else {
                     return
                 }
+                if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideCameraSwipe") as? Bool) ?? false {
+                    return
+                }
                 self.openStoryCamera(fromList: true, gesturePullOffset: offset)
             }
             
@@ -3125,6 +3128,9 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                         }
                         
                         if openCamera {
+                            if (UserDefaults.standard.object(forKey: "jerkgram.ChatList.HideCameraSwipe") as? Bool) ?? false {
+                                return
+                            }
                             self.openStoryCamera(fromList: true)
                             return
                         }

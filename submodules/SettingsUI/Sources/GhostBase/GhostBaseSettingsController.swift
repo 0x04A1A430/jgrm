@@ -100,6 +100,7 @@ private enum GhostBaseKey {
     static let storiesHidden = "jerkgram.Stories.Hidden"
     static let hideVoiceButton = "jerkgram.Messages.HideVoiceButton"
     static let hidePickerCamera = "jerkgram.MediaPicker.HideCamera"
+    static let hideCameraSwipe = "jerkgram.ChatList.HideCameraSwipe"
     static let profileAvatarBlur = "jerkgram.ProfileBlur.Avatar"
     static let profileAnimatedBackground = "jerkgram.ProfileBlur.Animated"
     static let profileBlurTint = "jerkgram.ProfileBlur.Tint"
@@ -532,6 +533,7 @@ private func jerkgramStateValues(_ state: GhostBaseSettingsState) -> [String: Je
         GhostBaseKey.storiesHidden: .bool(state.storiesHidden),
         GhostBaseKey.hideVoiceButton: .bool(state.hideVoiceButton),
         GhostBaseKey.hidePickerCamera: .bool(state.hidePickerCamera),
+        GhostBaseKey.hideCameraSwipe: .bool(state.hideCameraSwipe),
         GhostBaseKey.profileAvatarBlur: .bool(state.profileAvatarBlur),
         GhostBaseKey.profileAnimatedBackground: .bool(state.profileAnimatedBackground),
         GhostBaseKey.profileBlurTint: .bool(state.profileBlurTint),
@@ -727,6 +729,7 @@ struct GhostBaseSettingsState: Equatable {
     var storiesHidden: Bool
     var hideVoiceButton: Bool
     var hidePickerCamera: Bool
+    var hideCameraSwipe: Bool
     var profileAvatarBlur: Bool
     var profileAnimatedBackground: Bool
     var profileBlurTint: Bool
@@ -798,6 +801,7 @@ struct GhostBaseSettingsState: Equatable {
             storiesHidden: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.storiesHidden, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hideVoiceButton: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideVoiceButton, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             hidePickerCamera: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hidePickerCamera, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
+            hideCameraSwipe: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.hideCameraSwipe, defaultValue: false, allowLegacyFallback: allowLegacyFallback),
             profileAvatarBlur: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAvatarBlur, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileAnimatedBackground: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileAnimatedBackground, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
             profileBlurTint: jerkgramScopedBool(accountPeerId: accountPeerId, key: GhostBaseKey.profileBlurTint, defaultValue: true, allowLegacyFallback: allowLegacyFallback),
@@ -2493,6 +2497,7 @@ private func ghostBaseSettingsEntries(
             .toggle(8, 1, GhostBaseKey.storiesHidden, ru ? "Скрыть истории" : "Hide Stories", state.storiesHidden),
             .toggle(8, 2, GhostBaseKey.hideVoiceButton, ru ? "Убрать кнопку записи голосовых" : "Hide the voice recording button", state.hideVoiceButton),
             .toggle(8, 3, GhostBaseKey.hidePickerCamera, ru ? "Убрать камеру в выборе фото" : "Hide the camera in the photo picker", state.hidePickerCamera),
+            .toggle(8, 4, GhostBaseKey.hideCameraSwipe, ru ? "Убрать свайп камеры в списке чатов" : "Hide the chat-list camera swipe", state.hideCameraSwipe),
             .header(9, ru ? "Кружки (видеосообщения)" : "Video Messages"),
             .info(9, (ru ? "Битрейт записи: " : "Recording bitrate: ") + "\(jerkgramRoundVideoBitrateKbps()) " + (ru ? "кбит/с" : "kbps")),
             .researchAction(9, 1, (jerkgramRoundVideoBitrateKbps() == 600 ? "✓ " : "") + (ru ? "Низкое — 600 кбит/с" : "Low — 600 kbps"), "roundVideoKbps:600"),
@@ -4097,6 +4102,8 @@ private func ghostBaseSettingsPageController(
                 updated.hideVoiceButton = value
             case GhostBaseKey.hidePickerCamera:
                 updated.hidePickerCamera = value
+            case GhostBaseKey.hideCameraSwipe:
+                updated.hideCameraSwipe = value
 
             case GhostBaseKey.profileAvatarBlur:
                 updated.profileAvatarBlur = value
