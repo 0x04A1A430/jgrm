@@ -935,7 +935,7 @@ private func jgrmProcessArchiveImport(context: AccountContext, controller: ViewC
                                         context: context,
                                         controller: controller,
                                         presentationData: presentationData,
-                                        text: jgrmLocalizedArchiveError(error, context: context) + jgrmArchiveRecoveryNotice(account: context.account, ru: presentationData.strings.languageCode.hasPrefix("ru"))
+                                        text: jgrmLocalizedArchiveError(error, context: context) + jgrmArchiveRecoveryNotice(account: context.account, ru: presentationData.strings.jgrm.languageCode.hasPrefix("ru"))
                                     )
                                 }
                             }

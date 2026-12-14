@@ -1,6 +1,6 @@
 import Foundation
 
-struct JgrmTdataAccount {
+struct JgrmTdataAccount: Equatable {
     let index: Int
     let userId: Int64
     let datacenterId: Int32

@@ -1592,7 +1592,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
 
         case let .stylePreview(_, _, value):
             let line = NSMutableAttributedString(
-                string: presentationData.strings.sendStyleExamplePrefix,
+                string: presentationData.strings.jgrm.sendStyleExamplePrefix,
                 attributes: [
                     .font: UIFont.systemFont(ofSize: 15.0),
                     .foregroundColor:
@@ -1603,7 +1603,7 @@ private enum GhostBaseSettingsEntry: ItemListNodeEntry {
             line.append(
                 ghostBaseSendStyleAttributedText(
                     style: value,
-                    text: presentationData.strings.sendStyleExampleBody,
+                    text: presentationData.strings.jgrm.sendStyleExampleBody,
                     color: presentationData.theme.list.itemPrimaryTextColor,
                     size: 15.0
                 )
