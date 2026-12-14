@@ -4672,56 +4672,11 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                     })
                 }, delay: true)
             }
-        }, performTextSelectionAction: { [weak self] message, canCopy, text, entities, action in
+        }, performTextSelectionAction: { [weak self] (message: EngineRawMessage?, canCopy: Bool, text: NSAttributedString, entities: [MessageTextEntity]?, action: TextSelectionAction) in
             guard let self else {
                 return
             }
-            
-            if let performTextSelectionAction = self.performTextSelectionAction {
-                performTextSelectionAction(message, canCopy, text, entities, action)
-                return
-            }
-            
-            switch action {
-            case .copy:
-                storeAttributedTextInPasteboard(text)
-            case .share:
-                let f = { [weak self] in
-                    guard let self else {
-                        return
-                    }
-                    let shareController = self.context.sharedContext.makeShareScreen(context: self.context, params: ShareControllerParams(subject: .text(text.string), externalShare: true, updatedPresentationData: self.updatedPresentationData))
-                    self.chatDisplayNode.dismissInput()
-                    self.present(shareController, in: .window(.root))
-                }
-                if let currentContextController = self.currentContextController {
-                    currentContextController.dismiss(completion: {
-                        f()
-                    })
-                } else {
-                    f()
-                }
-            case .lookup:
-                let controller = UIReferenceLibraryViewController(term: text.string)
-                if let window = self.effectiveNavigationController?.view.window {
-                    controller.popoverPresentationController?.sourceView = window
-                    controller.popoverPresentationController?.sourceRect = CGRect(origin: CGPoint(x: window.bounds.width / 2.0, y: window.bounds.size.height - 1.0), size: CGSize(width: 1.0, height: 1.0))
-                    window.rootViewController?.present(controller, animated: true)
-                }
-            case .speak:
-                if let speechHolder = speakText(text: text.string) {
-                    speechHolder.completion = { [weak self, weak speechHolder] in
-                        if let self, self.currentSpeechHolder == speechHolder {
-                            self.currentSpeechHolder = nil
-                        }
-                    }
-                    self.currentSpeechHolder = speechHolder
-                }
-            case .translate:
-                self.openTranslateScreen(inputText: .plain(text: text.string, entities: entities ?? []), canCopy: canCopy)
-            case let .quote(range):
-                self.jgrmApplyQuoteTextSelectionAction(message: message, entities: entities, range: range)
-            }
+            self.jgrmPerformTextSelectionAction(message: message, canCopy: canCopy, text: text, entities: entities, action: action)
         }, displayImportedMessageTooltip: { [weak self] _ in
             guard let strongSelf = self else {
                 return
@@ -8519,6 +8474,54 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         }
     }
     
+    private func jgrmPerformTextSelectionAction(message: EngineRawMessage?, canCopy: Bool, text: NSAttributedString, entities: [MessageTextEntity]?, action: TextSelectionAction) {
+        if let performTextSelectionAction = self.performTextSelectionAction {
+            performTextSelectionAction(message, canCopy, text, entities, action)
+            return
+        }
+
+        switch action {
+        case .copy:
+            storeAttributedTextInPasteboard(text)
+        case .share:
+            let f = { [weak self] in
+                guard let self else {
+                    return
+                }
+                let shareController = self.context.sharedContext.makeShareScreen(context: self.context, params: ShareControllerParams(subject: .text(text.string), externalShare: true, updatedPresentationData: self.updatedPresentationData))
+                self.chatDisplayNode.dismissInput()
+                self.present(shareController, in: .window(.root))
+            }
+            if let currentContextController = self.currentContextController {
+                currentContextController.dismiss(completion: {
+                    f()
+                })
+            } else {
+                f()
+            }
+        case .lookup:
+            let controller = UIReferenceLibraryViewController(term: text.string)
+            if let window = self.effectiveNavigationController?.view.window {
+                controller.popoverPresentationController?.sourceView = window
+                controller.popoverPresentationController?.sourceRect = CGRect(origin: CGPoint(x: window.bounds.width / 2.0, y: window.bounds.size.height - 1.0), size: CGSize(width: 1.0, height: 1.0))
+                window.rootViewController?.present(controller, animated: true)
+            }
+        case .speak:
+            if let speechHolder = speakText(text: text.string) {
+                speechHolder.completion = { [weak self, weak speechHolder] in
+                    if let self, self.currentSpeechHolder == speechHolder {
+                        self.currentSpeechHolder = nil
+                    }
+                }
+                self.currentSpeechHolder = speechHolder
+            }
+        case .translate:
+            self.openTranslateScreen(inputText: .plain(text: text.string, entities: entities ?? []), canCopy: canCopy)
+        case let .quote(range):
+            self.jgrmApplyQuoteTextSelectionAction(message: message, entities: entities, range: range)
+        }
+    }
+
     private func jgrmApplyQuoteTextSelectionAction(message: Message?, entities: [MessageTextEntity]?, range: Range<Int>) {
         let completion: (ContainedViewLayoutTransition?) -> Void = { [weak self] transition in
             guard let self else {
